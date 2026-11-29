@@ -1,7 +1,8 @@
 
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 
 import { Search, Package2 } from "lucide-react";
@@ -28,7 +29,7 @@ type FormType = {
   type: InventoryTransactionNameType;
   direction: "IN" | "OUT";
   quantity: number;
-  transactionUnit: InventoryUnit;
+  //transactionUnit: InventoryUnit;
   averageCost: number;
   note: string;
 };
@@ -36,6 +37,8 @@ type FormType = {
 export default function StockAdjustmentForm({
   inventoryItems,
 }: Props) {
+const router = useRouter();
+  console.log("inv----------------------", inventoryItems)
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [search, setSearch] = useState("");
   const [showDropdown, setShowDropdown] = useState(false);
@@ -56,29 +59,29 @@ export default function StockAdjustmentForm({
       direction: "IN",
       quantity: 0,
       averageCost: 0,
-      transactionUnit: "gm",
+      // transactionUnit: "gm",
       note: "",
     },
   });
 
   const type = watch("type");
   const direction = watch("direction");
-  const transactionUnit = watch("transactionUnit");
-const showPriceInput = type === "OPENING_STOCK";
+  //  const transactionUnit = watch("transactionUnit");
+  const showPriceInput = type === "OPENING_STOCK";
   // =====================================================
   // SELECTED PURCHASE MAPPING
   // =====================================================
 
-  const selectedMapping =
-    selectedInventory?.purchaseMappings?.find(
-      (mapping) => mapping.purchaseUnit === transactionUnit
-    ) ?? (selectedInventory
-      ? {
-          purchaseUnit: selectedInventory.consumptionUnit,
-          consumptionUnit: selectedInventory.consumptionUnit,
-          factor: 1,
-        }
-      : null);
+  // const selectedMapping =
+  //   selectedInventory?.purchaseMappings?.find(
+  //     (mapping) => mapping.purchaseUnit === transactionUnit
+  //   ) ?? (selectedInventory
+  //     ? {
+  //         purchaseUnit: selectedInventory.consumptionUnit,
+  //         consumptionUnit: selectedInventory.consumptionUnit,
+  //         factor: 1,
+  //       }
+  //     : null);
 
   // =====================================================
   // FILTER INVENTORY
@@ -94,45 +97,70 @@ const showPriceInput = type === "OPENING_STOCK";
       .slice(0, 20);
   }, [search, inventoryItems]);
 
+  useEffect(() => {
+  if (!selectedInventory) return;
+
+  const updatedItem = inventoryItems.find(
+    (item) => item.id === selectedInventory.id
+  );
+
+  if (updatedItem) {
+    setSelectedInventory(updatedItem);
+  }
+}, [inventoryItems, selectedInventory?.id]);
+
   // =====================================================
   // SELECT INVENTORY
   // =====================================================
 
-function handleSelectInventory(item: InventoryItemType) {
-  const mapping = getPrimaryPurchaseMapping(item);
+  // function handleSelectInventory(item: InventoryItemType) {
+  //   const mapping = getPrimaryPurchaseMapping(item);
 
-  setSelectedInventory(item);
+  //   setSelectedInventory(item);
 
-  setValue("inventoryItemId", item.id);
-  setValue("transactionUnit", mapping.purchaseUnit);
+  //   setValue("inventoryItemId", item.id);
+  //   setValue("transactionUnit", mapping.purchaseUnit);
 
-  // Start new inputs empty.
-  setValue("quantity", undefined as unknown as number);
-  setValue("averageCost", undefined as unknown as number);
+  //   // Start new inputs empty.
+  //   setValue("quantity", undefined as unknown as number);
+  //   setValue("averageCost", undefined as unknown as number);
 
-  setSearch(item.name);
-  setShowDropdown(false);
-}
+  //   setSearch(item.name);
+  //   setShowDropdown(false);
+  // }
+
+  function handleSelectInventory(item: InventoryItemType) {
+    setSelectedInventory(item);
+
+    setValue("inventoryItemId", item.id);
+
+    // Start new inputs empty.
+    setValue("quantity", undefined as unknown as number);
+    setValue("averageCost", undefined as unknown as number);
+
+    setSearch(item.name);
+    setShowDropdown(false);
+  }
 
   // =====================================================
   // TRANSACTION TYPE
   // =====================================================
 
-function handleTypeChange(value: InventoryTransactionNameType) {
-  setValue("type", value);
+  function handleTypeChange(value: InventoryTransactionNameType) {
+    setValue("type", value);
 
-  if (value === "OPENING_STOCK") {
-    setValue("direction", "IN");
+    if (value === "OPENING_STOCK") {
+      setValue("direction", "IN");
+    }
+
+    if (value === "ADJUSTMENT" || value === "WASTAGE" || value === "CLEAR") {
+      setValue("direction", "OUT");
+    }
+
+    // Clear new input fields when transaction type changes.
+    setValue("quantity", undefined as unknown as number);
+    setValue("averageCost", undefined as unknown as number);
   }
-
-  if (value === "ADJUSTMENT" || value === "WASTAGE" || value === "CLEAR") {
-    setValue("direction", "OUT");
-  }
-
-  // Clear new input fields when transaction type changes.
-  setValue("quantity", undefined as unknown as number);
-  setValue("averageCost", undefined as unknown as number);
-}
 
   // =====================================================
   // SUBMIT
@@ -146,24 +174,27 @@ function handleTypeChange(value: InventoryTransactionNameType) {
       return;
     }
 
-    const mapping =
-      selectedInventory.purchaseMappings?.find(
-        (item) => item.purchaseUnit === data.transactionUnit
-      ) ?? {
-        purchaseUnit: selectedInventory.consumptionUnit,
-        factor: 1,
-      };
+    // const mapping =
+    //   selectedInventory.purchaseMappings?.find(
+    //     (item) => item.purchaseUnit === data.transactionUnit
+    //   ) ?? {
+    //     purchaseUnit: selectedInventory.consumptionUnit,
+    //     factor: 1,
+    //   };
+
+    const purchaseUnit = selectedInventory.purchaseUnit;
+    const conversionFactor = selectedInventory.conversionFactor;
 
     const inputQuantity = Number(data.quantity || 0);
- 
-    const currentAverageCost = Number(
-  selectedInventory.averageCost ?? 0
-);
 
-const inputPrice =
-  data.type === "OPENING_STOCK"
-    ? Number(data.averageCost || 0)
-    : currentAverageCost;
+    const currentAverageCost = Number(
+      selectedInventory.averageCost ?? 0
+    );
+
+    const inputPrice =
+      data.type === "OPENING_STOCK"
+        ? Number(data.averageCost || 0)
+        : currentAverageCost;
 
     if (
       data.type !== "CLEAR" &&
@@ -185,13 +216,23 @@ const inputPrice =
 
     const decimalAllowedUnits = ["kg", "gm", "ltr", "ml"];
 
+    // if (
+    //   data.type !== "CLEAR" &&
+    //   !decimalAllowedUnits.includes(data.transactionUnit) &&
+    //   !Number.isInteger(inputQuantity)
+    // ) {
+    //   toast.error(
+    //     `Decimal quantity not allowed for ${data.transactionUnit}`
+    //   );
+    //   return;
+    // }
     if (
       data.type !== "CLEAR" &&
-      !decimalAllowedUnits.includes(data.transactionUnit) &&
+      !decimalAllowedUnits.includes(purchaseUnit) &&
       !Number.isInteger(inputQuantity)
     ) {
       toast.error(
-        `Decimal quantity not allowed for ${data.transactionUnit}`
+        `Decimal quantity not allowed for ${purchaseUnit}`
       );
       return;
     }
@@ -199,8 +240,8 @@ const inputPrice =
     setIsSubmitting(true);
 
     const showPriceInput =
-  type === "OPENING_STOCK" ||
-  (type === "ADJUSTMENT" && direction === "IN");
+      type === "OPENING_STOCK" ||
+      (type === "ADJUSTMENT" && direction === "IN");
 
     try {
       console.log("Inventory Item ID:", selectedInventory.id);
@@ -219,8 +260,8 @@ const inputPrice =
 
       console.log("New Input Quantity:", inputQuantity);
       console.log("New Input Price:", inputPrice);
-      console.log("Purchase Unit:", data.transactionUnit);
-      console.log("Conversion Factor:", mapping.factor);
+      console.log("Purchase Unit:", purchaseUnit);
+      console.log("Conversion Factor:", conversionFactor);
 
       const result = await adjustInventoryStockNew({
         inventoryItemId: selectedInventory.id,
@@ -228,30 +269,27 @@ const inputPrice =
         type: data.type,
         direction: data.direction,
 
-        // Current values: reference only.
-        // Server must fetch the authoritative values from Firestore.
         currentStock: selectedInventory.currentStock ?? 0,
         currentAverageCost: selectedInventory.averageCost ?? 0,
 
-        // Raw values entered by the user.
         inputQuantity,
         inputPrice,
 
-        purchaseUnit: data.transactionUnit,
-        conversionFactor: mapping.factor,
+        purchaseUnit,
+        conversionFactor,
 
         paymentStatus: "PAID",
         note: data.note,
         createdBy: "admin",
       });
 
-     if (!result.success) {
-  toast.error(result.message);
-  return;
-}
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
 
-toast.success("Stock adjustment saved successfully.");
-
+      toast.success("Stock adjustment saved successfully.");
+router.refresh();
       // Reset only the new inputs.
       reset({
         inventoryItemId: selectedInventory.id,
@@ -259,8 +297,6 @@ toast.success("Stock adjustment saved successfully.");
         direction: "IN",
         quantity: 0,
         averageCost: 0,
-        transactionUnit: getPrimaryPurchaseMapping(selectedInventory)
-          .purchaseUnit,
         note: "",
       });
 
@@ -320,9 +356,8 @@ toast.success("Stock adjustment saved successfully.");
                   setShowDropdown(true);
                 }}
                 placeholder="Search inventory item..."
-                className={`input-style-4 pr-4 ${
-                  !search.trim() ? "pl-12" : "pl-4"
-                }`}
+                className={`input-style-4 pr-4 ${!search.trim() ? "pl-12" : "pl-4"
+                  }`}
               />
 
               {showDropdown && filteredInventory.length > 0 && (
@@ -358,63 +393,72 @@ toast.success("Stock adjustment saved successfully.");
 
           {/* CURRENT VALUES */}
 
-        
-{selectedInventory && (() => {
-  const mapping = getPrimaryPurchaseMapping(selectedInventory);
 
-  const purchaseQuantity =
-    (selectedInventory.currentStock ?? 0) / mapping.factor;
+          {selectedInventory && (() => {
+            const purchaseUnit = selectedInventory.purchaseUnit;
+            const conversionFactor = selectedInventory.conversionFactor;
 
-  const purchaseUnitPrice =
-    (selectedInventory.averageCost ?? 0) ;
+            const purchaseUnitPrice =
+              selectedInventory.averageCost ?? 0;
 
-  return (
-    <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4">
+            return (
+              <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4">
 
-      <div className="flex items-center gap-2 mb-3">
-        <Package2 className="text-blue-600" size={22} />
+                <div className="flex items-center gap-2 mb-3">
+                  <Package2 className="text-blue-600" size={22} />
 
-        <h3 className="font-semibold text-gray-800">
-          Current Inventory Values
-        </h3>
-      </div>
+                  <h3 className="font-semibold text-gray-800">
+                    Current Inventory Values
+                  </h3>
+                </div>
 
-      <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
 
-        <div>
-          <p className="text-xs text-gray-500">
-            Current Quantity
-          </p>
+  {/* CURRENT QUANTITY */}
+  <div>
+    <p className="text-xs text-gray-500">
+      Current Quantity
+    </p>
 
-         <div className="text-2xl font-bold text-blue-700">
-                {
-                  displayStock(
-                    selectedInventory.currentStock!,
-                    selectedInventory.purchaseUnit,
-                    selectedInventory.consumptionUnit,
-                    selectedMapping!.factor
-                  )
-                }
-        </div>
-        </div>
-
-        <div>
-          <p className="text-xs text-gray-500">
-            Current Average Price
-          </p>
-
-          <p className="text-lg font-bold text-blue-700">
-            ₹{purchaseUnitPrice.toFixed(2)}
-            <span className="text-xs font-normal text-gray-500">
-              {" "}/ {mapping.purchaseUnit}
-            </span>
-          </p>
-        </div>
-
-      </div>
+    <div className="text-2xl font-bold text-blue-700">
+      {displayStock(
+        selectedInventory.currentStock ?? 0,
+        purchaseUnit,
+        selectedInventory.consumptionUnit,
+        conversionFactor
+      )}
     </div>
-  );
-})()}
+  </div>
+
+  {/* CURRENT AVERAGE PRICE */}
+  <div>
+    <p className="text-xs text-gray-500">
+      Current Average Price
+    </p>
+
+    <p className="text-lg font-bold text-blue-700">
+      ₹{purchaseUnitPrice.toFixed(2)}
+      <span className="text-xs font-normal text-gray-500">
+        {" "}/ {purchaseUnit}
+      </span>
+    </p>
+  </div>
+
+  {/* CURRENT STOCK VALUE */}
+  <div>
+    <p className="text-xs text-gray-500">
+      Current Stock Value
+    </p>
+
+    <p className="text-lg font-bold text-blue-700">
+      ₹{(selectedInventory.stockValue ?? 0).toFixed(2)}
+    </p>
+  </div>
+
+</div>
+              </div>
+            );
+          })()}
 
 
           {/* TRANSACTION TYPE */}
@@ -448,22 +492,22 @@ toast.success("Stock adjustment saved successfully.");
                   Stock Direction
                 </label>
 
-            <select
-  value={direction}
-  onChange={(e) => {
-    const value = e.target.value as "IN" | "OUT";
+                <select
+                  value={direction}
+                  onChange={(e) => {
+                    const value = e.target.value as "IN" | "OUT";
 
-    setValue("direction", value);
+                    setValue("direction", value);
 
-    if (value === "OUT") {
-      setValue("averageCost", 0);
-    }
-  }}
-  className="input-style-4"
->
-  <option value="IN">Add Stock</option>
-  <option value="OUT">Remove Stock</option>
-</select>
+                    if (value === "OUT") {
+                      setValue("averageCost", 0);
+                    }
+                  }}
+                  className="input-style-4"
+                >
+                  <option value="IN">Add Stock</option>
+                  <option value="OUT">Remove Stock</option>
+                </select>
               </div>
             )}
 
@@ -495,53 +539,37 @@ toast.success("Stock adjustment saved successfully.");
                   Unit
                 </label>
 
-                <select
-                  {...register("transactionUnit")}
-                  className="input-style-4"
-                >
-                  {selectedInventory?.purchaseMappings?.map((mapping) => (
-                    <option
-                      key={mapping.purchaseUnit}
-                      value={mapping.purchaseUnit}
-                    >
-                      {mapping.purchaseUnit}
-                    </option>
-                  ))}
-
-                  {selectedInventory &&
-                    (!selectedInventory.purchaseMappings ||
-                      selectedInventory.purchaseMappings.length === 0) && (
-                      <option value={selectedInventory.consumptionUnit}>
-                        {selectedInventory.consumptionUnit}
-                      </option>
-                    )}
-                </select>
+                <input
+                  type="text"
+                  value={selectedInventory?.purchaseUnit ?? ""}
+                  disabled
+                  className="input-style-4 disabled:bg-gray-100 disabled:text-gray-500 disabled:cursor-not-allowed"
+                />
               </div>
-
             </div>
           )}
 
           {/* NEW PRICE */}
 
-{/* NEW PRICE */}
+          {/* NEW PRICE */}
 
-{showPriceInput && (
-  <div className="flex flex-col gap-2">
-    <label className="label-style-4">
-      New Purchase Price
-    </label>
+          {showPriceInput && (
+            <div className="flex flex-col gap-2">
+              <label className="label-style-4">
+                New Purchase Price
+              </label>
 
-    <input
-      type="number"
-      step="0.01"
-      {...register("averageCost", {
-        valueAsNumber: true,
-      })}
-      className="input-style-4"
-      placeholder="Enter price per selected unit"
-    />
-  </div>
-)}
+              <input
+                type="number"
+                step="0.01"
+                {...register("averageCost", {
+                  valueAsNumber: true,
+                })}
+                className="input-style-4"
+                placeholder="Enter price per selected unit"
+              />
+            </div>
+          )}
 
           {/* NOTE */}
 

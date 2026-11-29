@@ -62,17 +62,22 @@ export async function handleAdjustmentOut({
   const removedStockValue = inputPrice * inputQuantity;
 
   // 5. REMAINING STOCK
-  const newStockQty = currentStock - removedStockQty;
+const newStockQty = currentStock - removedStockQty;
 
-  // 6. REMAINING STOCK VALUE
-  const totalAmount = Math.max(
-    0,
-    currentStockValue - removedStockValue
-  );
+let totalAmount = Math.max(
+  0,
+  currentStockValue - removedStockValue
+);
+
 
   // 7. KEEP EXISTING AVERAGE COST
-  const averageCost = currentAverageCost;
+  let averageCost = currentAverageCost;
   const purchaseUnitCost = currentAverageCost;
+
+  if (newStockQty === 0) {
+  totalAmount = 0;
+  averageCost = 0;
+}
 
   // 8. UPDATE INVENTORY
   tx.update(inventoryRef, {

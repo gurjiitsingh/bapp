@@ -191,12 +191,20 @@ async function onSubmit(data: FormType) {
   setIsSubmitting(true);
 
   try {
+    // const mode =
+    //   data.type === "UPDATE"
+    //     ? "SET"
+    //     : data.direction === "IN"
+    //     ? "INCREASE"
+    //     : "DECREASE";
+
     const mode =
-      data.type === "UPDATE"
-        ? "SET"
-        : data.direction === "IN"
-        ? "INCREASE"
-        : "DECREASE";
+  data.type === "UPDATE" ||
+  data.type === "OPENING_STOCK"
+    ? "SET"
+    : data.direction === "IN"
+    ? "INCREASE"
+    : "DECREASE";
 
 console.log("Form Data:", data);
 console.log("averageCost:", data.averageCost);
@@ -247,10 +255,14 @@ console.log("averageCost:", data.averageCost);
         break;
     }
 
-    setSelectedProduct({
-      ...selectedProduct,
-      currentStock: updatedStock,
-    });
+setSelectedProduct({
+  ...selectedProduct,
+  currentStock: updatedStock,
+  avgCost: data.averageCost,
+});
+
+// Clear quantity after successful save
+setValue("quantity", undefined as unknown as number);
 
     toast.success(
       "Stock updated successfully."
@@ -347,7 +359,7 @@ console.log("averageCost:", data.averageCost);
 
   setValue("id", item.id);
   setValue("averageCost", item.avgCost ?? 0);
-  setValue("quantity", item.currentStock ?? 0); // add this
+setValue("quantity", undefined as unknown as number);
 
   setSearch(item.name);
   setShowDropdown(false);
@@ -381,40 +393,31 @@ console.log("averageCost:", data.averageCost);
           {/* CURRENT STOCK */}
           {/* ===================================================== */}
 
-          {selectedProduct && (
-            <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 flex items-center justify-between">
+      {selectedProduct && (
+  <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 flex items-center justify-between">
 
-              <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-xl bg-blue-100 flex items-center justify-center">
-                  <Package2
-                    className="text-blue-600"
-                    size={22}
-                  />
-                </div>
+    <div className="flex items-center gap-3">
+      <div className="h-12 w-12 rounded-xl bg-blue-100 flex items-center justify-center">
+        <Package2 className="text-blue-600" size={22} />
+      </div>
 
-                <div>
-                  <h3 className="font-semibold text-gray-800">
-                    {
-                      selectedProduct.name
-                    }
-                  </h3>
+      <div>
+        <h3 className="font-semibold text-gray-800">
+          {selectedProduct.name}
+        </h3>
 
-                  <p className="text-sm text-gray-500">
-                    Current Stock
-                  </p>
-                </div>
-              </div>
+        <p className="text-sm text-gray-500">
+          Current Stock
+        </p>
+      </div>
+    </div>
 
-              <div className="text-2xl font-bold text-blue-700">
-                {/* {displayStock(
-      selectedProduct.currentStock!,
-      selectedProduct.purchaseUnit,
-      selectedProduct.consumptionUnit,
-      selectedProduct.conversionFactor
-    )} */}
-              </div>
-            </div>
-          )}
+    <div className="text-2xl font-bold text-blue-700">
+      {selectedProduct.currentStock ?? 0}
+    </div>
+
+  </div>
+)}
 
           {/* ===================================================== */}
           {/* TYPE */}
@@ -440,9 +443,7 @@ console.log("averageCost:", data.averageCost);
     Stock Adjustment
   </option>
 
-  <option value="UPDATE">
-    Update (Testing)
-  </option>
+ 
 
   <option value="CUSTOMER_RETURN">
     Customer Return
@@ -454,6 +455,9 @@ console.log("averageCost:", data.averageCost);
 
   <option value="WASTAGE">
     Wastage
+  </option>
+   <option className="text-red-600"  value="UPDATE">
+     Update (Testing) 
   </option>
 </select>
             </div>
@@ -540,24 +544,40 @@ console.log("averageCost:", data.averageCost);
                 <option value="ml">Milliliter (ml)</option>
               </select>
             </div>)}
+ 
 
-{type === "UPDATE" && (
+{(type === "OPENING_STOCK" || type === "UPDATE") && (
   <div className="flex flex-col gap-2">
     <label className="label-style-4">
-      Average Cost
+      {type === "OPENING_STOCK"
+        ? "Opening Cost Price"
+        : "Average Cost"}
     </label>
 
-   <input
-  type="number"
-  step="0.0001"
-  {...register("averageCost", {
-    valueAsNumber: true,
-  })}
-  defaultValue={selectedProduct?.avgCost ?? 0}
-  className="input-style-4"
-/>
+    <input
+      type="number"
+      step="0.0001"
+      {...register("averageCost", {
+        valueAsNumber: true,
+      })}
+      className="input-style-4"
+      placeholder={
+        type === "OPENING_STOCK"
+          ? "Enter opening cost price"
+          : "Enter average cost"
+      }
+      onFocus={(e) => {
+        if (e.target.value === "0") {
+          e.target.value = "";
+        }
+      }}
+    />
   </div>
 )}
+
+
+
+
 
           </div>
 

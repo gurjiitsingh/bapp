@@ -43,38 +43,47 @@ export async function handleWastage({
   // Existing average purchase-unit cost × wastage purchase quantity.
   const wastageValue = inputPrice * inputQuantity;
 
-  // 5. REMAINING STOCK
-  const newStockQty = currentStock - wastageStockQty;
+// 5. REMAINING STOCK
+const newStockQty = Math.max(
+  0,
+  currentStock - wastageStockQty
+);
 
-  // 6. REMAINING STOCK VALUE
-  const totalAmount = Math.max(
-    0,
-    currentStockValue - wastageValue
-  );
+// 6. CHECK WHETHER ALL STOCK IS WASTED
+const isStockEmpty = newStockQty === 0;
 
-  // 7. KEEP EXISTING AVERAGE COST
-  const averageCost = currentAverageCost;
-  const purchaseUnitCost = currentAverageCost;
+// 7. REMAINING STOCK VALUE
+const totalAmount = isStockEmpty
+  ? 0
+  : Math.max(0, currentStockValue - wastageValue);
 
-  // 8. UPDATE INVENTORY
-  tx.update(inventoryRef, {
-    currentStock: newStockQty,
-    stockValue: totalAmount,
+// 8. UPDATE AVERAGE COST
+const averageCost = isStockEmpty
+  ? 0
+  : currentAverageCost;
 
-    // Wastage must not change average cost.
-    averageCost,
-    costPrice: averageCost,
-    purchaseUnitCost,
+const purchaseUnitCost = averageCost;
 
-    purchaseUnit,
-    conversionFactor,
-    updatedAt: now,
-  });
+console.log("totalAmount----------------",totalAmount)
 
-  return {
-    quantity: newStockQty,
-    totalAmount,
-    averageCost,
-    purchaseUnitCost,
-  };
+// 9. UPDATE INVENTORY
+tx.update(inventoryRef, {
+  currentStock: newStockQty,
+  stockValue: totalAmount,
+
+  averageCost,
+  costPrice: averageCost,
+  purchaseUnitCost,
+
+  purchaseUnit,
+  conversionFactor,
+  updatedAt: now,
+});
+
+return {
+  quantity: newStockQty,
+  totalAmount,
+  averageCost,
+  purchaseUnitCost,
+};
 }
