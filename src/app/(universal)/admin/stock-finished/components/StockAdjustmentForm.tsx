@@ -210,25 +210,19 @@ console.log("Form Data:", data);
 console.log("averageCost:", data.averageCost);
 
         //FUNCIONT CALL######################
-    const result =
-      await adjustFinishedItemStock({
-        id: data.id,
+const result = await adjustFinishedItemStock({
+  id: data.id,
+  productName: selectedProduct.name,
 
-        mode,
+  mode,
+  quantity,
 
-        quantity,
+  sellingPrice: selectedProduct.sellingPrice,
+  wholesalePrice: selectedProduct.wholesalePrice,
+  costPrice: selectedProduct.costPrice,
 
-        sellingPrice:
-          selectedProduct.sellingPrice,
-
-        wholesalePrice:
-          selectedProduct.wholesalePrice,
-
-        costPrice:
-          selectedProduct.costPrice,
-
-        avgCost: data.averageCost,
-      });
+  avgCost: data.averageCost,
+});
 
     if (!result.success) {
       toast.error(
