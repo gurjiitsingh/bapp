@@ -185,11 +185,11 @@ export const newInventorySchema =
             "Minimum stock cannot be negative"
           ),
 
-    purchaseMappings: z
-    .array(purchaseMappingSchema)
-    .min(1, "Select at least one purchase unit"),
-   
+      purchaseMappings: z
+        .array(purchaseMappingSchema)
+        .min(1, "Select at least one purchase unit"),
 
+      purchaseUnit: z.string().min(1, "Please select a purchase unit"),
       currentStock: z.coerce
         .number()
         .min(
@@ -213,13 +213,13 @@ export const newInventorySchema =
           "Selling price cannot be negative"
         )
         .optional(),
-    
+
       categoryId:
         z.string().optional(),
 
-       supplierIds: z
-  .array(z.string())
-  .min(1, "Please select at least one supplier"),
+      supplierIds: z
+        .array(z.string())
+        .min(1, "Please select at least one supplier"),
 
       isActive:
         z.boolean().default(
@@ -227,7 +227,7 @@ export const newInventorySchema =
         ),
     })
 
-    export type PurchaseMapping = {
+export type PurchaseMapping = {
   purchaseUnit: InventoryUnit;
   consumptionUnit: InventoryUnit;
   factor: number;
@@ -252,8 +252,9 @@ export type InventoryItemType = {
 
   // Default consumption unit
   consumptionUnit: InventoryUnit;
-purchaseUnit:string;
-conversionFactor: number;
+  purchaseUnit: string;
+
+  conversionFactor: number;
   // All purchase units for this item
   purchaseMappings: PurchaseMapping[];
 

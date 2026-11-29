@@ -32,7 +32,7 @@ export default function NewInventoryForm({
 }: Props) {
   const [isSubmitting, setIsSubmitting] =
     useState(false);
-const [selectedConversions, setSelectedConversions] = useState<string[]>([]);
+  const [selectedConversions, setSelectedConversions] = useState<string[]>([]);
   const {
     register,
     watch,
@@ -41,19 +41,20 @@ const [selectedConversions, setSelectedConversions] = useState<string[]>([]);
     handleSubmit,
     reset,
   } = useForm<TnewInventorySchema>({
-  resolver: zodResolver(newInventorySchema),
-  defaultValues: {
-    isActive: true,
-    supplierIds: [],
-    purchaseMappings: [],
-  },
-})
+    resolver: zodResolver(newInventorySchema),
+    defaultValues: {
+      isActive: true,
+      supplierIds: [],
+      purchaseUnit: "",
+      purchaseMappings: [],
+    },
+  })
 
-console.log("unitConversions----------------", unitConversions)
+  console.log("unitConversions----------------", unitConversions)
 
-  
-  const consumptionUnit =
-    watch("consumptionUnit");
+
+  const consumptionUnit = watch("consumptionUnit");
+  const purchaseUnit = watch("purchaseUnit");
 
 
 
@@ -62,49 +63,59 @@ console.log("unitConversions----------------", unitConversions)
   // =====================================
 
   const consumptionUnits = useMemo(
-  () =>
-    Array.from(
-      new Set(
-        unitConversions
-          .filter((item) => item.isActive !== false)
-          .map((item) => item.consumptionUnit)
+    () =>
+      Array.from(
+        new Set(
+          unitConversions
+            .filter((item) => item.isActive !== false)
+            .map((item) => item.consumptionUnit)
+        )
+      ).sort(),
+    [unitConversions]
+  );
+
+  const availableMappings = useMemo(() => {
+    return unitConversions
+      .filter(
+        (item) =>
+          item.consumptionUnit === consumptionUnit &&
+          item.isActive !== false
       )
-    ).sort(),
-  [unitConversions]
-);
+      .sort((a, b) =>
+        a.purchaseUnit.localeCompare(b.purchaseUnit)
+      );
+  }, [unitConversions, consumptionUnit]);
 
-const availableMappings = useMemo(() => {
-  return unitConversions
-    .filter(
-      (item) =>
-        item.consumptionUnit === consumptionUnit &&
-        item.isActive !== false
-    )
-    .sort((a, b) =>
-      a.purchaseUnit.localeCompare(b.purchaseUnit)
-    );
-}, [unitConversions, consumptionUnit]);
-
-useEffect(() => {
-  if (
-    !consumptionUnit &&
-    consumptionUnits.length > 0
-  ) {
-    setValue(
-      "consumptionUnit",
-      consumptionUnits[0]
-    );
-  }
-}, [
-  consumptionUnit,
-  consumptionUnits,
-  setValue,
-]);
+  useEffect(() => {
+    if (
+      !consumptionUnit &&
+      consumptionUnits.length > 0
+    ) {
+      setValue(
+        "consumptionUnit",
+        consumptionUnits[0]
+      );
+    }
+  }, [
+    consumptionUnit,
+    consumptionUnits,
+    setValue,
+  ]);
 
 
-useEffect(() => {
-  setSelectedConversions([]);
-}, [consumptionUnit]);
+  useEffect(() => {
+    setSelectedConversions([]);
+
+    setValue("purchaseUnit", "", {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  }, [consumptionUnit, setValue]);
+
+
+  useEffect(() => {
+    setSelectedConversions([]);
+  }, [consumptionUnit]);
 
 
 
@@ -112,30 +123,30 @@ useEffect(() => {
   // SUBMIT
   // =====================================
 
-useEffect(() => {
-  const mappings = unitConversions
-    .filter((item) =>
-      selectedConversions.includes(item.id)
-    )
-    .map((item) => ({
-      purchaseUnit: item.purchaseUnit,
-      consumptionUnit: item.consumptionUnit,
-      factor: item.factor,
-    }));
+  useEffect(() => {
+    const mappings = unitConversions
+      .filter((item) =>
+        selectedConversions.includes(item.id)
+      )
+      .map((item) => ({
+        purchaseUnit: item.purchaseUnit,
+        consumptionUnit: item.consumptionUnit,
+        factor: item.factor,
+      }));
 
-  setValue("purchaseMappings", mappings, {
-    shouldValidate: true,
-  });
-}, [
-  selectedConversions,
-  unitConversions,
-  setValue,
-]);
+    setValue("purchaseMappings", mappings, {
+      shouldValidate: true,
+    });
+  }, [
+    selectedConversions,
+    unitConversions,
+    setValue,
+  ]);
 
   async function onSubmit(
     data: TnewInventorySchema
   ) {
-  
+
     setIsSubmitting(true);
 
     const supplierIds = Array.isArray(data.supplierIds)
@@ -144,15 +155,15 @@ useEffect(() => {
         ? [data.supplierIds]
         : [];
 
-const purchaseMappings = unitConversions
-  .filter((item) =>
-    selectedConversions.includes(item.id)
-  )
-  .map((item) => ({
-    purchaseUnit: item.purchaseUnit,
-    consumptionUnit: item.consumptionUnit,
-    factor: item.factor,
-  }));
+    const purchaseMappings = unitConversions
+      .filter((item) =>
+        selectedConversions.includes(item.id)
+      )
+      .map((item) => ({
+        purchaseUnit: item.purchaseUnit,
+        consumptionUnit: item.consumptionUnit,
+        factor: item.factor,
+      }));
 
     try {
       const formData = new FormData();
@@ -172,10 +183,10 @@ const purchaseMappings = unitConversions
         data.barcode || ""
       );
 
-      // formData.append(
-      //   "purchaseUnit",
-      //   data.purchaseUnit
-      // );
+      formData.append(
+        "purchaseUnit",
+        data.purchaseUnit
+      );
 
       formData.append(
         "consumptionUnit",
@@ -232,11 +243,11 @@ const purchaseMappings = unitConversions
           ? "true"
           : "false"
       );
-      
+
       formData.append(
-  "purchaseMappings",
-  JSON.stringify(purchaseMappings)
-);
+        "purchaseMappings",
+        JSON.stringify(purchaseMappings)
+      );
 
       const result =
         await addNewInventoryItem(
@@ -253,10 +264,10 @@ const purchaseMappings = unitConversions
           costPrice: 0,
           sellingPrice: 0,
 
-         // purchaseUnit:  "dumy",
+          // purchaseUnit:  "dumy",
 
-           consumptionUnit,
-           purchaseMappings,
+          consumptionUnit,
+          purchaseMappings,
 
 
           supplierIds: [],
@@ -321,9 +332,9 @@ const purchaseMappings = unitConversions
         </div>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {/* LEFT */}
-        <div className="xl:col-span-2 flex flex-col gap-5">
+        <div className="xl:col-span-1 flex flex-col gap-5">
           {/* Inventory Details */}
           <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
             <h2 className="text-lg font-semibold text-gray-800 mb-4">
@@ -406,7 +417,7 @@ const purchaseMappings = unitConversions
 
               {/* Unit */}
 
-         
+
 
               {/* Consumption Unit */}
               <div>
@@ -414,27 +425,27 @@ const purchaseMappings = unitConversions
                   Consumption Unit
                 </label>
 
-      <select
-  {...register("consumptionUnit")}
-  className="input-style-4 mt-1"
->
-  <option value="">
-    Select Consumption Unit
-  </option>
+                <select
+                  {...register("consumptionUnit")}
+                  className="input-style-4 mt-1"
+                >
+                  <option value="">
+                    Select Consumption Unit
+                  </option>
 
-  {consumptionUnits.map((unit) => (
-    <option key={unit} value={unit}>
-      {unit.toUpperCase()}
-    </option>
-  ))}
-</select>
+                  {consumptionUnits.map((unit) => (
+                    <option key={unit} value={unit}>
+                      {unit.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
 
                 <p className="text-xs text-gray-500 mt-1">
                   Unit used in recipes
                 </p>
               </div>
 
-        
+
 
 
 
@@ -462,35 +473,35 @@ const purchaseMappings = unitConversions
           </div>
 
 
-        <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
-  <h2 className="text-lg font-semibold text-gray-800 mb-4">
-    Supplier Information
-  </h2>
+          <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+              Supplier Information
+            </h2>
 
-  {suppliers.length === 0 ? (
-    <div className="rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 p-8 text-center">
-      <h3 className="text-lg font-semibold text-gray-800">
-        No Suppliers Found
-      </h3>
+            {suppliers.length === 0 ? (
+              <div className="rounded-xl border-2 border-dashed border-gray-200 bg-gray-50 p-8 text-center">
+                <h3 className="text-lg font-semibold text-gray-800">
+                  No Suppliers Found
+                </h3>
 
-      <p className="mt-2 text-sm text-gray-500">
-        You haven't added any suppliers yet. Add a supplier first to link it with this inventory item.
-      </p>
+                <p className="mt-2 text-sm text-gray-500">
+                  You haven't added any suppliers yet. Add a supplier first to link it with this inventory item.
+                </p>
 
-      <Link
-        href="/admin/inventory/supplier/new"
-        className="inline-flex mt-5 items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-white font-medium hover:bg-blue-700 transition"
-      >
-        + Add New Supplier
-      </Link>
-    </div>
-  ) : (
-    <>
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-72 overflow-y-auto pr-1">
-        {suppliers.map((supplier) => (
-          <label
-            key={supplier.id}
-            className="
+                <Link
+                  href="/admin/inventory/supplier/new"
+                  className="inline-flex mt-5 items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-white font-medium hover:bg-blue-700 transition"
+                >
+                  + Add New Supplier
+                </Link>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-72 overflow-y-auto pr-1">
+                  {suppliers.map((supplier) => (
+                    <label
+                      key={supplier.id}
+                      className="
               flex items-center gap-2
               rounded-lg border border-gray-100
               px-2 py-2
@@ -498,52 +509,52 @@ const purchaseMappings = unitConversions
               cursor-pointer
               transition
             "
-          >
-            <input
-              type="checkbox"
-              value={supplier.id}
-              checked={
-                watch("supplierIds")?.includes(supplier.id) || false
-              }
-              onChange={(e) => {
-                const checked = e.target.checked;
-                const value = supplier.id;
+                    >
+                      <input
+                        type="checkbox"
+                        value={supplier.id}
+                        checked={
+                          watch("supplierIds")?.includes(supplier.id) || false
+                        }
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          const value = supplier.id;
 
-                const current = watch("supplierIds") || [];
+                          const current = watch("supplierIds") || [];
 
-                if (checked) {
-                  setValue("supplierIds", [...current, value]);
-                } else {
-                  setValue(
-                    "supplierIds",
-                    current.filter((v) => v !== value)
-                  );
-                }
-              }}
-              className="h-4 w-4 rounded border-gray-300 shrink-0"
-            />
+                          if (checked) {
+                            setValue("supplierIds", [...current, value]);
+                          } else {
+                            setValue(
+                              "supplierIds",
+                              current.filter((v) => v !== value)
+                            );
+                          }
+                        }}
+                        className="h-4 w-4 rounded border-gray-300 shrink-0"
+                      />
 
-            <div className="flex-1 min-w-0">
-              <p className="font-medium text-xs text-gray-800 truncate leading-tight">
-                {supplier.companyName}
-              </p>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-medium text-xs text-gray-800 truncate leading-tight">
+                          {supplier.companyName}
+                        </p>
 
-              <p className="text-[11px] text-gray-500 truncate leading-tight">
-                {supplier.phone || "No phone"}
-              </p>
-            </div>
-          </label>
-        ))}
-      </div>
+                        <p className="text-[11px] text-gray-500 truncate leading-tight">
+                          {supplier.phone || "No phone"}
+                        </p>
+                      </div>
+                    </label>
+                  ))}
+                </div>
 
-      {errors.supplierIds && (
-        <p className="text-red-500 text-sm mt-2">
-          {errors.supplierIds.message}
-        </p>
-      )}
-    </>
-  )}
-</div>
+                {errors.supplierIds && (
+                  <p className="text-red-500 text-sm mt-2">
+                    {errors.supplierIds.message}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
 
 
 
@@ -553,7 +564,7 @@ const purchaseMappings = unitConversions
         {/* RIGHT */}
         <div className="flex flex-col gap-5">
 
-{/* <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+          {/* <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
   <h2 className="text-lg font-semibold text-gray-800 mb-4">
     Purchase Unit Mapping
   </h2>
@@ -605,61 +616,64 @@ const purchaseMappings = unitConversions
   </div>
 </div> */}
 
-<div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
-  <h2 className="text-lg font-semibold text-gray-800 mb-4">
-    Purchase Unit Mapping
-  </h2>
 
-  <table className="w-full text-sm">
-    <thead className="bg-gray-100">
-      <tr>
-        <th className="p-2 text-left">Select</th>
-        <th className="p-2 text-left">Purchase Unit</th>
-        <th className="p-2 text-left">Consumption Unit</th>
-        <th className="p-2 text-right">Factor</th>
-      </tr>
-    </thead>
+          {/* Primary Purchase Unit */}
+          <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+            <h2 className="text-lg font-semibold text-gray-800 mb-2">
+              Purchase Unit
+            </h2>
 
-    <tbody>
-      {availableMappings.map((conversion) => (
-        <tr key={conversion.id}>
-          <td className="p-2">
-            <input
-              type="checkbox"
-              checked={selectedConversions.includes(conversion.id)}
-              onChange={(e) => {
-                if (e.target.checked) {
-                  setSelectedConversions((prev) => [
-                    ...prev,
-                    conversion.id,
-                  ]);
-                } else {
-                  setSelectedConversions((prev) =>
-                    prev.filter(
-                      (id) => id !== conversion.id
-                    )
-                  );
-                }
-              }}
-            />
-          </td>
+            <p className="text-sm text-gray-500 mb-4">
+              Select one default purchase unit for this inventory item.
+            </p>
 
-          <td className="p-2">
-            {conversion.purchaseUnit.toUpperCase()}
-          </td>
+            {availableMappings.length === 0 ? (
+              <p className="text-sm text-gray-400">
+                No purchase units available for this consumption unit.
+              </p>
+            ) : (
+              <div className="grid grid-cols-2 gap-2">
+                {availableMappings.map((conversion) => (
+                  <label
+                    key={conversion.id}
+                    className={`flex items-center gap-3 rounded-lg border p-3 cursor-pointer transition
+            ${purchaseUnit === conversion.purchaseUnit
+                        ? "border-blue-500 bg-blue-50"
+                        : "border-gray-200 hover:bg-gray-50"
+                      }`}
+                  >
+                    <input
+                      type="radio"
+                      value={conversion.purchaseUnit}
+                      {...register("purchaseUnit")}
+                      className="h-4 w-4 accent-blue-600"
+                    />
 
-          <td className="p-2">
-            {conversion.consumptionUnit.toUpperCase()}
-          </td>
+                    <div className="flex flex-col">
+                      <span className="font-medium text-sm text-gray-800">
+                        {conversion.purchaseUnit.toUpperCase()}
+                      </span>
 
-          <td className="p-2 text-right">
-            {conversion.factor}
-          </td>
-        </tr>
-      ))}
-    </tbody>
-  </table>
-</div>
+                      <span className="text-xs text-gray-500">
+                        1 {conversion.purchaseUnit.toUpperCase()}
+                        {" = "}
+                        {conversion.factor} {conversion.consumptionUnit.toUpperCase()}
+                      </span>
+                    </div>
+                  </label>
+                ))}
+              </div>
+            )}
+
+            {errors.purchaseUnit && (
+              <p className="text-xs text-red-500 mt-2">
+                {errors.purchaseUnit.message}
+              </p>
+            )}
+          </div>
+
+
+    
 
           {/* Status Card */}
           <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
@@ -679,6 +693,125 @@ const purchaseMappings = unitConversions
               </label>
             </div>
           </div>
+
+          {/* Save */}
+       
+        </div>
+           <div className="flex flex-col gap-5">
+
+          {/* <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+  <h2 className="text-lg font-semibold text-gray-800 mb-4">
+    Purchase Unit Mapping
+  </h2>
+
+  <p className="text-sm text-gray-500 mb-4">
+    Select all purchase units that can be used for this inventory item.
+  </p>
+
+  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+    {availableMappings.map((conversion) => (
+      <label
+        key={conversion.id}
+        className="flex items-center gap-2 rounded-lg border p-3 hover:bg-gray-50 cursor-pointer"
+      >
+        <input
+          type="checkbox"
+          checked={selectedConversions.includes(conversion.id)}
+          onChange={(e) => {
+            if (e.target.checked) {
+              setSelectedConversions((prev) => [
+                ...prev,
+                conversion.id,
+              ]);
+            } else {
+              setSelectedConversions((prev) =>
+                prev.filter((id) => id !== conversion.id)
+              );
+            }
+          }}
+        />
+
+      <div className="flex flex-col">
+  <span className="font-medium text-sm">
+    {conversion.purchaseUnit.toUpperCase()}
+  </span>
+
+  <span className="text-xs text-gray-500">
+    {conversion.purchaseUnit.toUpperCase()}
+    {" → "}
+    {conversion.consumptionUnit.toUpperCase()}
+  </span>
+
+  <span className="text-xs text-blue-600">
+    Factor: {conversion.factor}
+  </span>
+</div>
+      </label>
+    ))}
+  </div>
+</div> */}
+
+
+       
+
+
+          <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+              Purchase Unit Mapping
+            </h2>
+
+            <table className="w-full text-sm">
+              <thead className="bg-gray-100">
+                <tr>
+                  <th className="p-2 text-left">Select</th>
+                  <th className="p-2 text-left">Purchase Unit</th>
+                  <th className="p-2 text-left">Consumption Unit</th>
+                  <th className="p-2 text-right">Factor</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {availableMappings.map((conversion) => (
+                  <tr key={conversion.id}>
+                    <td className="p-2">
+                      <input
+                        type="checkbox"
+                        checked={selectedConversions.includes(conversion.id)}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedConversions((prev) => [
+                              ...prev,
+                              conversion.id,
+                            ]);
+                          } else {
+                            setSelectedConversions((prev) =>
+                              prev.filter(
+                                (id) => id !== conversion.id
+                              )
+                            );
+                          }
+                        }}
+                      />
+                    </td>
+
+                    <td className="p-2">
+                      {conversion.purchaseUnit.toUpperCase()}
+                    </td>
+
+                    <td className="p-2">
+                      {conversion.consumptionUnit.toUpperCase()}
+                    </td>
+
+                    <td className="p-2 text-right">
+                      {conversion.factor}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+           
 
           {/* Save */}
           <div className="bg-gradient-to-br from-rose-50 to-white border border-rose-100 rounded-2xl shadow-sm p-5">

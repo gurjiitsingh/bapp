@@ -15,6 +15,8 @@ import { SupplierType } from "@/lib/types/SupplierType";
 import { updateInventoryItem } from "@/app/(universal)/action/inventory/updateInventoryItem";
 import { displayStock } from "@/utils/inventory/displayStock";
 import { UnitConversion } from "@/lib/types/UnitConversion";
+import { Wrench } from "lucide-react";
+import RepairInventoryItemDialog from "../RepairInventoryItemDialog";
 
 type Props = {
     inventoryItem: InventoryItemType;
@@ -37,7 +39,7 @@ const InventoryEditForm = ({
 
     const [selectedConversions, setSelectedConversions] =
         useState<string[]>([]);
-
+  const [repairOpen, setRepairOpen] = useState(false);
     const {
         register,
         watch,
@@ -182,21 +184,21 @@ const InventoryEditForm = ({
 
 
     useEffect(() => {
-  if (!inventoryItem.purchaseMappings?.length) return;
+        if (!inventoryItem.purchaseMappings?.length) return;
 
-  const selectedIds = unitConversions
-    .filter((conversion) =>
-      inventoryItem.purchaseMappings.some(
-        (mapping) =>
-          mapping.purchaseUnit === conversion.purchaseUnit &&
-          mapping.consumptionUnit === conversion.consumptionUnit &&
-          mapping.factor === conversion.factor
-      )
-    )
-    .map((conversion) => conversion.id);
+        const selectedIds = unitConversions
+            .filter((conversion) =>
+                inventoryItem.purchaseMappings.some(
+                    (mapping) =>
+                        mapping.purchaseUnit === conversion.purchaseUnit &&
+                        mapping.consumptionUnit === conversion.consumptionUnit &&
+                        mapping.factor === conversion.factor
+                )
+            )
+            .map((conversion) => conversion.id);
 
-  setSelectedConversions(selectedIds);
-}, [inventoryItem, unitConversions]);
+        setSelectedConversions(selectedIds);
+    }, [inventoryItem, unitConversions]);
 
     async function onSubmit(
         data: TnewInventorySchema
@@ -299,6 +301,7 @@ const InventoryEditForm = ({
     }
 
     return (
+        <>
         <form
             onSubmit={handleSubmit(onSubmit)}
             className=" w-full  p-4 md:p-6"
@@ -318,7 +321,7 @@ const InventoryEditForm = ({
 
             <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
                 {/* LEFT */}
-                <div className="xl:col-span-2 flex flex-col gap-5">
+                <div className="xl:col-span-1 flex flex-col gap-5">
                     {/* Inventory Details */}
                     <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
                         <h2 className="text-lg font-semibold text-gray-800 mb-4">
@@ -482,7 +485,7 @@ const InventoryEditForm = ({
                             Supplier Information
                         </h2>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1   gap-4">
 
                             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-72 overflow-y-auto pr-1">
 
@@ -529,24 +532,7 @@ const InventoryEditForm = ({
                         </div>
                     </div>
 
- {/* Status Card */}
-                    <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
-                        <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                            Settings
-                        </h2>
-
-                        <div className="flex items-center gap-3">
-                            <input
-                                {...register("isActive")}
-                                type="checkbox"
-                                className="h-4 w-4"
-                            />
-
-                            <label className="label-style-4">
-                                Active Inventory Item
-                            </label>
-                        </div>
-                    </div>
+                    {/* Status Card */}
 
 
                 </div>
@@ -621,7 +607,57 @@ const InventoryEditForm = ({
                         )}
                     </div>
 
-                   
+
+
+
+
+                </div>
+
+   
+                <div className="flex flex-col gap-5">
+
+<div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+                        <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                            Change Pruchace Unit (Main Unit)
+                        </h2>
+
+                        <div className="flex items-center gap-3">
+                         <Button
+              onClick={() => setRepairOpen(true)}
+              size="sm"
+              className="h-9 rounded-xl bg-slate-500 hover:bg-blue-700 text-white shadow-sm"
+            >
+              <Wrench size={18} />
+            </Button>
+
+                            <label className="label-style-4">
+                                To move stock in departments
+                            </label>
+                        </div>
+                    </div>
+
+                    <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+                        <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                            Settings
+                        </h2>
+
+                        <div className="flex items-center gap-3">
+                            <input
+                                {...register("isActive")}
+                                type="checkbox"
+                                className="h-4 w-4"
+                            />
+
+                            <label className="label-style-4">
+                                Active Inventory Item
+                            </label>
+                        </div>
+                    </div>
+
+
+
+
+
 
                     {/* Save */}
                     <div className="bg-gradient-to-br from-rose-50 to-white border border-rose-100 rounded-2xl shadow-sm p-5">
@@ -646,6 +682,12 @@ const InventoryEditForm = ({
                 </div>
             </div>
         </form>
+    <RepairInventoryItemDialog
+        open={repairOpen}
+        onOpenChange={setRepairOpen}
+        inventoryItemId={inventoryItem.id}
+      />
+        </>
     );
 };
 

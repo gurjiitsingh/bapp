@@ -36,6 +36,8 @@ export async function addNewInventoryItem(
         ) as string | null
       )?.trim() || "";
 
+    const purchaseUnit = formData.get("purchaseUnit") as InventoryUnit;
+
     // const purchaseUnit = formData.get(
     //   "purchaseUnit"
     // ) as InventoryUnit;
@@ -105,7 +107,7 @@ export async function addNewInventoryItem(
       sku: cleanedSku,
       barcode: cleanedBarcode,
 
-      //purchaseUnit,
+      purchaseUnit,
       consumptionUnit,
       // conversionFactor,
       purchaseMappings,
@@ -225,36 +227,36 @@ export async function addNewInventoryItem(
     }
 
     // FIRESTORE DATA
- const data = {
-  name,
-  nameLower: normalizedName,
+    const data = {
+      name,
+      nameLower: normalizedName,
 
-  sku: cleanedSku,
-  barcode: cleanedBarcode,
+      sku: cleanedSku,
+      barcode: cleanedBarcode,
 
-  consumptionUnit,
+      consumptionUnit,
+      purchaseUnit,
+      purchaseMappings,
 
-  purchaseMappings,
+      currentStock,
+      minStock,
 
-  currentStock,
-  minStock,
+      costPrice,
+      sellingPrice,
 
-  costPrice,
-  sellingPrice,
+      categoryId,
 
-  categoryId,
+      // SAVE SUPPLIER IDS
+      supplierIds,
 
-  // SAVE SUPPLIER IDS
-  supplierIds,
+      isActive,
 
-  isActive,
+      createdAt:
+        admin.firestore.FieldValue.serverTimestamp(),
 
-  createdAt:
-    admin.firestore.FieldValue.serverTimestamp(),
-
-  updatedAt:
-    admin.firestore.FieldValue.serverTimestamp(),
-};
+      updatedAt:
+        admin.firestore.FieldValue.serverTimestamp(),
+    };
 
 
 
