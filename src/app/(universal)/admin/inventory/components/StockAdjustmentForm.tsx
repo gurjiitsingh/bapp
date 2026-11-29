@@ -214,28 +214,18 @@ const router = useRouter();
       return;
     }
 
-    const decimalAllowedUnits = ["kg", "gm", "ltr", "ml"];
+    // const decimalAllowedUnits = ["kg", "gm", "ltr", "ml"];
 
     // if (
     //   data.type !== "CLEAR" &&
-    //   !decimalAllowedUnits.includes(data.transactionUnit) &&
+    //   !decimalAllowedUnits.includes(purchaseUnit) &&
     //   !Number.isInteger(inputQuantity)
     // ) {
     //   toast.error(
-    //     `Decimal quantity not allowed for ${data.transactionUnit}`
+    //     `Decimal quantity not allowed for ${purchaseUnit}`
     //   );
     //   return;
     // }
-    if (
-      data.type !== "CLEAR" &&
-      !decimalAllowedUnits.includes(purchaseUnit) &&
-      !Number.isInteger(inputQuantity)
-    ) {
-      toast.error(
-        `Decimal quantity not allowed for ${purchaseUnit}`
-      );
-      return;
-    }
 
     setIsSubmitting(true);
 
@@ -525,7 +515,7 @@ router.refresh();
 
                 <input
                   type="number"
-                  step="0.001"
+                step="any"
                   {...register("quantity", {
                     valueAsNumber: true,
                   })}
