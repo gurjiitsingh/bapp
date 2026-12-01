@@ -2,17 +2,20 @@
 
 import { adminDb } from "@/lib/firebaseAdmin";
 
-import { getStockLocation } from "./getStockLocationTx";
-import { updateStockLocation } from "./updateStockLocation";
-import { addStockLocation } from "./addStockLocationTx";
-import { addStockMovement } from "./addStockMovement";
+import { getStockLocation } from "../getStockLocationTx";
+import { updateStockLocation } from "../updateStockLocation";
+import { addStockLocation } from "../addStockLocationTx";
+import { addStockMovement } from "../addStockMovement";
 
-import { generateLoadNumber } from "../production/distribution/vehicleLoad/generateLoadNumber";
-import { addVehicleLoadItem } from "../production/distribution/vehicleLoad/addVehicleLoadItem";
-import { createVehicleLoadMaster } from "../production/distribution/vehicleLoad/createVehicleLoadMaster";
+import { generateLoadNumber } from "../../production/distribution/vehicleLoad/generateLoadNumber";
+import { addVehicleLoadItem } from "../../production/distribution/vehicleLoad/addVehicleLoadItem";
+import { createVehicleLoadMaster } from "../../production/distribution/vehicleLoad/createVehicleLoadMaster";
 
 import { getActiveVehicleTrip } from "./getActiveVehicleTrip";
-import { createSalesmanSettlement } from "./saleman/createDriverSettlement";
+import { createSalesmanSettlement } from "../saleman/createDriverSettlement";
+import { updateTripAccountOnLoad } from "./updateTripAccountOnLoad";
+import { generateVehicleTripNumber } from "./generateVehicleTripNumber";
+import { getVehicleLastTrip } from "./getVehicleLastTrip";
 
 // =====================================================
 // TYPES
@@ -97,6 +100,8 @@ export async function loadVehicle({
 
   items,
 }: LoadVehicleProps) {
+
+
 
   const db = adminDb;
 
@@ -190,67 +195,65 @@ export async function loadVehicle({
       };
     }
 
+
     // =================================================
     // CREATE UNIQUE LOAD ID
     // =================================================
-
     const loadRef = db
       .collection("vehicleLoads")
       .doc();
-
     const loadId = loadRef.id;
-
     const loadNo = generateLoadNumber();
-
     // =================================================
     // TRANSACTION
     // =================================================
     const now = new Date();
     const day = String(now.getDate()).padStart(2, "0");
     const month = String(now.getMonth() + 1).padStart(2, "0");
-    const year = now.getFullYear();
-    
+    const year = String(now.getFullYear()).slice(-2);
+
     let createdTripId = "";
-    let tripNo = `TRIP-${year}${month}-${day}-${vehicleName}`;
+    let tripNo = "";
 
     await db.runTransaction(async (tx) => {
 
-
-
       let totalQuantity = 0;
       let totalValue = 0;
-
       // =================================================
       // 1. READ ACTIVE VEHICLE TRIP
       // =================================================
-
       const activeTrip =
         await getActiveVehicleTrip(
           tx,
           vehicleId
         );
-
       // =================================================
       // 2. DETERMINE TRIP
       // =================================================
-
+     
       let tripId: string;
-
       let isNewTrip = false;
 
-      if (activeTrip) {
+      let carryForwardValue = 0;
+      let carryForwardQuantity = 0;
+      let tripSrNo = 0;
 
+      // =================================================
+      // DETERMINE CURRENT OR NEW TRIP
+      // =================================================
+
+      if (activeTrip) {
         // -----------------------------------------------
-        // EXISTING JOURNEY
+        // REUSE EXISTING ACTIVE TRIP
         // -----------------------------------------------
 
         tripId = activeTrip.tripId;
         tripNo = activeTrip.tripNo;
+        tripSrNo = activeTrip.tripSrNo;
 
       } else {
-
         // -----------------------------------------------
-        // NEW JOURNEY
+        // CREATE NEW TRIP
         // -----------------------------------------------
 
         const tripRef = db
@@ -258,11 +261,70 @@ export async function loadVehicle({
           .doc();
 
         tripId = tripRef.id;
-
         isNewTrip = true;
+
+        // Read previous completed trip only once
+        const previousTrip = await getVehicleLastTrip(
+          tx,
+          locationCode
+        );
+
+        // Generate next serial number
+        tripSrNo = (previousTrip?.tripSrNo ?? 0) + 1;
+
+        // Generate trip number after serial is available
+        tripNo = `TP${year}${month}-${day}${vehicleName}-${tripSrNo}`;
+
+        // Carry forward previous remaining stock
+        carryForwardQuantity =
+          previousTrip?.remainingStockQuantity ?? 0;
+
+        carryForwardValue =
+          previousTrip?.remainingStockValue ?? 0;
       }
-      console.log("tripId------------------", tripId)
+
+      console.log("tripId------------------", tripId);
+      console.log("tripNo------------------", tripNo);
+      console.log("tripSrNo------------------", tripSrNo);
+
       createdTripId = tripId;
+
+
+      // =================================================
+      // READ TRIP ACCOUNT SUMMARY
+      // Must happen before transaction writes.
+      // =================================================
+
+      const tripAccountRef = db
+        .collection("vehicleTripAccounts")
+        .doc(tripId);
+
+      const tripAccountSnap = await tx.get(tripAccountRef);
+
+      const isNewAccount = !tripAccountSnap.exists;
+
+      // =====================================================
+      // GET PREVIOUS TRIP REMAINING STOCK VALUE
+      // Same vehicle, latest completed trip
+      // =====================================================
+
+      // =====================================================
+      // GET PREVIOUS TRIP FROM vehicleLastTrips
+      // Only when starting a NEW trip
+      // =====================================================
+
+      // =====================================================
+      // GET PREVIOUS TRIP FROM vehicleLastTrips
+      // Only when starting a NEW trip
+      // =====================================================
+
+      console.log("OPENING STOCK VALUE", {
+        vehicleId,
+        locationCode,
+        tripSrNo,
+        carryForwardQuantity,
+        carryForwardValue,
+      });
 
       // =================================================
       // 3. READ FACTORY + VEHICLE STOCK
@@ -595,6 +657,11 @@ export async function loadVehicle({
           totalUnloadedQuantity -
           totalSoldQuantity;
 
+        // Generate a number only for a new trip
+
+
+        console.log("GENERATED TRIP NUMBER:", tripNo);
+
         tx.set(
           summary.ref,
           {
@@ -603,6 +670,7 @@ export async function loadVehicle({
 
             vehicleId,
             vehicleName,
+
             locationCode,
 
             productId,
@@ -643,11 +711,9 @@ export async function loadVehicle({
 
         tx.set(tripRef, {
 
-          id:
-            tripId,
-
+          id:tripId,
           tripNo,
-
+          tripSrNo,
           // =============================================
           // ROUTE
           // =============================================
@@ -927,6 +993,36 @@ export async function loadVehicle({
         }
       );
 
+
+      // =================================================
+      // UPDATE VEHICLE TRIP ACCOUNT SUMMARY
+      // =================================================
+
+      await updateTripAccountOnLoad({
+        tx,
+        tripId,
+        tripNo,
+
+        vehicleId,
+        vehicleName,
+        locationCode,
+
+        routeId,
+        routeName,
+
+        salesmanId,
+        salesmanName,
+
+        totalQuantity,
+        totalValue,
+
+        carryForwardQuantity,
+        carryForwardValue,
+
+        isNewAccount,
+        now,
+      });
+
     });
 
     // =================================================
@@ -966,4 +1062,42 @@ export async function loadVehicle({
         "Failed to load vehicle.",
     };
   }
+
+
+
+
 }
+
+
+
+
+
+
+//Collection	What it stores
+// distributionTrips	Main trip master: one document per trip, trip number, serial, vehicle, route, salesman and status.
+// vehicleTripAccounts	Trip account: one document per trip, opening stock, loaded stock, sales, returns, expenses, remaining stock and settlement.
+// vehicleLoads	Load history: one document for every stock-loading operation.
+// vehicleLoadItems	Load details: individual products and quantities for each load.
+// vehicleLastTrips	Last completed trip: latest trip serial and remaining stock, used for the next trip's opening stock.
+// tripProductSummary	Product-wise trip summary: product quantities and values for a trip.
+// stockLocations	Current stock: quantity available at each stock location.
+// stockMovements	Stock history: records stock coming in, going out and moving between locations.
+// salesmanSettlements	Salesman settlement: opening and settlement records.
+
+// Remember the three most important collections
+// 1 · Trip master
+// distributionTrips
+
+// Which trip is running?
+
+
+// 2 · Trip account
+// vehicleTripAccounts
+
+// What is the stock and financial position of this trip?
+
+
+// 3 · Load history
+// vehicleLoads
+
+// When and how much stock was loaded?

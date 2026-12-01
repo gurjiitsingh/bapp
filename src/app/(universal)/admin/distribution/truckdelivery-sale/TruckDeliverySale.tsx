@@ -29,6 +29,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { WholeCustomerType } from "@/lib/types/WholeSaleCustomerType";
 import { saveDeiveryTruckSale } from "@/app/(universal)/action/distribution/sale/saveDeiveryTruckSale";
+import { PaymentMethodType } from "@/lib/types/distribution/PaymentMethodType";
 
 
 type TruckDeliverySaleType = {
@@ -44,10 +45,11 @@ type TruckDeliverySaleType = {
   createdBy?: string;
   paymentStatus: "PAID" | "PARTIAL";
 
+  paymentMethod: PaymentMethodType;
+
   totalAmount: number;
   paidAmount: number;
   dueAmount: number;
-
 
   items: {
     productId: string;
@@ -112,19 +114,20 @@ const getTodayDate = () => {
 };
 
   const form = useForm<TruckDeliverySaleType>({
-    defaultValues: {
-       saleDate: getTodayDate(),
-      vehicleId: "",
-      remarks: "",
+defaultValues: {
+  saleDate: getTodayDate(),
+  vehicleId: "",
+  remarks: "",
 
-      paymentStatus: "PAID",
+  paymentStatus: "PAID",
+  paymentMethod: "CASH",
 
-      totalAmount: 0,
-      paidAmount: 0,
-      dueAmount: 0,
+  totalAmount: 0,
+  paidAmount: 0,
+  dueAmount: 0,
 
-      items: []
-    }
+  items: []
+}
   });
 
   const customerId = form.watch("wholeSaleCutomerId");
@@ -133,6 +136,7 @@ const getTodayDate = () => {
   const paymentStatus = form.watch("paymentStatus");
 
   const paidAmount = form.watch("paidAmount") || 0;
+  const paymentMethod = form.watch("paymentMethod");
 
 
   const totalAmount = form.watch("items").reduce(
@@ -325,7 +329,7 @@ const getTodayDate = () => {
         locationCode: selectedVehicle.locationCode,
         responsiblePerson:
           selectedVehicle.responsiblePersonName,
-
+paymentMethod: data.paymentMethod,
         wholeSaleCutomerId:
           data.wholeSaleCutomerId,
         wholeSaleCutomerName:
@@ -522,6 +526,38 @@ const getTodayDate = () => {
                   <option value="PARTIAL">Partial</option>
                 </select>
               </div>
+
+
+              {/* Payment Method */}
+<div className="flex flex-col">
+  <label className="text-xs text-gray-500">
+    Payment Method
+  </label>
+
+  <Controller
+    control={form.control}
+    name="paymentMethod"
+    render={({ field }) => (
+      <Select
+        value={field.value}
+        onValueChange={field.onChange}
+      >
+        <SelectTrigger className="h-9 w-32 text-sm">
+          <SelectValue placeholder="Select" />
+        </SelectTrigger>
+
+        <SelectContent className="bg-white">
+          <SelectItem value="CASH">Cash</SelectItem>
+          <SelectItem value="CARD">Card</SelectItem>
+          <SelectItem value="UPI">UPI</SelectItem>
+          <SelectItem value="WALLET">Wallet</SelectItem>
+          <SelectItem value="CHECK">Cheque</SelectItem>
+          <SelectItem value="CREDIT">Credit</SelectItem>
+        </SelectContent>
+      </Select>
+    )}
+  />
+</div>
 
               {/* Paid Amount */}
               <div className="flex flex-col">

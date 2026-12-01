@@ -1,12 +1,17 @@
 import admin from "firebase-admin";
 import { adminDb } from "@/lib/firebaseAdmin";
 
+ 
+
 export type ActiveVehicleTrip = {
   tripId: string;
   tripNo: string;
 
   vehicleId: string;
   vehicleName: string;
+
+  locationCode: string;
+  tripSrNo: number;
 
   driverId: string;
   driverName: string;
@@ -65,6 +70,9 @@ export async function getActiveVehicleTrip(
     vehicleId: data.vehicleId || "",
     vehicleName: data.vehicleName || "",
 
+    locationCode: data.locationCode || "",
+    tripSrNo: Number(data.tripSrNo || 0),
+
     driverId: data.driverId || "",
     driverName: data.driverName || "",
 
@@ -73,36 +81,19 @@ export async function getActiveVehicleTrip(
 
     status: data.status || "LOADED",
 
-    // If old trip does not have this field,
-    // start its sale sequence from 0.
-    saleSequence:
-      Number(data.saleSequence || 0),
+    saleSequence: Number(data.saleSequence || 0),
 
-    totalLoadedQuantity:
-      Number(data.totalLoadedQuantity || 0),
+    totalLoadedQuantity: Number(data.totalLoadedQuantity || 0),
+    totalLoadedValue: Number(data.totalLoadedValue || 0),
 
-    totalLoadedValue:
-      Number(data.totalLoadedValue || 0),
+    totalSalesAmount: Number(data.totalSalesAmount || 0),
+    totalReturnAmount: Number(data.totalReturnAmount || 0),
 
-    totalSalesAmount:
-      Number(data.totalSalesAmount || 0),
+    totalCashCollected: Number(data.totalCashCollected || 0),
+    totalCreditAmount: Number(data.totalCreditAmount || 0),
 
-    totalReturnAmount:
-      Number(data.totalReturnAmount || 0),
-
-    totalCashCollected:
-      Number(data.totalCashCollected || 0),
-
-    totalCreditAmount:
-      Number(data.totalCreditAmount || 0),
-
-    totalExpenses:
-      Number(data.totalExpenses || 0),
-
-    totalAmountHandedOver:
-      Number(data.totalAmountHandedOver || 0),
-
-    settlementDifference:
-      Number(data.settlementDifference || 0),
+    totalExpenses: Number(data.totalExpenses || 0),
+    totalAmountHandedOver: Number(data.totalAmountHandedOver || 0),
+    settlementDifference: Number(data.settlementDifference || 0),
   };
 }

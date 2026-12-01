@@ -112,8 +112,9 @@ export default function DistributionTripsPage() {
               Vehicle trips, loading, sales and
               settlement summary.
             </p>
+            
           </div>
-
+<div className="flex gap-2">
           <select
             value={status}
             onChange={(e) =>
@@ -145,7 +146,14 @@ export default function DistributionTripsPage() {
               Cancelled
             </option>
           </select>
-
+           <Link
+                  href="/admin/distribution/vehicle-trip-accounts"
+                  className="inline-flex items-center gap-1.5 rounded-md bg-orange-500 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-orange-600"
+              >
+                  <span className="text-base leading-none">+</span>
+                  Detail
+              </Link>
+</div>
         </div>
 
 

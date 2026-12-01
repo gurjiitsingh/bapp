@@ -17,7 +17,7 @@ import { PaymentMethodType } from "@/lib/types/distribution/PaymentMethodType";
 import { addTruckSaleItem } from "./addTruckSaleItem";
 import { createTruckSaleMaster } from "./createTruckSaleMaster";
 
-import { getActiveVehicleTrip } from "../getActiveVehicleTrip";
+import { getActiveVehicleTrip } from "../vehicleTripAccount/getActiveVehicleTrip";
 import { updateCustomerAccount } from "../../stock-finished/inventorySupplier/updateCustomerAccount";
 import { applyCustomerTransaction } from "../../stock-finished/customer/applyCustomerTransaction";
 import { applyCustomerTransactionNew } from "../../stock-finished/customer/applyCustomerTransactionNew";
@@ -127,12 +127,30 @@ export async function saveDeiveryTruckSale({
       };
     }
 
-    if (paidAmount < 0 || dueAmount < 0) {
-      return {
-        success: false,
-        message: "Invalid payment amount.",
-      };
-    }
+if (paidAmount < 0 || dueAmount < 0) {
+  return {
+    success: false,
+    message: "Invalid payment amount.",
+  };
+}
+
+// -----------------------------------------------
+// PAYMENT METHOD VALIDATION
+// -----------------------------------------------
+
+if (paidAmount > 0 && !paymentMethod) {
+  return {
+    success: false,
+    message: "Payment method is required when payment is received.",
+  };
+}
+
+if (paymentMethod === "CREDIT" && paidAmount > 0) {
+  return {
+    success: false,
+    message: "A credit-only sale cannot have a paid amount.",
+  };
+}
 
     // -------------------------------------------------
     // Verify payment split
@@ -188,6 +206,16 @@ export async function saveDeiveryTruckSale({
 
       const tripNo =
         activeTrip.tripNo;
+
+        // =================================================
+// READ CONSOLIDATED TRIP ACCOUNT
+// =================================================
+
+const tripAccountRef = adminDb
+  .collection("vehicleTripAccounts")
+  .doc(tripId);
+
+const tripAccountSnap = await tx.get(tripAccountRef);
       // =================================================
       // CREATE HUMAN-READABLE SALE NUMBER
       // =================================================
@@ -263,30 +291,37 @@ export async function saveDeiveryTruckSale({
       // PAYMENT SPLIT LOGIC (NEW)
       // =================================================
 
-      const salePaid = Math.min(paidAmount, totalAmount);
-      const saleDue = totalAmount - salePaid;
+     const salePaid = Math.min(paidAmount, totalAmount);
+const saleDue = totalAmount - salePaid;
 
-      let remainingAmount = paidAmount - salePaid;
+// Amount received beyond this sale's total
+const extraPayment = paidAmount - salePaid;
 
-      // Old customer balance (positive = due, negative = advance)
-      let updatedBalance = currentBalance;
+let remainingAmount = extraPayment;
 
-      let newBalance = currentBalance - remainingAmount + saleDue;
+// Old customer balance (positive = due, negative = advance)
+let updatedBalance = currentBalance;
 
-      // Apply remaining to old due
-      let appliedToOldDue = 0;
+let newBalance = currentBalance - remainingAmount + saleDue;
 
-      if (remainingAmount > 0 && updatedBalance > 0) {
-        appliedToOldDue = Math.min(remainingAmount, updatedBalance);
+// Apply remaining amount to old due
+let appliedToOldDue = 0;
 
-        remainingAmount -= appliedToOldDue;
-        updatedBalance -= appliedToOldDue;
-      }
+if (remainingAmount > 0 && updatedBalance > 0) {
+  appliedToOldDue = Math.min(remainingAmount, updatedBalance);
 
-      // Remaining becomes advance (negative balance)
-      if (remainingAmount > 0) {
-        updatedBalance -= remainingAmount;
-      }
+  remainingAmount -= appliedToOldDue;
+  updatedBalance -= appliedToOldDue;
+}
+
+// Remaining amount becomes customer advance
+if (remainingAmount > 0) {
+  updatedBalance -= remainingAmount;
+}
+
+    
+
+  
 
 
 
@@ -294,7 +329,7 @@ export async function saveDeiveryTruckSale({
       // =================================================
       // 4. VALIDATE VEHICLE STOCK
       // =================================================
-
+let totalSaleCostValue = 0;
       for (const row of stocks) {
 
         const availableQuantity =
@@ -545,15 +580,25 @@ saleDate,
         // COST / PROFIT SNAPSHOT
         // ===============================================
 
+ 
+
         const costPerUnit =
           Number(
             row.vehicle.avgCost || 0
           );
 
+          console.log("TRUCK STOCK COST DEBUG", {
+  productId: row.item.productId,
+  quantity,
+  vehicleAvgCost: row.vehicle.avgCost,
+  
+});
+
         const costValue =
           quantity *
           costPerUnit;
 
+totalSaleCostValue += costValue;
         const grossProfit =
           lineValue -
           costValue;
@@ -616,7 +661,7 @@ saleDate,
       // 10A .EXTRA PAYMENT (OLD DUE / ADVANCE)
       // =================================================
 
-      const extraPayment = paidAmount - salePaid;
+     
 
       if (extraPayment > 0) {
         await applyCustomerTransactionNew(tx, {
@@ -776,6 +821,117 @@ saleDate,
 
         updatedAt: new Date(),
       });
+
+
+      // =================================================
+// 12. UPDATE CONSOLIDATED VEHICLE TRIP ACCOUNT
+//
+// IMPORTANT:
+// ONE UPDATE PER SALE, OUTSIDE ITEM LOOP
+// =================================================
+
+const tripAccountUpdates: Record<string, any> = {
+  // Sales
+  totalSoldQuantity:
+    admin.firestore.FieldValue.increment(totalQuantity),
+
+  totalSalesAmount:
+    admin.firestore.FieldValue.increment(totalAmount),
+
+  totalSalesCount:
+    admin.firestore.FieldValue.increment(1),
+
+  // Outstanding credit from this sale
+  totalCreditAmount:
+    admin.firestore.FieldValue.increment(saleDue),
+
+  // Only the amount applied to previous customer dues
+  totalPreviousCreditCollected:
+    admin.firestore.FieldValue.increment(appliedToOldDue),
+
+    // Remaining stock after sale
+remainingStockQuantity:
+  admin.firestore.FieldValue.increment(-totalQuantity),
+
+remainingStockValue:
+   admin.firestore.FieldValue.increment(-totalAmount),
+
+  updatedAt: new Date(),
+};
+
+
+// -----------------------------------------------
+// PAYMENT METHOD COLLECTION
+// -----------------------------------------------
+
+switch (paymentMethod) {
+
+  case "CASH":
+    tripAccountUpdates.totalCashCollected =
+      admin.firestore.FieldValue.increment(paidAmount);
+    break;
+
+  case "CARD":
+    tripAccountUpdates.totalCardCollected =
+      admin.firestore.FieldValue.increment(paidAmount);
+    break;
+
+  case "UPI":
+    tripAccountUpdates.totalUPICollected =
+      admin.firestore.FieldValue.increment(paidAmount);
+    break;
+
+  case "WALLET":
+    tripAccountUpdates.totalWalletCollected =
+      admin.firestore.FieldValue.increment(paidAmount);
+    break;
+
+  case "CHECK":
+    tripAccountUpdates.totalCheckCollected =
+      admin.firestore.FieldValue.increment(paidAmount);
+    break;
+
+  case "CREDIT":
+    // No money collected for a credit-only sale
+    break;
+}
+
+
+// -----------------------------------------------
+// INITIALIZE METADATA IF ACCOUNT DOES NOT EXIST
+// -----------------------------------------------
+
+if (!tripAccountSnap.exists) {
+  tripAccountUpdates.tripId = tripId;
+  tripAccountUpdates.tripNo = tripNo;
+  tripAccountUpdates.vehicleId = vehicleId;
+  tripAccountUpdates.vehicleName = vehicleName;
+  tripAccountUpdates.locationCode = locationCode;
+  tripAccountUpdates.responsiblePerson = responsiblePerson;
+
+  tripAccountUpdates.status = "OPEN";
+  tripAccountUpdates.createdAt = new Date();
+}
+
+
+// -----------------------------------------------
+// SAVE
+// -----------------------------------------------
+console.log("TRIP ACCOUNT SALE DEBUG", {
+  tripId,
+  totalQuantity,
+  totalSaleCostValue,
+  existingRemainingQty: tripAccountSnap.data()?.remainingStockQuantity,
+  existingRemainingValue: tripAccountSnap.data()?.remainingStockValue,
+  quantityDecrement: -totalQuantity,
+  valueDecrement: -totalSaleCostValue,
+});
+
+tx.set(
+  tripAccountRef,
+  tripAccountUpdates,
+  { merge: true }
+);
 
     });
 

@@ -1,3 +1,4 @@
+
 "use server";
 
 import admin from "firebase-admin";
@@ -20,6 +21,9 @@ type UpdateTripAccountOnLoadProps = {
   totalQuantity: number;
   totalValue: number;
 
+  carryForwardQuantity: number;
+  carryForwardValue: number;
+
   isNewAccount: boolean;
   now: Date;
 };
@@ -28,20 +32,17 @@ export async function updateTripAccountOnLoad({
   tx,
   tripId,
   tripNo,
-
   vehicleId,
   vehicleName,
   locationCode,
-
   routeId,
   routeName,
-
   salesmanId,
   salesmanName,
-
   totalQuantity,
   totalValue,
-
+  carryForwardQuantity,
+  carryForwardValue,
   isNewAccount,
   now,
 }: UpdateTripAccountOnLoadProps) {
@@ -65,12 +66,10 @@ export async function updateTripAccountOnLoad({
       salesmanId,
       salesmanName,
 
-      // Initialize only when this account is first created.
       ...(isNewAccount
         ? {
-            totalLoadedQuantity: 0,
-            totalLoadedValue: 0,
-            totalLoadCount: 0,
+            openingStockQuantity: carryForwardQuantity,
+            openingStockValue: carryForwardValue,
 
             totalSoldQuantity: 0,
             totalSalesAmount: 0,
@@ -86,7 +85,6 @@ export async function updateTripAccountOnLoad({
 
             totalExpenses: 0,
             totalExpenseCount: 0,
-
             totalCashCollected: 0,
             totalCardCollected: 0,
             totalUPICollected: 0,
@@ -101,13 +99,22 @@ export async function updateTripAccountOnLoad({
           }
         : {}),
 
-      // Current loading operation
+      // New stock loaded during this operation
       totalLoadedQuantity: admin.firestore.FieldValue.increment(
         totalQuantity
       ),
 
       totalLoadedValue: admin.firestore.FieldValue.increment(
         totalValue
+      ),
+
+      // Previous remaining stock + newly loaded stock
+      remainingStockQuantity: admin.firestore.FieldValue.increment(
+        totalQuantity + (isNewAccount ? carryForwardQuantity : 0)
+      ),
+
+      remainingStockValue: admin.firestore.FieldValue.increment(
+        totalValue + (isNewAccount ? carryForwardValue : 0)
       ),
 
       totalLoadCount: admin.firestore.FieldValue.increment(1),

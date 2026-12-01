@@ -3,7 +3,7 @@
 import admin from "firebase-admin";
 import { adminDb } from "@/lib/firebaseAdmin";
 
-import { getActiveVehicleTrip } from "../getActiveVehicleTrip";
+import { getActiveVehicleTrip } from "../vehicleTripAccount/getActiveVehicleTrip";
 import { readCustomerAccountData } from "../redDataForSale/readCustomerAccountData";
 import { applyCustomerTransaction } from "../../stock-finished/customer/applyCustomerTransaction";
 

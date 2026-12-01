@@ -10,7 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Controller, useForm } from "react-hook-form";
-import { loadVehicle } from "@/app/(universal)/action/distribution/loadVehicle";
+import { loadVehicle } from "@/app/(universal)/action/distribution/vehicleTripAccount/loadVehicle";
 import { VehicleType } from "@/lib/types/distribution/VehicleType";
 import { useEffect, useState } from "react";
 import { getStockLocationsAll } from "@/app/(universal)/action/distribution/getStockLocationsAll";

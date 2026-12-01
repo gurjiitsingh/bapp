@@ -11,7 +11,7 @@ import { generateLoadNumber } from "../production/distribution/vehicleLoad/gener
 import { addVehicleLoadItem } from "../production/distribution/vehicleLoad/addVehicleLoadItem";
 import { createVehicleLoadMaster } from "../production/distribution/vehicleLoad/createVehicleLoadMaster";
 
-import { getActiveVehicleTrip } from "./getActiveVehicleTrip";
+import { getActiveVehicleTrip } from "./vehicleTripAccount/getActiveVehicleTrip";
 import {   createSalesmanSettlement } from "./saleman/createDriverSettlement";
 
 // =====================================================

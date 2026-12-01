@@ -15,7 +15,7 @@ import { Plus, Trash2, Truck } from "lucide-react";
 
 import { StockLocationType } from "@/lib/types/distribution/StockLocationType";
 import { useForm } from "react-hook-form";
-import { loadVehicle } from "@/app/(universal)/action/distribution/loadVehicle";
+import { loadVehicle } from "@/app/(universal)/action/distribution/vehicleTripAccount/loadVehicle";
 import { VehicleType } from "@/lib/types/distribution/VehicleType";
 
 type Props = {
