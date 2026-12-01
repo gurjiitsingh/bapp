@@ -7,6 +7,7 @@ import { getActiveVehicleTrip } from "./getActiveVehicleTrip";
 
 type EndVehicleTripProps = {
   vehicleId: string;
+  actualCashHandedOver: number;
 };
 
 
@@ -16,6 +17,7 @@ type EndVehicleTripProps = {
 
 export async function endVehicleTrip({
   vehicleId,
+  actualCashHandedOver,
 }: EndVehicleTripProps) {
   try {
     if (!vehicleId) {
@@ -24,6 +26,18 @@ export async function endVehicleTrip({
         message: "Vehicle is required.",
       };
     }
+
+    if (
+      actualCashHandedOver == null ||
+      !Number.isFinite(actualCashHandedOver) ||
+      actualCashHandedOver < 0
+    ) {
+      return {
+        success: false,
+        message: "Please enter a valid cash handover amount.",
+      };
+    }
+
 
     const result = await adminDb.runTransaction(async (tx) => {
 
@@ -83,6 +97,26 @@ export async function endVehicleTrip({
 
       const accountData = accountSnap.data()!;
 
+      // =============================================
+      // CASH HANDOVER CALCULATION
+      // =============================================
+
+      const totalCashCollected = Number(
+        accountData.totalCashCollected || 0
+      );
+
+      const totalExpenses = Number(
+        accountData.totalExpenses || 0
+      );
+
+      const expectedCashHandOver =
+        totalCashCollected - totalExpenses;
+
+      const cashHandoverDifference =
+        actualCashHandedOver - expectedCashHandOver;
+
+
+
       const remainingStockQuantity = Number(
         accountData.remainingStockQuantity || 0
       );
@@ -139,29 +173,35 @@ export async function endVehicleTrip({
       // 6. CLOSE CONSOLIDATED TRIP ACCOUNT
       // =============================================
 
-      tx.set(
-        accountRef,
-        {
-          tripId,
-          tripNo: activeTrip.tripNo,
-          tripSrNo,
-          vehicleId,
-          vehicleName: activeTrip.vehicleName,
+  tx.set(
+  accountRef,
+  {
+    tripId,
+    tripNo: activeTrip.tripNo,
+    tripSrNo,
+    vehicleId,
+    vehicleName: activeTrip.vehicleName,
 
-          status: "COMPLETED",
+    status: "COMPLETED",
 
-          closingStockQuantity,
-          closingStockValue,
+    closingStockQuantity,
+    closingStockValue,
 
-          endedAt: now,
-          updatedAt: now,
+    // CASH HANDOVER
+    totalAmountHandedOver: actualCashHandedOver,
+    expectedCashHandOver,
+    cashHandoverDifference,
+    cashHandedOverAt: now,
 
-          ...(!accountSnap.exists
-            ? { createdAt: now }
-            : {}),
-        },
-        { merge: true }
-      );
+    endedAt: now,
+    updatedAt: now,
+
+    ...(!accountSnap.exists
+      ? { createdAt: now }
+      : {}),
+  },
+  { merge: true }
+);
 
       // =============================================
       // 7. SAVE LAST TRIP SUMMARY FOR THIS VEHICLE
@@ -194,6 +234,9 @@ export async function endVehicleTrip({
         tripSrNo,
         closingStockQuantity,
         closingStockValue,
+        expectedCashHandOver,
+actualCashHandedOver,
+cashHandoverDifference,
       };
     });
 

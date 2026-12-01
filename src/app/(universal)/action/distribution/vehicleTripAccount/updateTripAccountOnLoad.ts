@@ -46,6 +46,11 @@ export async function updateTripAccountOnLoad({
   isNewAccount,
   now,
 }: UpdateTripAccountOnLoadProps) {
+
+  console.log("kkjk", totalQuantity,
+  totalValue,
+  carryForwardQuantity,
+  carryForwardValue,)
   const ref = admin.firestore()
     .collection("vehicleTripAccounts")
     .doc(tripId);

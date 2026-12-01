@@ -25,67 +25,51 @@ export async function getVehicleTripAccounts() {
       .orderBy("updatedAt", "desc")
       .get();
 
-    const accounts = snapshot.docs.map((doc) => {
-      const data = doc.data();
+   const accounts = snapshot.docs.map((doc) => {
+  const data = doc.data();
+  console.log("te-----------------te",data)
 
-      return {
-        id: doc.id,
-        tripId: data.tripId ?? doc.id,
-        tripNo: data.tripNo ?? "",
+  return {
+    id: doc.id,
+    tripId: data.tripId ?? doc.id,
+    tripNo: data.tripNo ?? "",
 
-        vehicleId: data.vehicleId ?? "",
-        vehicleName: data.vehicleName ?? "",
-        locationCode: data.locationCode ?? "",
+    vehicleId: data.vehicleId ?? "",
+    vehicleName: data.vehicleName ?? "",
+    locationCode: data.locationCode ?? "",
 
-        routeId: data.routeId ?? "",
-        routeName: data.routeName ?? "",
+    routeId: data.routeId ?? "",
+    routeName: data.routeName ?? "",
 
-        salesmanId: data.salesmanId ?? "",
-        salesmanName: data.salesmanName ?? "",
+    salesmanId: data.salesmanId ?? "",
+    salesmanName: data.salesmanName ?? "",
 
-        // Opening stock carried forward from previous trip
-        openingStockValue: Number(data.openingStockValue ?? 0),
+    // STOCK QUANTITIES
+    totalLoadedQuantity: Number(data.totalLoadedQuantity ?? 0),
+    totalSoldQuantity: Number(data.totalSoldQuantity ?? 0),
+    remainingStockQuantity: Number(data.remainingStockQuantity ?? 0),
 
-        totalLoadedQuantity: Number(data.totalLoadedQuantity ?? 0),
-        totalLoadedValue: Number(data.totalLoadedValue ?? 0),
-        totalLoadCount: Number(data.totalLoadCount ?? 0),
+    // ACTUAL SALES
+    totalSalesAmount: Number(data.totalSalesAmount ?? 0),
 
-        totalSoldQuantity: Number(data.totalSoldQuantity ?? 0),
-        totalSalesAmount: Number(data.totalSalesAmount ?? 0),
-        totalSalesCount: Number(data.totalSalesCount ?? 0),
+    // RETURNS AND EXPENSES
+    totalReturnAmount: Number(data.totalReturnAmount ?? 0),
+    totalExpenses: Number(data.totalExpenses ?? 0),
 
-        remainingStockQuantity: Number(data.remainingStockQuantity ?? 0),
-        remainingStockValue: Number(data.remainingStockValue ?? 0),
+    // COLLECTIONS
+    totalCashCollected: Number(data.totalCashCollected ?? 0),
+    totalCardCollected: Number(data.totalCardCollected ?? 0),
+    totalUPICollected: Number(data.totalUPICollected ?? 0),
+    openingStockQuantity: Number(data.openingStockQuantity ?? 0),
+    totalCreditAmount: Number(data.totalCreditAmount ?? 0),
+    totalAmountHandedOver: Number(data.totalAmountHandedOver ?? 0),
 
-        totalReturnQuantity: Number(data.totalReturnQuantity ?? 0),
-        totalReturnAmount: Number(data.totalReturnAmount ?? 0),
-        totalReturnCount: Number(data.totalReturnCount ?? 0),
+    status: data.status,
 
-        totalUnloadedQuantity: Number(data.totalUnloadedQuantity ?? 0),
-        totalUnloadedValue: Number(data.totalUnloadedValue ?? 0),
-        totalUnloadCount: Number(data.totalUnloadCount ?? 0),
-
-        totalExpenses: Number(data.totalExpenses ?? 0),
-        totalExpenseCount: Number(data.totalExpenseCount ?? 0),
-
-        totalCashCollected: Number(data.totalCashCollected ?? 0),
-        totalCardCollected: Number(data.totalCardCollected ?? 0),
-        totalUPICollected: Number(data.totalUPICollected ?? 0),
-
-        totalCreditAmount: Number(data.totalCreditAmount ?? 0),
-        totalPreviousCreditCollected: Number(
-          data.totalPreviousCreditCollected ?? 0
-        ),
-
-        totalAmountHandedOver: Number(data.totalAmountHandedOver ?? 0),
-        settlementDifference: Number(data.settlementDifference ?? 0),
-
-        accountStatus: data.status ?? "OPEN",
-
-        createdAt: serializeDate(data.createdAt),
-        updatedAt: serializeDate(data.updatedAt),
-      };
-    });
+    createdAt: serializeDate(data.createdAt),
+    updatedAt: serializeDate(data.updatedAt),
+  };
+});
 
     return {
       success: true,

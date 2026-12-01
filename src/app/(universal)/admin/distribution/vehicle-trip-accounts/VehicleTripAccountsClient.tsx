@@ -2,7 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-
+import React from "react";
 
 import {
   RefreshCw,
@@ -52,25 +52,15 @@ type TripAccount = {
   salesmanName: string;
 
   totalLoadedQuantity: number;
-  totalLoadedValue: number;
   remainingStockQuantity: number;
-  remainingStockValue: number;
-  totalLoadCount: number;
 
   totalSoldQuantity: number;
   totalSalesAmount: number;
-  totalSalesCount: number;
 
   totalReturnQuantity: number;
   totalReturnAmount: number;
-  totalReturnCount: number;
-
-  totalUnloadedQuantity: number;
-  totalUnloadedValue: number;
-  totalUnloadCount: number;
 
   totalExpenses: number;
-  totalExpenseCount: number;
 
   totalCashCollected: number;
   totalCardCollected: number;
@@ -81,8 +71,8 @@ type TripAccount = {
 
   totalAmountHandedOver: number;
   settlementDifference: number;
-
-  accountStatus: string;
+openingStockQuantity: number;
+  status: string;
 
   createdAt: string | null;
   updatedAt: string | null;
@@ -113,19 +103,29 @@ export default function VehicleTripAccountsClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [endingTripId, setEndingTripId] = useState<string | null>(null);
+  const [selectedTrip, setSelectedTrip] =
+  useState<TripAccount | null>(null);
+
+const [handoverAmount, setHandoverAmount] = useState("");
+
   const loadAccounts = useCallback(async () => {
     setLoading(true);
     setError("");
 
-    const result = await getVehicleTripAccounts();
-
-    if (result.success) {
-      setAccounts(result.data as TripAccount[]);
-    } else {
-      setError(result.error || "Unable to load trip accounts.");
+    try {
+      const result = await getVehicleTripAccounts();
+console.log("re-----------------",result)
+      if (result.success) {
+        setAccounts(result.data as TripAccount[]);
+      } else {
+        setError(result.error || "Unable to load trip accounts.");
+      }
+    } catch (error) {
+      console.error(error);
+      setError("Unable to load trip accounts.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -156,349 +156,491 @@ export default function VehicleTripAccountsClient() {
   const summary = useMemo(() => {
     return accounts.reduce(
       (total, account) => ({
-        loadedValue: total.loadedValue + account.totalLoadedValue,
-        salesAmount: total.salesAmount + account.totalSalesAmount,
-        expenses: total.expenses + account.totalExpenses,
+        loadedQuantity:
+          total.loadedQuantity +
+          Number(account.totalLoadedQuantity ?? 0),
+
+        salesAmount:
+          total.salesAmount +
+          Number(account.totalSalesAmount ?? 0),
+
         handedOver:
-          total.handedOver + account.totalAmountHandedOver,
+          total.handedOver +
+          Number(account.totalAmountHandedOver ?? 0),
       }),
       {
-        loadedValue: 0,
+        loadedQuantity: 0,
         salesAmount: 0,
-        expenses: 0,
         handedOver: 0,
       }
     );
   }, [accounts]);
 
   return (
+    <>
     <div className="space-y-6 p-4 md:p-6">
-      {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold">
-            Vehicle Trip Accounts
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Consolidated account summary for each vehicle trip
-          </p>
-        </div>
 
-        <Button
-          variant="outline"
-          onClick={loadAccounts}
-          disabled={loading}
-        >
-          <RefreshCw
-            className={`mr-2 h-4 w-4 ${loading ? "animate-spin" : ""
-              }`}
-          />
-          Refresh
-        </Button>
+{/* HEADER */}
+<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+  <div className="space-y-1">
+    <div className="flex items-center gap-2">
+      <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+        Vehicle Trip Accounts
+      </h1>
+    </div>
+    <p className="text-sm text-gray-500">
+      Monitor vehicle trips, stock movement and financial settlements
+    </p>
+  </div>
+
+  <Button
+    variant="outline"
+    onClick={loadAccounts}
+    disabled={loading}
+    className="h-10 rounded-lg border-gray-200 bg-white px-4 text-gray-700 shadow-sm hover:bg-gray-50"
+  >
+    <RefreshCw
+      className={`mr-2 h-4 w-4 ${
+        loading ? "animate-spin" : ""
+      }`}
+    />
+    Refresh
+  </Button>
+</div>
+
+{/* SUMMARY */}
+<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+  {/* TOTAL TRIPS */}
+  <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+    <div className="flex items-center justify-between">
+      <p className="text-sm font-medium text-gray-500">
+        Total Trips
+      </p>
+      <div className="rounded-lg bg-blue-50 p-2.5">
+        <Truck className="h-5 w-5 text-blue-600" />
       </div>
+    </div>
+    <div className="mt-4">
+      <p className="text-2xl font-bold tracking-tight text-gray-900">
+        {accounts.length}
+      </p>
+      <p className="mt-1 text-xs text-gray-400">
+        Vehicle trip records
+      </p>
+    </div>
+  </div>
 
-      {/* Summary cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Trips
-            </CardTitle>
-            <Truck className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold">
-              {accounts.length}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Loaded Value
-            </CardTitle>
-            <Package className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold">
-              {formatCurrency(summary.loadedValue)}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Sales
-            </CardTitle>
-            <IndianRupee className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold">
-              {formatCurrency(summary.salesAmount)}
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">
-              Amount Handed Over
-            </CardTitle>
-            <Receipt className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold">
-              {formatCurrency(summary.handedOver)}
-            </div>
-          </CardContent>
-        </Card>
+  {/* LOADED QUANTITY */}
+  <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+    <div className="flex items-center justify-between">
+      <p className="text-sm font-medium text-gray-500">
+        Total Loaded Qty
+      </p>
+      <div className="rounded-lg bg-violet-50 p-2.5">
+        <Package className="h-5 w-5 text-violet-600" />
       </div>
+    </div>
+    <div className="mt-4">
+      <p className="text-2xl font-bold tracking-tight text-gray-900 tabular-nums">
+        {summary.loadedQuantity.toFixed(2)}
+      </p>
+      <p className="mt-1 text-xs text-gray-400">
+        Total quantity loaded
+      </p>
+    </div>
+  </div>
 
-      {/* Search */}
-      <div className="flex items-center gap-2">
-        <div className="relative w-full max-w-md">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search trip, vehicle, route or salesman..."
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            className="pl-9"
-          />
-        </div>
+  {/* TOTAL SALES */}
+  <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+    <div className="flex items-center justify-between">
+      <p className="text-sm font-medium text-gray-500">
+        Total Sales
+      </p>
+      <div className="rounded-lg bg-emerald-50 p-2.5">
+        <IndianRupee className="h-5 w-5 text-emerald-600" />
       </div>
+    </div>
+    <div className="mt-4">
+      <p className="text-2xl font-bold tracking-tight text-gray-900 tabular-nums">
+        {formatCurrency(summary.salesAmount)}
+      </p>
+      <p className="mt-1 text-xs text-gray-400">
+        Actual sales revenue
+      </p>
+    </div>
+  </div>
 
-      {/* Error */}
-      {error && (
-        <div className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {error}
-        </div>
-      )}
+  {/* HANDED OVER */}
+  <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md">
+    <div className="flex items-center justify-between">
+      <p className="text-sm font-medium text-gray-500">
+        Amount Handed Over
+      </p>
+      <div className="rounded-lg bg-amber-50 p-2.5">
+        <Receipt className="h-5 w-5 text-amber-600" />
+      </div>
+    </div>
+    <div className="mt-4">
+      <p className="text-2xl font-bold tracking-tight text-gray-900 tabular-nums">
+        {formatCurrency(summary.handedOver)}
+      </p>
+      <p className="mt-1 text-xs text-gray-400">
+        Total amount received
+      </p>
+    </div>
+  </div>
+
+</div>
+
+{/* SEARCH */}
+<div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <div className="relative w-full max-w-md">
+    <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+    <Input
+      placeholder="Search by trip, vehicle, route or salesman..."
+      value={search}
+      onChange={(event) => setSearch(event.target.value)}
+      className="h-11 rounded-xl border-gray-200 bg-white pl-10 text-sm shadow-sm placeholder:text-gray-400 focus-visible:border-gray-300 focus-visible:ring-2 focus-visible:ring-gray-100"
+    />
+  </div>
+
+  <p className="text-sm text-gray-400">
+    Showing{" "}
+    <span className="font-semibold text-gray-700">
+      {filteredAccounts.length}
+    </span>{" "}
+    of{" "}
+    <span className="font-semibold text-gray-700">
+      {accounts.length}
+    </span>{" "}
+    trips
+  </p>
+</div>
+
+{/* ERROR */}
+{error && (
+  <div className="flex items-start gap-3 rounded-xl border border-red-100 bg-red-50/70 p-4 text-sm text-red-700">
+    <div className="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-red-500" />
+    <span>{error}</span>
+  </div>
+)}
+
 
       {/* Table */}
-      <Card>
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Trip</TableHead>
-                  <TableHead>Vehicle</TableHead>
-                  <TableHead>Route</TableHead>
-                  <TableHead>Salesman</TableHead>
-                  <TableHead className="text-right">
-                    Loaded Value
-                  </TableHead>
-                  <TableHead className="text-right">
-                    Sales
-                  </TableHead>
-                  <TableHead className="text-right">
-                    Remaining Stock Qty
-                  </TableHead>
+     
+<div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
+  <div className="overflow-x-auto">
+    <Table>
+      <TableHeader className="bg-gray-50/80">
+        <TableRow className="border-b border-gray-100 hover:bg-transparent">
+          <TableHead className="px-4 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Trip
+          </TableHead>
+          <TableHead className="px-4 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Vehicle
+          </TableHead>
+          <TableHead className="px-4 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Route
+          </TableHead>
+          <TableHead className="px-4 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Salesman
+          </TableHead>
+          <TableHead className="px-4 py-4 bg-red-100 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Loaded Qty
+          </TableHead>
+            <TableHead className="px-4  py-4   text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Opening Qty
+          </TableHead>
+          <TableHead className="px-4 py-4 bg-amber-50 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Sold Qty
+          </TableHead>
+          <TableHead className="px-4 py-4  text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Remaining Qty
+          </TableHead>
+          <TableHead className="px-4 py-4 bg-green-50 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Sales Amount
+          </TableHead>
+          <TableHead className="px-4 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Status
+          </TableHead>
+          <TableHead className="px-4 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Last Updated
+          </TableHead>
+          <TableHead className="px-4 py-4 text-xs font-semibold uppercase tracking-wide text-gray-500">
+            Action
+          </TableHead>
+        </TableRow>
+      </TableHeader>
 
-                  <TableHead className="text-right">
-                    Remaining Stock Value
-                  </TableHead>
-                  <TableHead className="text-right">
-                    Returns
-                  </TableHead>
-                  <TableHead className="text-right">
-                    Expenses
-                  </TableHead>
-                  <TableHead className="text-right">
-                    Cash
-                  </TableHead>
-                  <TableHead className="text-right">
-                    Card
-                  </TableHead>
-                  <TableHead className="text-right">
-                    UPI
-                  </TableHead>
-                  <TableHead className="text-right">
-                    Credit
-                  </TableHead>
-                  <TableHead className="text-right">
-                    Handed Over
-                  </TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Last Updated</TableHead>
-                  <TableHead>Action</TableHead>
-                </TableRow>
-              </TableHeader>
+      <TableBody>
+        {loading ? (
+          <TableRow>
+            <TableCell colSpan={11} className="h-24 text-center text-sm text-gray-500">
+              Loading trip accounts...
+            </TableCell>
+          </TableRow>
+        ) : filteredAccounts.length === 0 ? (
+          <TableRow>
+            <TableCell
+              colSpan={11}
+              className="h-24 text-center text-sm text-gray-500"
+            >
+              No vehicle trip accounts found.
+            </TableCell>
+          </TableRow>
+        ) : (
+          filteredAccounts.map((account) => (
+            <React.Fragment key={account.id}>
+              {/* ROW 1: TRIP AND STOCK DETAILS */}
+              <TableRow className="border-b-0 transition-colors hover:bg-gray-50/70">
+                <TableCell className="px-4 py-4">
+                  <div className="font-semibold text-gray-800">
+                    {account.tripNo || account.tripId}
+                  </div>
+                </TableCell>
 
-              <TableBody>
-                {loading ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={15}
-                      className="h-24 text-center"
-                    >
-                      Loading trip accounts...
-                    </TableCell>
-                  </TableRow>
-                ) : filteredAccounts.length === 0 ? (
-                  <TableRow>
-                    <TableCell
-                      colSpan={15}
-                      className="h-24 text-center text-muted-foreground"
-                    >
-                      No vehicle trip accounts found.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filteredAccounts.map((account) => (
-                    <TableRow key={account.id}>
-                      <TableCell>
-                        <div className="font-medium">
-                          {account.tripNo || account.tripId}
-                        </div>
-                        {/* <div className="text-xs text-muted-foreground">
-                          {account.locationCode}
-                        </div> */}
-                      </TableCell>
+                <TableCell className="px-4 py-4 text-sm text-gray-700">
+                  <div className="font-medium">
+                    {account.vehicleName || "-"}
+                  </div>
+                </TableCell>
 
-                      <TableCell>
-                        <div className="font-medium">
-                          {account.vehicleName || "-"}
-                        </div>
-                        {/* <div className="text-xs text-muted-foreground">
-                          {account.vehicleId}
-                        </div> */}
-                      </TableCell>
+                <TableCell className="px-4 py-4 text-sm text-gray-600">
+                  {account.routeName || "-"}
+                </TableCell>
 
-                      <TableCell>
-                        {account.routeName || "-"}
-                      </TableCell>
+                <TableCell className="px-4 py-4 text-sm text-gray-600">
+                  {account.salesmanName || "-"}
+                </TableCell>
 
-                      <TableCell>
-                        {account.salesmanName || "-"}
-                      </TableCell>
+                <TableCell className="bg-red-100 px-4 py-4 text-right text-sm tabular-nums text-gray-700">
+                  {Number(account.totalLoadedQuantity ?? 0).toFixed(2)}
+                </TableCell>
+                 <TableCell className="px-4 py-4 text-right text-sm tabular-nums text-gray-700">
+                  {Number(account.openingStockQuantity ?? 0).toFixed(2)}
+                </TableCell>
 
-                      <TableCell className="text-right">
-                        {formatCurrency(account.totalLoadedValue)}
-                        {account.openingStockValue}
-                      </TableCell>
+                <TableCell className="px-4 py-4 bg-amber-50 text-right text-sm tabular-nums text-gray-700">
+                  {Number(account.totalSoldQuantity ?? 0).toFixed(2)}
+                </TableCell>
 
-                      <TableCell className="text-right">
-                        {formatCurrency(account.totalSalesAmount)}
-                      </TableCell>
-                      <TableCell className="text-right">
- {Number(account.remainingStockQuantity ?? 0).toFixed(2)}
-</TableCell>
+                <TableCell className="px-4 py-4  text-right text-sm font-semibold tabular-nums text-gray-800">
+                  {Number(account.remainingStockQuantity ?? 0).toFixed(2)}
+                </TableCell>
 
-<TableCell className="text-right font-medium">
- {formatCurrency(Number(account.remainingStockValue ?? 0))}
-</TableCell>
+                <TableCell className="px-4 py-4 bg-teal-50 text-right text-sm font-semibold tabular-nums text-gray-900">
+                  {formatCurrency(account.totalSalesAmount)}
+                </TableCell>
 
-                      <TableCell className="text-right">
-                        {formatCurrency(account.totalReturnAmount)}
-                      </TableCell>
+                <TableCell className="px-4 py-4">
+                  <span
+                    className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${
+                      account.status === "COMPLETED"
+                        ? "bg-slate-100 text-slate-600"
+                        : "bg-emerald-50 text-emerald-700"
+                    }`}
+                  >
+                    {account.status}
+                  </span>
+                </TableCell>
 
-                      <TableCell className="text-right">
-                        {formatCurrency(account.totalExpenses)}
-                      </TableCell>
+                <TableCell className="whitespace-nowrap px-4 py-4 text-xs text-gray-500">
+                  {formatDate(account.updatedAt)}
+                </TableCell>
 
-                      <TableCell className="text-right">
-                        {formatCurrency(account.totalCashCollected)}
-                      </TableCell>
+                <TableCell className="px-4 py-4">
+                  <div className="flex flex-col items-center gap-2">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link
+                        href={`/admin/distribution/vehicle-trip-accounts/${account.tripId}`}
+                      >
+                        View Details
+                      </Link>
+                    </Button>
 
-                      <TableCell className="text-right">
-                        {formatCurrency(account.totalCardCollected)}
-                      </TableCell>
+                  {account.status !== "COMPLETED" && (
+  <Button
+    variant="destructive"
+    size="sm"
+    onClick={() => {
+      setSelectedTrip(account);
+      setHandoverAmount("");
+    }}
+  >
+    End Trip
+  </Button>
+)}
+                  </div>
+                </TableCell>
+              </TableRow>
 
-                      <TableCell className="text-right">
-                        {formatCurrency(account.totalUPICollected)}
-                      </TableCell>
+              {/* ROW 2: FINANCIAL SUMMARY */}
+              <TableRow className="border-b border-gray-100 bg-slate-50/70 hover:bg-slate-50/70">
+                <TableCell colSpan={4} className="px-4 py-3">
+                  <span className="text-xs font-semibold tracking-wide text-gray-400">
+                    FINANCIAL SUMMARY
+                  </span>
+                </TableCell>
 
-                      <TableCell className="text-right">
-                        {formatCurrency(account.totalCreditAmount)}
-                      </TableCell>
+                <TableCell className="px-4 py-3">
+                  <div className="text-xs text-gray-400">Returns</div>
+                  <div className="text-sm font-medium text-gray-700">
+                    {formatCurrency(account.totalReturnAmount)}
+                  </div>
+                </TableCell>
 
-                      <TableCell className="text-right font-medium">
-                        {formatCurrency(account.totalAmountHandedOver)}
-                      </TableCell>
+                <TableCell className="px-4 py-3">
+                  <div className="text-xs text-gray-400">Expenses</div>
+                  <div className="text-sm font-medium text-gray-700">
+                    {formatCurrency(account.totalExpenses)}
+                  </div>
+                </TableCell>
 
-                      <TableCell>
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${account.accountStatus === "COMPLETED"
-                            ? "bg-gray-100 text-gray-700"
-                            : "bg-green-100 text-green-700"
-                            }`}
-                        >
-                          {account.accountStatus}
-                        </span>
-                      </TableCell>
+                <TableCell className="px-4 py-3">
+                  <div className="text-xs text-gray-400">Cash</div>
+                  <div className="text-sm font-medium text-gray-700">
+                    {formatCurrency(account.totalCashCollected)}
+                  </div>
+                </TableCell>
 
-                      <TableCell className="whitespace-nowrap text-xs">
-                        {formatDate(account.updatedAt)}
-                      </TableCell>
+                <TableCell className="px-4 py-3">
+                  <div className="text-xs text-gray-400">Card</div>
+                  <div className="text-sm font-medium text-gray-700">
+                    {formatCurrency(account.totalCardCollected)}
+                  </div>
+                </TableCell>
 
-                      <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Button variant="outline" size="sm" asChild>
-                            <Link
-                              href={`/admin/distribution/vehicle-trip-accounts/${account.tripId}`}
-                            >
-                              View Details
-                            </Link>
-                          </Button>
+                <TableCell className="px-4 py-3">
+                  <div className="text-xs text-gray-400">UPI</div>
+                  <div className="text-sm font-medium text-gray-700">
+                    {formatCurrency(account.totalUPICollected)}
+                  </div>
+                </TableCell>
 
-                          {account.accountStatus !== "COMPLETED" && (
-                            <Button
-                              variant="destructive"
-                              size="sm"
-                              disabled={endingTripId === account.tripId}
-                              onClick={async () => {
-                                const confirmed = window.confirm(
-                                  `Are you sure you want to end trip ${account.tripNo}?`
-                                );
+                <TableCell className="px-4 py-3">
+                  <div className="text-xs text-gray-400">Credit</div>
+                  <div className="text-sm font-medium text-gray-700">
+                    {formatCurrency(account.totalCreditAmount)}
+                  </div>
+                </TableCell>
 
-                                if (!confirmed) return;
+                <TableCell className="px-4 py-3">
+                  <div className="text-xs text-gray-400">Handed Over</div>
+                  <div className="text-sm font-semibold text-gray-800">
+                    {formatCurrency(account.totalAmountHandedOver)}
+                  </div>
+                </TableCell>
+              </TableRow>
+            </React.Fragment>
+          ))
+        )}
+      </TableBody>
+    </Table>
+  </div>
+</div>
 
-                                try {
-                                  setEndingTripId(account.tripId);
-
-                                  const result = await endVehicleTrip({
-                                    vehicleId: account.vehicleId,
-                                  });
-
-                                  if (!result.success) {
-                                    toast.error(result.message);
-                                    return;
-                                  }
-
-                                  toast.success(result.message);
-
-                                  await loadAccounts();
-                                } catch (error) {
-                                  console.error(error);
-                                  toast.error("Unable to end trip.");
-                                } finally {
-                                  setEndingTripId(null);
-                                }
-                              }}
-                            >
-                              {endingTripId === account.tripId
-                                ? "Ending..."
-                                : "End Trip"}
-                            </Button>
-                          )}
-                        </div>
-                      </TableCell>
-
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        </CardContent>
-      </Card>
 
       <div className="text-sm text-muted-foreground">
         Showing {filteredAccounts.length} of {accounts.length} trips
       </div>
     </div>
+{/* HANDOVER AMOUNT POPUP */}
+{selectedTrip && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+
+      <div className="mb-5">
+        <h2 className="text-lg font-bold text-gray-900">
+          End Vehicle Trip
+        </h2>
+
+        <p className="mt-1 text-sm text-gray-500">
+          Trip: {selectedTrip.tripNo}
+        </p>
+
+        <p className="text-sm text-gray-500">
+          Vehicle: {selectedTrip.vehicleName}
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <label className="text-sm font-medium text-gray-700">
+          Amount Handed Over (₹)
+        </label>
+
+        <Input
+          type="number"
+          min="0"
+          step="0.01"
+          placeholder="Enter handover amount"
+          value={handoverAmount}
+          onChange={(event) =>
+            setHandoverAmount(event.target.value)
+          }
+          className="h-12 text-lg font-semibold"
+        />
+      </div>
+
+      <div className="mt-6 flex justify-end gap-3">
+
+        <Button
+          variant="outline"
+          disabled={endingTripId === selectedTrip.tripId}
+          onClick={() => {
+            setSelectedTrip(null);
+            setHandoverAmount("");
+          }}
+        >
+          Cancel
+        </Button>
+
+        <Button
+          variant="destructive"
+          disabled={
+            endingTripId === selectedTrip.tripId ||
+            handoverAmount.trim() === "" ||
+            !Number.isFinite(Number(handoverAmount)) ||
+            Number(handoverAmount) < 0
+          }
+          onClick={async () => {
+            try {
+              setEndingTripId(selectedTrip.tripId);
+
+              const result = await endVehicleTrip({
+                vehicleId: selectedTrip.vehicleId,
+                actualCashHandedOver: Number(handoverAmount),
+              });
+
+              if (!result.success) {
+                toast.error(result.message);
+                return;
+              }
+
+              toast.success(result.message);
+
+              setSelectedTrip(null);
+              setHandoverAmount("");
+
+              await loadAccounts();
+
+            } catch (error) {
+              console.error(error);
+              toast.error("Unable to end trip.");
+            } finally {
+              setEndingTripId(null);
+            }
+          }}
+        >
+          {endingTripId === selectedTrip.tripId
+            ? "Completing..."
+            : "Confirm & End Trip"}
+        </Button>
+
+      </div>
+    </div>
+  </div>
+)}
+    </>
   );
 }
