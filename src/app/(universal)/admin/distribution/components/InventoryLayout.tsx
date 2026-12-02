@@ -134,7 +134,7 @@ export default function InventoryTabs() {
 
   const isTrip =
     pathname.startsWith(
-      "/admin/distribution/trips"
+      "/admin/distribution/vehicle-trip-accounts"
     );
 
   const isSaleman =
@@ -266,7 +266,7 @@ export default function InventoryTabs() {
           ===================================================== */}
 
           <ActionCard
-            href="/admin/distribution/trips"
+            href="/admin/distribution/vehicle-trip-accounts"
             active={isTrip}
             activeBg="bg-sky-500/10 border-sky-500/40 shadow-md"
             inactiveHover="hover:border-sky-500/30 hover:shadow-md"

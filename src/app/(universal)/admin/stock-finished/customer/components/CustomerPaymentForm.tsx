@@ -14,7 +14,7 @@ type PaymentMethod =
   | "CASH"
   | "UPI"
   | "CARD"
-  | "CHECK"
+  | "CHEQUE"
   | "BANK_TRANSFER";
 
 export default function CustomerPaymentForm({
@@ -151,7 +151,7 @@ export default function CustomerPaymentForm({
       <option value="CASH">Cash</option>
       <option value="UPI">UPI</option>
       <option value="CARD">Card</option>
-      <option value="CHECK">Cheque</option>
+      <option value="CHEQUE">Cheque</option>
       <option value="BANK_TRANSFER">
         Bank Transfer
       </option>
@@ -215,7 +215,7 @@ export default function CustomerPaymentForm({
   )}
 
   {/* Cheque */}
-  {paymentMethod === "CHECK" && (
+  {paymentMethod === "CHEQUE" && (
     <div className="grid gap-4 md:grid-cols-2">
       <div>
         <label className="mb-2 block text-sm font-medium text-zinc-700">

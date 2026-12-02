@@ -886,8 +886,8 @@ switch (paymentMethod) {
       admin.firestore.FieldValue.increment(paidAmount);
     break;
 
-  case "CHECK":
-    tripAccountUpdates.totalCheckCollected =
+  case "CHEQUE":
+    tripAccountUpdates.totalChequeCollected =
       admin.firestore.FieldValue.increment(paidAmount);
     break;
 

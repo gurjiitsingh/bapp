@@ -551,7 +551,7 @@ paymentMethod: data.paymentMethod,
           <SelectItem value="CARD">Card</SelectItem>
           <SelectItem value="UPI">UPI</SelectItem>
           <SelectItem value="WALLET">Wallet</SelectItem>
-          <SelectItem value="CHECK">Cheque</SelectItem>
+          <SelectItem value="CHEQUE">Cheque</SelectItem>
           <SelectItem value="CREDIT">Credit</SelectItem>
         </SelectContent>
       </Select>

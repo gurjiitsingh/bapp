@@ -209,6 +209,7 @@ console.log("averageCost:", data.averageCost);
         mode,
 
         quantity,
+productName: selectedProduct.name,
 
         sellingPrice:
           selectedProduct.sellingPrice,

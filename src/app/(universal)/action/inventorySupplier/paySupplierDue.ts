@@ -8,7 +8,7 @@ type PaymentMethod =
   | "CASH"
   | "UPI"
   | "CARD"
-  | "CHECK"
+  | "CHEQUE"
   | "BANK_TRANSFER";
 
 export async function paySupplierDue(formData: FormData) {
@@ -98,7 +98,7 @@ export async function paySupplierDue(formData: FormData) {
           card = amount;
           break;
 
-        case "CHECK":
+        case "CHEQUE":
           check = amount;
           break;
 

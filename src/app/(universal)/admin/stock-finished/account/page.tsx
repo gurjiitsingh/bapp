@@ -1,3 +1,5 @@
+export const dynamic = "force-dynamic";
+
 import { getCustomerBusinessSummary } from "@/app/(universal)/action/businessData/getCustomerBusinessSummary";
 import { getSupplierBusinessSummary } from "@/app/(universal)/action/businessData/getSupplierBusinessSummary";
 import { fetchBusinessSummary } from "../../../action/businessData/fetchBusinessSummary";

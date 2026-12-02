@@ -8,7 +8,7 @@ type PaymentMethod =
   | "CASH"
   | "UPI"
   | "CARD"
-  | "CHECK"
+  | "CHEQUE"
   | "BANK_TRANSFER";
 
 export async function payCustomerDue(formData: FormData) {
@@ -75,7 +75,7 @@ export async function payCustomerDue(formData: FormData) {
       if (paymentMethod === "CASH") cash = amount;
       if (paymentMethod === "UPI") upi = amount;
       if (paymentMethod === "CARD") card = amount;
-      if (paymentMethod === "CHECK") check = amount;
+      if (paymentMethod === "CHEQUE") check = amount;
       if (paymentMethod === "BANK_TRANSFER") bankTransfer = amount;
 
       // ======================================
@@ -190,7 +190,7 @@ export async function payCustomerDue(formData: FormData) {
 //   | "CASH"
 //   | "UPI"
 //   | "CARD"
-//   | "CHECK"
+//   | "CHEQUE"
 //   | "BANK_TRANSFER";
 
 // export async function payCustomerDue(formData: FormData) {
@@ -262,7 +262,7 @@ export async function payCustomerDue(formData: FormData) {
 //       if (paymentMethod === "CASH") cash = amount;
 //       if (paymentMethod === "UPI") upi = amount;
 //       if (paymentMethod === "CARD") card = amount;
-//       if (paymentMethod === "CHECK") check = amount;
+//       if (paymentMethod === "CHEQUE") check = amount;
 //       if (paymentMethod === "BANK_TRANSFER") bankTransfer = amount;
 
 //       // ======================================
@@ -388,7 +388,7 @@ export async function payCustomerDue(formData: FormData) {
 //   | "CASH"
 //   | "UPI"
 //   | "CARD"
-//   | "CHECK"
+//   | "CHEQUE"
 //   | "BANK_TRANSFER";
 
 // export async function payCustomerDue(formData: FormData) {
@@ -478,7 +478,7 @@ export async function payCustomerDue(formData: FormData) {
 //       if (paymentMethod === "CASH") cash = amount;
 //       if (paymentMethod === "UPI") upi = amount;
 //       if (paymentMethod === "CARD") card = amount;
-//       if (paymentMethod === "CHECK") check = amount;
+//       if (paymentMethod === "CHEQUE") check = amount;
 //       if (paymentMethod === "BANK_TRANSFER") bankTransfer = amount;
 
 //       // ======================================

@@ -4,4 +4,4 @@ export type PaymentMethodType =
   | "UPI"
   | "WALLET"
   | "CREDIT"
-  | "CHECK"
+  | "CHEQUE"

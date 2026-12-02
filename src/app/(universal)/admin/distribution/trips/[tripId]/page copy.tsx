@@ -429,7 +429,7 @@ export default function DistributionTripDetailPage() {
                       <td className="p-3">
 
                         <Link
-                          href={`/admin/distribution/vehicle-loads/${encodeURIComponent(
+                          href={`/admin/distribution/loads/vehicle-loads/${encodeURIComponent(
                             load.loadId
                           )}`}
                           className="

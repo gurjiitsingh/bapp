@@ -8,16 +8,14 @@ import { getActiveVehicleTrip } from "./getActiveVehicleTrip";
 type EndVehicleTripProps = {
   vehicleId: string;
   actualCashHandedOver: number;
+  additionalExpenses: number;
 };
-
-
-
-
 
 
 export async function endVehicleTrip({
   vehicleId,
   actualCashHandedOver,
+  additionalExpenses,
 }: EndVehicleTripProps) {
   try {
     if (!vehicleId) {
@@ -37,6 +35,18 @@ export async function endVehicleTrip({
         message: "Please enter a valid cash handover amount.",
       };
     }
+
+const closingExpenses = Number(additionalExpenses ?? 0);
+
+if (
+  !Number.isFinite(closingExpenses) ||
+  closingExpenses < 0
+) {
+  return {
+    success: false,
+    message: "Please enter valid additional expenses.",
+  };
+}
 
 
     const result = await adminDb.runTransaction(async (tx) => {
@@ -101,19 +111,29 @@ export async function endVehicleTrip({
       // CASH HANDOVER CALCULATION
       // =============================================
 
-      const totalCashCollected = Number(
-        accountData.totalCashCollected || 0
-      );
+// =============================================
+// CASH HANDOVER AND EXPENSE CALCULATION
+// =============================================
 
-      const totalExpenses = Number(
-        accountData.totalExpenses || 0
-      );
+const totalCashCollected = Number(
+  accountData.totalCashCollected || 0
+);
 
-      const expectedCashHandOver =
-        totalCashCollected - totalExpenses;
+// Existing expenses already recorded during trip
+const existingExpenses = Number(
+  accountData.totalExpenses || 0
+);
 
-      const cashHandoverDifference =
-        actualCashHandedOver - expectedCashHandOver;
+// Add expenses entered by manager at trip closing
+const totalExpenses =
+  existingExpenses + additionalExpenses;
+
+// Expected cash after all expenses
+const expectedCashHandOver =
+  totalCashCollected - totalExpenses;
+
+const cashHandoverDifference =
+  actualCashHandedOver - expectedCashHandOver;
 
 
 
@@ -187,11 +207,16 @@ export async function endVehicleTrip({
     closingStockQuantity,
     closingStockValue,
 
-    // CASH HANDOVER
-    totalAmountHandedOver: actualCashHandedOver,
-    expectedCashHandOver,
-    cashHandoverDifference,
-    cashHandedOverAt: now,
+   // EXPENSES
+totalExpenses,
+additionalExpensesAtClosing: additionalExpenses,
+// CASH HANDOVER
+totalAmountHandedOver: actualCashHandedOver,
+expectedCashHandOver,
+cashHandoverDifference,
+cashHandedOverAt: now,
+
+
 
     endedAt: now,
     updatedAt: now,
@@ -228,16 +253,20 @@ export async function endVehicleTrip({
         { merge: true }
       );
 
-      return {
-        tripId,
-        tripNo: activeTrip.tripNo,
-        tripSrNo,
-        closingStockQuantity,
-        closingStockValue,
-        expectedCashHandOver,
-actualCashHandedOver,
-cashHandoverDifference,
-      };
+return {
+  tripId,
+  tripNo: activeTrip.tripNo,
+  tripSrNo,
+  closingStockQuantity,
+  closingStockValue,
+
+  totalCashCollected,
+  totalExpenses,
+  additionalExpenses,
+  expectedCashHandOver,
+  actualCashHandedOver,
+  cashHandoverDifference,
+};
     });
 
     return {

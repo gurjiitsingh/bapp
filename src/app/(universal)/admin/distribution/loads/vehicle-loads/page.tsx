@@ -13,15 +13,7 @@ export default async function VehicleLoadsPage() {
   return (
     <div className="w-full space-y-6 p-6">
 
-      <div>
-        <h1 className="text-2xl font-semibold">
-          Vehicle Loads
-        </h1>
-
-        <p className="text-sm text-muted-foreground">
-          Vehicle loading history and distribution status.
-        </p>
-      </div>
+      
 
       <VehicleLoadReportTable
         data={result.data}
