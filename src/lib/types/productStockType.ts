@@ -5,7 +5,7 @@ export type ProductStock = {
 
   // SNAPSHOT (avoid joins)
   name: string;
-  image: string;
+  image?: string;
   categoryId?: string;
   categoryName?: string;
 stockValue:number;
@@ -37,9 +37,11 @@ stockValue:number;
 };
 export type ProductStockType = {
   id: string; // SAME as productId
+
 stockValue: number;
   // SNAPSHOT (avoid joins)
   name: string;
+  image?: string;
   categoryId?: string;
   categoryName?: string;
 

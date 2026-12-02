@@ -106,6 +106,7 @@ export default function ProductionForm({
         id: data.id,
         batchId: "fromUpdate",
         productName: selectedProduct.name,
+        productImage: "",
         sellingPrice: selectedProduct.sellingPrice,
         wholesalePrice: selectedProduct.wholesalePrice!,
         costPrice: selectedProduct.costPrice,
@@ -179,7 +180,7 @@ const selectedDepartment = departments.find(
           batchId: "dummy-production",
 
           productName: product.name,
-
+productImage: "",
           sellingPrice:
             product.sellingPrice ?? 0,
 

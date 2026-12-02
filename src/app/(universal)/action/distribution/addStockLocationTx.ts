@@ -60,6 +60,7 @@ export async function addStockLocation({
     id,
 
     productId,
+    
     productName,
       sellingPrice,
       wholesalePrice,

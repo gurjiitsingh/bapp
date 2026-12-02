@@ -13,7 +13,7 @@ type AddStockLocationProps = {
 
   productId: string;
   productName: string;
-  productImage: string;
+  productImage?: string;
   sellingPrice: number;
   wholesalePrice: number;
   costPrice: number;
