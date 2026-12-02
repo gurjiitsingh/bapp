@@ -13,6 +13,7 @@ type AddStockLocationProps = {
 
   productId: string;
   productName: string;
+  productImage: string;
   sellingPrice: number;
   wholesalePrice: number;
   costPrice: number;
@@ -37,6 +38,7 @@ export async function addStockLocationTx({
 
   productId,
   productName,
+  productImage,
   sellingPrice =0,
   wholesalePrice = 0,
   costPrice = 0,
@@ -58,6 +60,7 @@ export async function addStockLocationTx({
       id,
       productId,
       productName,
+      image: productImage,
       sellingPrice,
       wholesalePrice,
       costPrice,

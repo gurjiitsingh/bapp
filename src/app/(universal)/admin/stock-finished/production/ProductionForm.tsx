@@ -102,6 +102,7 @@ export default function ProductionForm({
         id: data.id,
         batchId: "fromUpdate",
         productName: selectedProduct.name,
+        productImage: selectedProduct.image || "",
         sellingPrice: selectedProduct.sellingPrice,
         wholesalePrice: selectedProduct.wholesalePrice!,
         costPrice: selectedProduct.costPrice,

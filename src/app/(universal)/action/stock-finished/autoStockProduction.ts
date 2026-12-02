@@ -19,6 +19,7 @@ type AdjustStockType = {
   id: string;
   batchId?: string;
   productName: string;
+  productImage: string;
   sellingPrice: number;
   wholesalePrice: number;
   costPrice: number;
@@ -40,6 +41,7 @@ export async function autoStockProduction({
   id,
   //batchId,
   productName,
+  productImage,
   sellingPrice,
   wholesalePrice,
   costPrice,
@@ -60,6 +62,7 @@ export async function autoStockProduction({
 
   // console.log("income----------------------", id,
   //   //batchId,
+  //   productImage,
   //   productName,
   //   sellingPrice,
   //   wholesalePrice,
@@ -77,6 +80,8 @@ export async function autoStockProduction({
   //   departmentName,
   //   managerName,
   //   employeeCount,)
+
+     
   const db = adminDb;
   const now = new Date();
   try {
@@ -463,6 +468,7 @@ console.log("PRODUCTION COST BREAKDOWN", {
 
           productId: id,
           productName,
+          productImage,
           sellingPrice,
           wholesalePrice,
           costPrice,

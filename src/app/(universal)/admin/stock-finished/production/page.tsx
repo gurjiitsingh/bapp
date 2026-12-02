@@ -7,6 +7,8 @@ import { fetchInventoryItems } from "@/app/(universal)/action/inventory/fetchInv
 export default async function Page() {
   const products = await fetchProductsStock();
 
+  console.log("test---------------------",products)
+
     const departmentsRaw = await getDepartments();
     const inventoryItemsRaw = await fetchInventoryItems();
   

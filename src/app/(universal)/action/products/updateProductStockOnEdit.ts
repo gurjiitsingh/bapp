@@ -8,7 +8,9 @@ type UpdateStockFromProductInput = {
   categoryId?: string;
   categoryName?: string;
   sellingPrice: number;
+   image?: string;
 };
+
 
 export async function updateProductStockOnEdit(
   input: UpdateStockFromProductInput
@@ -20,6 +22,7 @@ export async function updateProductStockOnEdit(
       categoryId,
       categoryName,
       sellingPrice,
+      image,
     } = input;
 
     const docRef = adminDb
@@ -28,29 +31,21 @@ export async function updateProductStockOnEdit(
 
     const snap = await docRef.get();
 
-    // 🔥 CASE 1: Stock DOES NOT exist → CREATE
+    // CASE 1: Stock DOES NOT exist → CREATE
     if (!snap.exists) {
       await docRef.set({
         id,
-
         name,
         categoryId: categoryId || null,
         categoryName: categoryName || null,
 
-        // productMode: "finished_stock", // default fallback
-
-        // currentStock: 0,
-        // minStock: 0,
-
         sellingPrice,
-        // costPrice: sellingPrice, // fallback
-        price: sellingPrice,     // legacy
-        // avgCost: sellingPrice,
+        price: sellingPrice,
+
+        image: image || "",
 
         sellingUnit: "kg",
-
         priceSyncEnabled: true,
-
         trackInventory: true,
         allowNegativeStock: false,
 
@@ -64,20 +59,21 @@ export async function updateProductStockOnEdit(
       };
     }
 
-    // 🔥 CASE 2: Stock exists → UPDATE
+    // CASE 2: Stock exists → UPDATE
     const stock = snap.data();
 
     const updateData: Record<string, any> = {
       name,
       categoryId: categoryId || null,
       categoryName: categoryName || null,
+      image: image || stock?.image || "",
       updatedAt: Date.now(),
     };
 
-    // ✅ Respect manual override
+    // Respect manual price override
     if (stock?.priceSyncEnabled) {
       updateData.sellingPrice = sellingPrice;
-      updateData.price = sellingPrice; // legacy
+      updateData.price = sellingPrice;
     }
 
     await docRef.update(updateData);

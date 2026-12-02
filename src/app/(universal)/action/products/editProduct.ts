@@ -232,6 +232,7 @@ export async function editProduct(formData: FormData) {
       categoryId,
       categoryName: productCat,
       sellingPrice: sellingPriceNum,
+       image: imageUrl,
     });
 
    

@@ -5,6 +5,7 @@ export type ProductStock = {
 
   // SNAPSHOT (avoid joins)
   name: string;
+  image: string;
   categoryId?: string;
   categoryName?: string;
 stockValue:number;

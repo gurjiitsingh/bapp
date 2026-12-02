@@ -16,13 +16,14 @@ export async function fetchProductsStock(): Promise<ProductStock[]> {
     return snapshot.docs.map((doc) => {
       const data = doc.data() as ProductStock;
 
-
+console.log("daata in server-------------------",data)
 
       return {
         id: doc.id,
 
         // SNAPSHOT
         name: data.name ?? "",
+        image: data.image ?? "",
         categoryId: data.categoryId ?? "",
         categoryName: data.categoryName ?? "",
 

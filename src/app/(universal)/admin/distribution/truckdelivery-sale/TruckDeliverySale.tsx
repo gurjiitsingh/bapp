@@ -30,6 +30,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { WholeCustomerType } from "@/lib/types/WholeSaleCustomerType";
 import { saveDeiveryTruckSale } from "@/app/(universal)/action/distribution/sale/saveDeiveryTruckSale";
 import { PaymentMethodType } from "@/lib/types/distribution/PaymentMethodType";
+import Image from "next/image";
 
 
 type TruckDeliverySaleType = {
@@ -71,13 +72,13 @@ export default function TruckDeliverySale({
   factoryStock,
   customers,
 }: Props) {
-  // console.log("fact  ------------------", factoryStock)
+  console.log("fact  ------------------", factoryStock)
   // console.log("fact  ------------------", vehicles)
   // console.log("fact  ------------------", customers)
 
   const [highlightIndex, setHighlightIndex] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
-
+  const [savingProductId, setSavingProductId] = useState<string | null>(null);
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!showDropdown) return;
 
@@ -107,27 +108,27 @@ export default function TruckDeliverySale({
 
   const [customerSearch, setCustomerSearch] = useState("");
 
-const getTodayDate = () => {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-  }).format(new Date());
-};
+  const getTodayDate = () => {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+    }).format(new Date());
+  };
 
   const form = useForm<TruckDeliverySaleType>({
-defaultValues: {
-  saleDate: getTodayDate(),
-  vehicleId: "",
-  remarks: "",
+    defaultValues: {
+      saleDate: getTodayDate(),
+      vehicleId: "",
+      remarks: "",
 
-  paymentStatus: "PAID",
-  paymentMethod: "CASH",
+      paymentStatus: "PAID",
+      paymentMethod: "CASH",
 
-  totalAmount: 0,
-  paidAmount: 0,
-  dueAmount: 0,
+      totalAmount: 0,
+      paidAmount: 0,
+      dueAmount: 0,
 
-  items: []
-}
+      items: []
+    }
   });
 
   const customerId = form.watch("wholeSaleCutomerId");
@@ -263,17 +264,27 @@ defaultValues: {
   );
 
   const factoryMap = new Map(
-    factoryData.map((x) => [
-      x.productId,
-      x.quantity,
+    factoryData.map((item) => [
+      item.productId,
+      {
+        quantity: item.quantity,
+        image: item.image,
+      },
     ])
   );
+
+
   const [submitting, setSubmitting] = useState(false);
-  const rows = vanStock.map((item) => ({
-    ...item,
-    factoryQuantity:
-      factoryMap.get(item.productId) ?? 0,
-  }));
+
+  const rows = vanStock.map((item) => {
+    const factoryItem = factoryMap.get(item.productId);
+
+    return {
+      ...item,
+      factoryQuantity: factoryItem?.quantity ?? 0,
+      image: item.image || factoryItem?.image || "",
+    };
+  });
 
   const onSubmit = async (data: TruckDeliverySaleType) => {
     try {
@@ -289,9 +300,9 @@ defaultValues: {
       }
 
       if (!data.saleDate) {
-  toast.error("Please select sale date.");
-  return;
-}
+        toast.error("Please select sale date.");
+        return;
+      }
 
       if (!selectedVehicle?.name) {
         toast.error('Selected vehicle not found.');
@@ -329,7 +340,7 @@ defaultValues: {
         locationCode: selectedVehicle.locationCode,
         responsiblePerson:
           selectedVehicle.responsiblePersonName,
-paymentMethod: data.paymentMethod,
+        paymentMethod: data.paymentMethod,
         wholeSaleCutomerId:
           data.wholeSaleCutomerId,
         wholeSaleCutomerName:
@@ -360,11 +371,115 @@ paymentMethod: data.paymentMethod,
     }
   };
 
- 
+  const saveProductSale = async (index: number) => {
+    const data = form.getValues();
+    const item = rows[index];
+
+    const quantity = Number(data.items[index]?.quantity || 0);
+    const sellingPrice = Number(data.items[index]?.wholesalePrice || 0);
+
+    if (!data.vehicleId) {
+      toast.error("Please select a vehicle.");
+      return;
+    }
+
+    if (!data.saleDate) {
+      toast.error("Please select sale date.");
+      return;
+    }
+
+    if (!selectedVehicle?.name) {
+      toast.error("Selected vehicle not found.");
+      return;
+    }
+
+    if (!data.wholeSaleCutomerId || !data.wholeSaleCutomerName) {
+      toast.error("Please select a wholesale customer.");
+      return;
+    }
+
+    if (quantity <= 0) {
+      toast.error("Please enter a quantity.");
+      return;
+    }
+
+    if (quantity > item.quantity) {
+      toast.error("Selling quantity cannot exceed truck stock.");
+      return;
+    }
+
+    if (sellingPrice < 0) {
+      toast.error("Invalid selling price.");
+      return;
+    }
+
+    const rowTotal = quantity * sellingPrice;
+
+    // For PAID, the complete row amount is paid.
+    // For PARTIAL, use the Paid field from the top section.
+    const rowPaidAmount =
+      data.paymentStatus === "PAID"
+        ? rowTotal
+        : Number(data.paidAmount || 0);
+
+    if (rowPaidAmount > rowTotal) {
+      toast.error("Paid amount cannot be greater than this product's total.");
+      return;
+    }
+
+    const rowDueAmount = Math.max(rowTotal - rowPaidAmount, 0);
+
+    try {
+      setSavingProductId(item.productId);
+
+      const result = await saveDeiveryTruckSale({
+        saleDate: data.saleDate,
+        vehicleId: data.vehicleId,
+        vehicleName: selectedVehicle.name,
+        locationCode: selectedVehicle.locationCode,
+        responsiblePerson: selectedVehicle.responsiblePersonName,
+
+        wholeSaleCutomerId: data.wholeSaleCutomerId,
+        wholeSaleCutomerName: data.wholeSaleCutomerName,
+
+        paymentMethod: data.paymentMethod,
+        paymentStatus: data.paymentStatus,
+
+        totalAmount: rowTotal,
+        paidAmount: rowPaidAmount,
+        dueAmount: rowDueAmount,
+
+        remarks: data.remarks,
+
+        items: [
+          {
+            productId: item.productId,
+            quantity,
+            wholesalePrice: sellingPrice,
+          },
+        ],
+      });
+
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
+
+      toast.success(`${item.productName}: ${result.message}`);
+
+      // Refresh truck stock and reset quantities.
+      await fetchVanStock(data.vehicleId);
+    } catch (error) {
+      console.error("Product sale failed:", error);
+      toast.error("Failed to save product sale.");
+    } finally {
+      setSavingProductId(null);
+    }
+  };
 
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)}>
+    <form onSubmit={(e) => e.preventDefault()}>
       <div className="min-h-screen   w-full">
         {/* <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-800">
@@ -385,22 +500,22 @@ paymentMethod: data.paymentMethod,
 
 
 
-            <div className="flex items-end gap-4 flex-wrap   pb-3">
+            <div className="flex items-end gap-1 flex-wrap   pb-3">
 
               {/* Sale Date */}
-<div className="flex flex-col">
-  <label className="text-xs text-gray-500">
-    Sale Date
-  </label>
+              <div className="flex flex-col">
+                <label className="text-xs text-gray-500">
+                  Sale Date
+                </label>
 
-  <Input
-    type="date"
-    {...form.register("saleDate", {
-      required: "Sale date is required",
-    })}
-    className="h-9 w-40 text-sm"
-  />
-</div>
+                <Input
+                  type="date"
+                  {...form.register("saleDate", {
+                    required: "Sale date is required",
+                  })}
+                  className="h-9 w-40 text-sm"
+                />
+              </div>
 
               {/* Vehicle */}
               <div className="flex flex-col">
@@ -421,7 +536,7 @@ paymentMethod: data.paymentMethod,
                       <SelectContent className="bg-white border border-gray-300">
                         {vehicles.map((v) => (
                           <SelectItem key={v.id} value={v.id}
-                           className="bg-white focus:bg-gray-100"
+                            className="bg-white focus:bg-gray-100"
                           >
                             {v.name}
                           </SelectItem>
@@ -445,7 +560,7 @@ paymentMethod: data.paymentMethod,
 
               {/* Customer */}
               <div className="relative w-56">
-  <label className="text-xs text-gray-500">Customer</label>
+                <label className="text-xs text-gray-500">Customer</label>
                 {/* INPUT */}
                 <div className="relative">
                   <Search
@@ -484,8 +599,8 @@ paymentMethod: data.paymentMethod,
                             setShowDropdown(false);
                           }}
                           className={`w-full text-left px-2 py-2 text-sm ${index === highlightIndex
-                              ? "bg-blue-100"
-                              : "hover:bg-gray-100"
+                            ? "bg-blue-100"
+                            : "hover:bg-gray-100"
                             }`}
                         >
                           <div className="font-medium truncate">
@@ -529,35 +644,35 @@ paymentMethod: data.paymentMethod,
 
 
               {/* Payment Method */}
-<div className="flex flex-col">
-  <label className="text-xs text-gray-500">
-    Payment Method
-  </label>
+              <div className="flex flex-col">
+                <label className="text-xs text-gray-500">
+                  Payment Method
+                </label>
 
-  <Controller
-    control={form.control}
-    name="paymentMethod"
-    render={({ field }) => (
-      <Select
-        value={field.value}
-        onValueChange={field.onChange}
-      >
-        <SelectTrigger className="h-9 w-32 text-sm">
-          <SelectValue placeholder="Select" />
-        </SelectTrigger>
+                <Controller
+                  control={form.control}
+                  name="paymentMethod"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="h-9 w-32 text-sm">
+                        <SelectValue placeholder="Select" />
+                      </SelectTrigger>
 
-        <SelectContent className="bg-white">
-          <SelectItem value="CASH">Cash</SelectItem>
-          <SelectItem value="CARD">Card</SelectItem>
-          <SelectItem value="UPI">UPI</SelectItem>
-          <SelectItem value="WALLET">Wallet</SelectItem>
-          <SelectItem value="CHEQUE">Cheque</SelectItem>
-          <SelectItem value="CREDIT">Credit</SelectItem>
-        </SelectContent>
-      </Select>
-    )}
-  />
-</div>
+                      <SelectContent className="bg-white">
+                        <SelectItem value="CASH">Cash</SelectItem>
+                        <SelectItem value="CARD">Card</SelectItem>
+                        <SelectItem value="UPI">UPI</SelectItem>
+                        <SelectItem value="WALLET">Wallet</SelectItem>
+                        <SelectItem value="CHEQUE">Cheque</SelectItem>
+                        <SelectItem value="CREDIT">Credit</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </div>
 
               {/* Paid Amount */}
               <div className="flex flex-col">
@@ -585,10 +700,10 @@ paymentMethod: data.paymentMethod,
                 />
               </div>
 
-              <Button
+              {/* <Button
                 type='submit'
                 size='lg'
-                className='bg-red-600 hover:bg-red-700 w-[300px] text-slate-100'
+                className='bg-red-600 hover:bg-red-700 w-[100px] text-slate-100'
                 disabled={submitting}
               >
                 {submitting ? (
@@ -602,7 +717,7 @@ paymentMethod: data.paymentMethod,
                     Save
                   </>
                 )}
-              </Button>
+              </Button> */}
             </div>
 
 
@@ -624,6 +739,9 @@ paymentMethod: data.paymentMethod,
                       <th className="text-left p-3">
                         Product
                       </th>
+                      <th className="text-left p-3">
+                        Image
+                      </th>
                       <th className="text-center p-3">
                         Price
                       </th>
@@ -641,6 +759,9 @@ paymentMethod: data.paymentMethod,
                       {/* <th className="text-center p-3">
                         Remaining
                       </th> */}
+                      <th className="text-center p-3">
+                        Action
+                      </th>
                     </tr>
                   </thead>
 
@@ -668,6 +789,24 @@ paymentMethod: data.paymentMethod,
                         >
                           <td className="p-3 font-medium">
                             {item.productName}
+                          </td>
+                          <td className="p-3">
+                            <div className="flex items-center gap-3">
+                              {item.image ? (
+                                <Image
+                                  src={item.image}
+                                  width={48}
+                                  height={48}
+                                  alt={item.productName}
+                                  className="h-14 w-14 object-cover rounded-md shadow-sm"
+                                />
+                              ) : (
+                                <div className="h-12 w-12 rounded-md bg-gray-100 flex items-center justify-center text-xs text-gray-400">
+                                  No Image
+                                </div>
+                              )}
+
+                            </div>
                           </td>
                           <td className="text-center p-3 font-medium">
                             {item.wholesalePrice}
@@ -706,6 +845,27 @@ paymentMethod: data.paymentMethod,
                                 }
                               }}
                             />
+                          </td>
+                          <td className="p-2 text-center">
+                            <Button
+                              type="button"
+                              size="sm"
+                              className="bg-teal-500 hover:bg-green-700 text-white border border-slate-700"
+                              disabled={
+                                savingProductId !== null ||
+                                qty <= 0
+                              }
+                              onClick={() => saveProductSale(index)}
+                            >
+                              {savingProductId === item.productId ? (
+                                <>
+                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                  Saving
+                                </>
+                              ) : (
+                                "Save"
+                              )}
+                            </Button>
                           </td>
                           {/* <td className="text-center font-semibold text-green-700">
                             {item.quantity - qty}

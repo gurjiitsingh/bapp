@@ -20,6 +20,7 @@ import { VehicleType } from "@/lib/types/distribution/VehicleType";
 import { useEffect, useState } from "react";
 import { getStockLocationsAll } from "@/app/(universal)/action/distribution/getStockLocationsAll";
 import toast from "react-hot-toast";
+import Image from "next/image";
 
 
 type RouteType = {
@@ -110,7 +111,7 @@ export default function LoadVehicleFormOeprator({
       locationType: "TRUCK",
       locationRef: vanId,
     });
-
+console.log("product stock----------------------",result)
     setVanStock(result);
   };
 
@@ -593,6 +594,9 @@ export default function LoadVehicleFormOeprator({
                       <th className="text-left p-3">
                         Product
                       </th>
+                        <th className="text-left p-3">
+                        Image
+                      </th>
                       <th className="p-3">
                         Price
                       </th>
@@ -629,6 +633,17 @@ export default function LoadVehicleFormOeprator({
                       >
                         <td className="p-3 font-medium">
                           {item.productName}
+                        </td>
+                         <td className="text-center p-3 font-medium  ">
+                               {item.image && (
+                                       <Image
+                                         className="h-12 w-12 object-cover rounded-md shadow-sm"
+                                         src={item.image}
+                                         width={100}
+                                         height={100}
+                                         alt={item.productName}
+                                       />
+                                     )} 
                         </td>
                         <td className="text-center p-3 font-medium  ">
                           {item.wholesalePrice}
