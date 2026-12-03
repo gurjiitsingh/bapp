@@ -25,7 +25,7 @@ function TableRows({ coupon }: { coupon: couponType }) {
   }
 
   return (
-    <TableRow className="whitespace-nowrap hover:bg-green-50 dark:hover:bg-zinc-800 transition rounded-xl">
+    <TableRow className="whitespace-nowrap hover:bg-green-50   transition rounded-xl">
       <TableCell>{coupon.code}</TableCell>
 
       <TableCell>

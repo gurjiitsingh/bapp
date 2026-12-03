@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link"
 import {
   Table,
   TableBody,
@@ -29,15 +30,19 @@ const ListView = () => {
   }, []);
 
   return (
-    <div className="mt-6">
-      <h3 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">
+    <div className="pt-2">
+        <div className="flex justify-between">
+         <h3 className="text-2xl font-bold text-gray-800   mb-4">
         Coupon List
       </h3>
+      <Link href={`/admin/coupon/form`}><button className="bg-[#313131] text-sm text-white px-4 py-2 rounded-lg">Create</button></Link>
+      </div>
+   
 
-      <div className="rounded-xl bg-white dark:border-zinc-200 shadow-sm p-2 overflow-x-auto">
+      <div className="rounded-xl bg-white  shadow-sm p-2 overflow-x-auto">
         <Table>
           <TableHeader>
-            <TableRow className="bg-gray-100 dark:border-zinc-200 text-gray-800 dark:text-gray-200">
+            <TableRow className="bg-gray-100  text-gray-800  ">
               <TableHead className="hidden md:table-cell">Code</TableHead>
               <TableHead className="hidden md:table-cell">Discount</TableHead>
               <TableHead>Min Spend</TableHead>
