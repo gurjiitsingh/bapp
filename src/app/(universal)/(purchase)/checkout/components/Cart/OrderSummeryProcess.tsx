@@ -11,7 +11,7 @@ import { cartProductType, orderDataType } from "@/lib/types/cartDataType";
 
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
-import { useLanguage } from "@/store/LanguageContext";
+import { useTranslation } from "@/hooks/useTranslation";
 import { formatCurrencyNumber } from "@/utils/formatCurrency";
 import SetDeliveryType from "./SetDeliveryType";
 import { createNewOrder } from "@/app/(universal)/action/orders/createNewOrder";
@@ -97,7 +97,7 @@ function isScheduledTimeInFuture(value: string): boolean {
 }
 
 export default function OrderSummeryProcess({ isStoreOpen }: OrderSummeryProcessProps) {
-  const { TEXT } = useLanguage();
+ const t = useTranslation();
   const {
     couponDisc,
     deliveryDis,
@@ -369,7 +369,7 @@ export default function OrderSummeryProcess({ isStoreOpen }: OrderSummeryProcess
     if (!scheduledAt) return;
 
     if (!isScheduledTimeInFuture(scheduledAt)) {
-      toast.error("Scheduled time must be in the future");
+     toast.error(t.orderSummary.scheduledTimeFuture);
     }
   }, [scheduledAt]);
 
@@ -386,9 +386,7 @@ export default function OrderSummeryProcess({ isStoreOpen }: OrderSummeryProcess
       }
 
       if (!scheduledAt && !isStoreOpen) {
-        toast.error(
-          "Store is closed. Please select a scheduled date and time."
-        );
+      toast.error(t.orderSummary.storeClosedSchedule);
         return;
       }
 
@@ -404,7 +402,7 @@ export default function OrderSummeryProcess({ isStoreOpen }: OrderSummeryProcess
       // =====================================================
 
       if (!paymentType) {
-        toast.error(TEXT.error_select_payment_type);
+   toast.error(t.orderSummary.selectPaymentType);
         return;
       }
 
@@ -412,12 +410,12 @@ export default function OrderSummeryProcess({ isStoreOpen }: OrderSummeryProcess
 
       if (deliveryType === "delivery") {
         if (!customerAddressIsComplete) {
-          toast.error(TEXT.error_select_address);
+          toast.error(t.orderSummary.selectAddress);
           return;
         }
 
         if (!deliveryDis) {
-          toast.error("Delivery is not available for this address");
+        toast.error(t.orderSummary.deliveryUnavailable);
           return;
         }
       }
@@ -428,13 +426,13 @@ export default function OrderSummeryProcess({ isStoreOpen }: OrderSummeryProcess
 
       if (deliveryType === "delivery") {
         if (!deliveryDis || deliveryDis.deliveryFee == null) {
-          toast.error(TEXT.error_address_not_deliverable);
+          toast.error(t.orderSummary.addressNotDeliverable);
           return;
         }
 
         const price = Number(deliveryDis.deliveryFee);
         if (Number.isNaN(price)) {
-          toast.error(TEXT.error_address_not_deliverable);
+          toast.error(t.orderSummary.addressNotDeliverable);
           return;
         }
       }
@@ -444,16 +442,16 @@ export default function OrderSummeryProcess({ isStoreOpen }: OrderSummeryProcess
       // =====================================================
 
       if (couponDisc?.minSpend && itemTotal < couponDisc.minSpend) {
-        toast.error(
-          `${TEXT.error_min_purchase_coupon} : ${couponDisc.minSpend} ${TEXT.error_min_purchase_suffix}`
-        );
+       toast.error(
+  `${t.orderSummary.minimumPurchaseCoupon} : ${couponDisc.minSpend} ${t.orderSummary.minimumPurchaseSuffix}`
+);
         return;
       }
 
       if (orderAmountIsLowForDelivery && deliveryType !== "pickup") {
-        toast.error(
-          `${TEXT.error_min_order_delivery} € ${deliveryDis?.minSpend}`
-        );
+      toast.error(
+  `${t.orderSummary.minimumDeliveryOrder} € ${deliveryDis?.minSpend}`
+);
         return;
       }
 
@@ -482,7 +480,7 @@ export default function OrderSummeryProcess({ isStoreOpen }: OrderSummeryProcess
 
       console.log("customer address process---------------------------------", deliveryType )
       if (!customerAddress) {
-        toast.error(TEXT.error_select_address);
+        toast.error(t.orderSummary.selectAddress);
         return;
       }
 
@@ -501,7 +499,7 @@ export default function OrderSummeryProcess({ isStoreOpen }: OrderSummeryProcess
       const zipCode = customerAddress.zipCode ?? "";
 
       if (deliveryType === "delivery" && !addressLine1.trim()) {
-        toast.error(TEXT.error_select_address);
+        toast.error(t.orderSummary.selectAddress);
         return;
       }
 
@@ -510,17 +508,17 @@ export default function OrderSummeryProcess({ isStoreOpen }: OrderSummeryProcess
       // =====================================================
 
       if (typeof deliveryFee !== "number" || Number.isNaN(deliveryFee)) {
-        toast.error(TEXT.error_unexpected_total);
+        toast.error(t.orderSummary.unexpectedTotal);
         return;
       }
 
       if (typeof endTotalG !== "number" || Number.isNaN(endTotalG)) {
-        toast.error(TEXT.error_unexpected_total);
+        toast.error(t.orderSummary.unexpectedTotal);
         return;
       }
 
       if (!cartData || cartData.length === 0) {
-        toast.error(TEXT.error_empty_cart);
+      toast.error(t.orderSummary.emptyCart);
         return;
       }
 
@@ -617,7 +615,7 @@ if (deliveryType === "pickup") {
 
       if (!orderResult.success || !orderResult.orderId) {
         //
-        toast.error("Unable to create order.");
+       toast.error(t.orderSummary.unableCreateOrder);
         return;
       }
 
@@ -642,7 +640,7 @@ if (deliveryType === "pickup") {
       }
     } catch (error) {
       console.error("Order submission error:", error);
-      toast.error("Something went wrong while placing the order.");
+      toast.error(t.orderSummary.unexpectedError);
     } finally {
       setIsLoading(false);
     }
@@ -651,25 +649,54 @@ if (deliveryType === "pickup") {
   return (
 
 
-    <div className="w-full">
-      <div className="flex w-full flex-col gap-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:gap-6 sm:p-5">
+  
+<div className="w-full">
+  <div className="flex w-full flex-col gap-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:gap-6 sm:p-5">
 
-        {/* Header */}
-        <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
-              {TEXT.cart_heading}
-            </h2>
-            <p className="mt-1 text-xs text-slate-500">
-              Review your order before checkout
-            </p>
-          </div>
+    {/* Header */}
+    <div className="flex items-center justify-between gap-3">
+      <div>
+        <h2 className="text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+          {t.orderSummary.cartHeading}
+        </h2>
+        <p className="mt-1 text-xs text-slate-500">
+          {t.orderSummary.reviewOrder}
+        </p>
+      </div>
 
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="21"
+          height="21"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="8" cy="21" r="1" />
+          <circle cx="19" cy="21" r="1" />
+          <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.96-1.6L22 7H5" />
+        </svg>
+      </div>
+    </div>
+
+    {/* Coupon */}
+    <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+      <button
+        type="button"
+        onClick={() => setAddCoupon(!addCoupon)}
+        aria-expanded={addCoupon}
+        className="flex w-full items-center justify-between gap-3 text-left"
+      >
+        <span className="flex min-w-0 items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-50 text-green-600">
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              width="21"
-              height="21"
+              width="18"
+              height="18"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -677,206 +704,180 @@ if (deliveryType === "pickup") {
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <circle cx="8" cy="21" r="1" />
-              <circle cx="19" cy="21" r="1" />
-              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.96-1.6L22 7H5" />
+              <path d="M20.59 13.41 11 3.83V3H4v7h.83l9.58 9.59a2 2 0 0 0 2.83 0l3.35-3.35a2 2 0 0 0 0-2.83Z" />
+              <circle cx="7.5" cy="6.5" r=".5" />
             </svg>
-          </div>
-        </div>
-
-        {/* Coupon */}
-        <div className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
-          <button
-            type="button"
-            onClick={() => setAddCoupon(!addCoupon)}
-            aria-expanded={addCoupon}
-            className="flex w-full items-center justify-between gap-3 text-left"
-          >
-            <span className="flex min-w-0 items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-green-50 text-green-600">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M20.59 13.41 11 3.83V3H4v7h.83l9.58 9.59a2 2 0 0 0 2.83 0l3.35-3.35a2 2 0 0 0 0-2.83Z" />
-                  <circle cx="7.5" cy="6.5" r=".5" />
-                </svg>
-              </span>
-
-              <span>
-                <span className="block text-sm font-semibold text-slate-800">
-                  {TEXT.add_coupon_button}
-                </span>
-                <span className="mt-0.5 block text-xs text-slate-500">
-                  Apply an available discount
-                </span>
-              </span>
-            </span>
-
-            <FaChevronDown
-              className={`shrink-0 text-xs text-slate-500 transition-transform duration-200 ${addCoupon ? "rotate-180" : ""
-                }`}
-            />
-          </button>
-
-          {addCoupon && (
-            <div className="mt-4 border-t border-slate-100 pt-4">
-              <CouponDiscForm />
-            </div>
-          )}
-        </div>
-
-        {/* Price summary */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white px-4">
-
-          {/* Subtotal */}
-          <div className="flex items-center justify-between gap-4 border-b border-slate-100 py-4">
-            <span className="text-sm font-medium text-slate-600">
-              {TEXT.subtotal_label}
-            </span>
-            <span className="text-sm font-semibold tabular-nums text-slate-900">
-              {itemTotalComa}
-            </span>
-          </div>
-
-          {/* Delivery / pickup options */}
-          <div className="space-y-4 border-b border-slate-100 py-4">
-            {/* <SetDeliveryType /> */}
-            <DeliveryFee />
-
-            <Pickup
-              pickupDiscountPersent={pickUpDiscountPercentL}
-              calculatedPickUpDiscount={calculatedPickUpDiscountL}
-            />
-
-            {onlyItemsWithDisabledCouponCode &&
-              flatcouponPercent + calcouponPercent !== 0 && (
-                <CouponDisc total={itemTotal} />
-              )}
-          </div>
-
-          {/* Total */}
-          <div className="flex items-center justify-between gap-3 py-4">
-            <div>
-              <p className="text-base font-bold text-slate-900">
-                {TEXT.total_label}
-              </p>
-              <p className="mt-1 text-xs text-slate-500">
-                Final order amount
-              </p>
-            </div>
-
-            <span className="text-xl font-bold tracking-tight text-orange-600 tabular-nums sm:text-2xl">
-              {endTotalComma}
-            </span>
-          </div>
-        </div>
-
-        {/* Offers preference */}
-        <div className="space-y-3">
-          <label
-            htmlFor="noOffersCheckbox"
-            className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-orange-200 sm:p-4"
-          >
-            <input
-              id="noOffersCheckbox"
-              type="checkbox"
-              checked={noOffers}
-              onChange={(e) => {
-                const checked = e.target.checked;
-                setNoOffers(checked);
-                setShowAlert(checked);
-              }}
-              className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-orange-500 focus:ring-2 focus:ring-orange-400"
-            />
-
-            <span className="text-sm leading-5 text-slate-700">
-              {TEXT.no_offers_checkbox}
-            </span>
-          </label>
-
-          {showAlert && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-5 text-amber-800">
-              <p>{TEXT.no_offers_alert_line1}</p>
-              <p className="mt-1">{TEXT.no_offers_alert_line2}</p>
-            </div>
-          )}
-        </div>
-
-        {/* Place order */}
-        <button
-          type="button"
-          onClick={proceedToOrder}
-          disabled={isLoading}
-          className="group flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3 text-base font-bold text-white shadow-sm shadow-orange-200/70 transition-all duration-200 hover:bg-orange-600 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-14 sm:text-lg"
-        >
-          {isLoading && (
-            <svg
-              className="h-5 w-5 animate-spin text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 0 1 8-8v8H4z"
-              />
-            </svg>
-          )}
-
-          <span>
-            {isLoading ? (
-              TEXT.placing_order_text
-            ) : (
-              <>
-                {TEXT.place_order_button}{" "}
-                <span className="text-orange-100">
-                  {TEXT.order_button_suffix}
-                </span>
-              </>
-            )}
           </span>
 
-          {!isLoading && (
-            <svg
-              className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1"
-              xmlns="http://www.w3.org/2000/svg"
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          )}
-        </button>
+          <span>
+            <span className="block text-sm font-semibold text-slate-800">
+              {t.orderSummary.addCoupon}
+            </span>
+            <span className="mt-0.5 block text-xs text-slate-500">
+              {t.orderSummary.applyDiscount}
+            </span>
+          </span>
+        </span>
 
-        <p className="text-center text-xs leading-5 text-slate-500">
-          Please review your delivery details and payment method before placing your order.
-        </p>
+        <FaChevronDown
+          className={`shrink-0 text-xs text-slate-500 transition-transform duration-200 ${
+            addCoupon ? "rotate-180" : ""
+          }`}
+        />
+      </button>
+
+      {addCoupon && (
+        <div className="mt-4 border-t border-slate-100 pt-4">
+          <CouponDiscForm />
+        </div>
+      )}
+    </div>
+
+    {/* Price summary */}
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white px-4">
+
+      {/* Subtotal */}
+      <div className="flex items-center justify-between gap-4 border-b border-slate-100 py-4">
+        <span className="text-sm font-medium text-slate-600">
+          {t.orderSummary.subtotal}
+        </span>
+        <span className="text-sm font-semibold tabular-nums text-slate-900">
+          {itemTotalComa}
+        </span>
+      </div>
+
+      {/* Delivery / pickup options */}
+      <div className="space-y-4 border-b border-slate-100 py-4">
+        {/* <SetDeliveryType /> */}
+        <DeliveryFee />
+
+        <Pickup
+          pickupDiscountPersent={pickUpDiscountPercentL}
+          calculatedPickUpDiscount={calculatedPickUpDiscountL}
+        />
+
+        {onlyItemsWithDisabledCouponCode &&
+          flatcouponPercent + calcouponPercent !== 0 && (
+            <CouponDisc total={itemTotal} />
+          )}
+      </div>
+
+      {/* Total */}
+      <div className="flex items-center justify-between gap-3 py-4">
+        <div>
+          <p className="text-base font-bold text-slate-900">
+            {t.orderSummary.total}
+          </p>
+          <p className="mt-1 text-xs text-slate-500">
+            {t.orderSummary.finalOrderAmount}
+          </p>
+        </div>
+
+        <span className="text-xl font-bold tracking-tight text-orange-600 tabular-nums sm:text-2xl">
+          {endTotalComma}
+        </span>
       </div>
     </div>
+
+    {/* Offers preference */}
+    <div className="space-y-3">
+      <label
+        htmlFor="noOffersCheckbox"
+        className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 transition hover:border-orange-200 sm:p-4"
+      >
+        <input
+          id="noOffersCheckbox"
+          type="checkbox"
+          checked={noOffers}
+          onChange={(e) => {
+            const checked = e.target.checked;
+            setNoOffers(checked);
+            setShowAlert(checked);
+          }}
+          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-orange-500 focus:ring-2 focus:ring-orange-400"
+        />
+
+        <span className="text-sm leading-5 text-slate-700">
+          {t.orderSummary.noOffers}
+        </span>
+      </label>
+
+      {showAlert && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm leading-5 text-amber-800">
+          <p>{t.orderSummary.noOffersAlertLine1}</p>
+          <p className="mt-1">{t.orderSummary.noOffersAlertLine2}</p>
+        </div>
+      )}
+    </div>
+
+    {/* Place order */}
+    <button
+      type="button"
+      onClick={proceedToOrder}
+      disabled={isLoading}
+      className="group flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-orange-500 px-4 py-3 text-base font-bold text-white shadow-sm shadow-orange-200/70 transition-all duration-200 hover:bg-orange-600 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-14 sm:text-lg"
+    >
+      {isLoading && (
+        <svg
+          className="h-5 w-5 animate-spin text-white"
+          xmlns="http://www.w3.org/2000/svg"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            className="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="4"
+          />
+          <path
+            className="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 0 1 8-8v8H4z"
+          />
+        </svg>
+      )}
+
+      <span>
+        {isLoading ? (
+          t.orderSummary.placingOrder
+        ) : (
+          <>
+            {t.orderSummary.placeOrder}{" "}
+            <span className="text-orange-100">
+              {t.orderSummary.orderButtonSuffix}
+            </span>
+          </>
+        )}
+      </span>
+
+      {!isLoading && (
+        <svg
+          className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1"
+          xmlns="http://www.w3.org/2000/svg"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M5 12h14" />
+          <path d="m12 5 7 7-7 7" />
+        </svg>
+      )}
+    </button>
+
+    <p className="text-center text-xs leading-5 text-slate-500">
+      {t.orderSummary.reviewBeforeOrder}
+    </p>
+  </div>
+</div>
+
 
 
   );

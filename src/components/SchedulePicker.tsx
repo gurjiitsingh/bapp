@@ -1,9 +1,11 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import { useCartContext } from "@/store/CartContext";
 import { DaySchedule, TimeSlot } from "@/lib/types/daySchedule";
 import { toZonedTime } from "date-fns-tz";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const RESTAURANT_TIME_ZONE =
   process.env.NEXT_PUBLIC_DEFAULT_TIMEZONE || "Europe/Madrid";
@@ -21,11 +23,11 @@ export default function SchedulePicker({
   schedule,
 }: Props) {
   const { setScheduledAt } = useCartContext();
+  const t = useTranslation();
 
   const [selectedDate, setSelectedDate] = useState("");
   const [selectedTime, setSelectedTime] = useState("");
 
-  // Get current date and time in restaurant timezone.
   const getRestaurantToday = () =>
     toZonedTime(new Date(), RESTAURANT_TIME_ZONE);
 
@@ -72,6 +74,7 @@ export default function SchedulePicker({
         String(date.getUTCDate()).padStart(2, "0"),
       ].join("-");
 
+      // Weekday names intentionally remain in English.
       const weekday = new Intl.DateTimeFormat("en-US", {
         weekday: "long",
         timeZone: "UTC",
@@ -80,9 +83,9 @@ export default function SchedulePicker({
       return {
         label:
           i === 0
-            ? "Today"
+            ? t.schedulePicker.today
             : i === 1
-              ? "Tomorrow"
+              ? t.schedulePicker.tomorrow
               : weekday,
         value,
       };
@@ -145,8 +148,6 @@ export default function SchedulePicker({
       const openMinutes = toMinutes(slot.open);
       const closeMinutes = toMinutes(slot.close);
 
-      // Preserve the current same-day interval behavior.
-      // Overnight periods are handled separately below.
       if (closeMinutes < openMinutes) {
         for (
           let minutes = Math.max(openMinutes, earliestAllowed);
@@ -156,8 +157,6 @@ export default function SchedulePicker({
           availableTimes.add(toTime(minutes));
         }
 
-        // After midnight belongs to the following calendar day.
-        // Do not incorrectly offer those times on the selected day.
         continue;
       }
 
@@ -197,7 +196,7 @@ export default function SchedulePicker({
   return (
     <div className="space-y-4 rounded-xl border border-gray-200 bg-white p-4">
       <h3 className="text-sm font-semibold text-gray-700">
-        Select day &amp; time
+        {t.schedulePicker.title}
       </h3>
 
       {/* DAY SELECTOR */}
@@ -230,10 +229,10 @@ export default function SchedulePicker({
       >
         <option value="">
           {!selectedDate
-            ? "Select day first"
+            ? t.schedulePicker.selectDayFirst
             : slots.length === 0
-              ? "No available slots"
-              : "Select time"}
+              ? t.schedulePicker.noAvailableSlots
+              : t.schedulePicker.selectTime}
         </option>
 
         {slots.map((time) => (
@@ -244,7 +243,7 @@ export default function SchedulePicker({
       </select>
 
       <p className="text-xs text-gray-500">
-        Times shown in restaurant local time.
+        {t.schedulePicker.localTimeNote}
       </p>
     </div>
   );

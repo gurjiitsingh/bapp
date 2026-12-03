@@ -1,6 +1,8 @@
+
 "use client";
 
 import { Check } from "lucide-react";
+import { useTranslation } from "@/hooks/useTranslation";
 
 type Props = {
   isStoreOpen: boolean;
@@ -13,6 +15,8 @@ export default function OrderTypeSelector({
   onSelect,
   selected,
 }: Props) {
+  const t = useTranslation();
+
   return (
     <div className="grid grid-cols-2 gap-2 mt-3">
       {/* INSTANT ORDER */}
@@ -25,7 +29,7 @@ export default function OrderTypeSelector({
               ? "bg-green-50 border-green-300"
               : "bg-white border-gray-200 hover:bg-gray-50"
           }
-          ${!isStoreOpen && "opacity-50 cursor-not-allowed"}
+          ${!isStoreOpen ? "opacity-50 cursor-not-allowed" : ""}
         `}
       >
         {selected === "instant" && (
@@ -33,10 +37,13 @@ export default function OrderTypeSelector({
         )}
 
         <span className="text-sm font-medium text-gray-800">
-          Order Now
+          {t.orderType.orderNow}
         </span>
+
         <span className="text-[12px] text-gray-500">
-          {isStoreOpen ? "Ready immediately" : "Store closed"}
+          {isStoreOpen
+            ? t.orderType.readyImmediately
+            : t.orderType.storeClosed}
         </span>
       </button>
 
@@ -56,10 +63,11 @@ export default function OrderTypeSelector({
         )}
 
         <span className="text-sm font-medium text-gray-800">
-          Schedule
+          {t.orderType.schedule}
         </span>
+
         <span className="text-[12px] text-gray-500">
-          Choose date & time
+          {t.orderType.chooseDateTime}
         </span>
       </button>
     </div>

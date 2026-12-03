@@ -2,6 +2,8 @@
 "use client";
 
 import { useState } from "react";
+import type { ReactNode } from "react";
+
 import {
   CreditCard,
   Banknote,
@@ -10,11 +12,13 @@ import {
   Circle,
   ShieldCheck,
 } from "lucide-react";
+
 import { UseSiteContext } from "@/SiteContext/SiteContext";
-import { useLanguage } from "@/store/LanguageContext";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const PaymentSelector = () => {
-  const { TEXT } = useLanguage();
+  const t = useTranslation();
+
   const { setPaymentType } = UseSiteContext();
 
   const [selected, setSelected] = useState<string>("");
@@ -39,19 +43,21 @@ const PaymentSelector = () => {
 
   return (
     <section className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-4 shadow-sm sm:p-5">
+
       {/* Header */}
       <div className="mb-5 flex items-center gap-3">
+
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
           <CreditCard size={20} strokeWidth={1.8} />
         </div>
 
         <div className="min-w-0 flex-1">
           <h2 className="text-base font-bold tracking-tight text-slate-900">
-            {TEXT.payment_method_title || "Select Payment Method"}
+            {t.payment.title}
           </h2>
 
           <p className="mt-1 text-xs leading-5 text-slate-500">
-            Choose how you would like to pay for your order.
+            {t.payment.subtitle}
           </p>
         </div>
 
@@ -64,6 +70,7 @@ const PaymentSelector = () => {
 
       {/* Payment Options */}
       <div className="flex flex-col gap-3">
+
         {showStripe && (
           <PaymentOption
             value="stripe"
@@ -71,7 +78,7 @@ const PaymentSelector = () => {
             onSelect={handleSelect}
             icon={<CreditCard size={19} strokeWidth={1.8} />}
             title="Stripe"
-            description="Secure card payment"
+            description={t.payment.stripeDescription}
           />
         )}
 
@@ -82,7 +89,7 @@ const PaymentSelector = () => {
             onSelect={handleSelect}
             icon={<WalletCards size={19} strokeWidth={1.8} />}
             title="PayPal"
-            description="Pay securely with PayPal"
+            description={t.payment.paypalDescription}
           />
         )}
 
@@ -92,10 +99,11 @@ const PaymentSelector = () => {
             selected={selected}
             onSelect={handleSelect}
             icon={<Banknote size={19} strokeWidth={1.8} />}
-            title={TEXT.payment_method_cod || "Cash on Delivery"}
-            description="Pay when your order arrives"
+            title={t.payment.cod}
+            description={t.payment.codDescription}
           />
         )}
+
       </div>
     </section>
   );
@@ -112,7 +120,7 @@ function PaymentOption({
   value: string;
   selected: string;
   onSelect: (value: string) => void;
-  icon: React.ReactNode;
+  icon: ReactNode;
   title: string;
   description: string;
 }) {
@@ -135,6 +143,7 @@ function PaymentOption({
         }
       `}
     >
+
       {/* Icon */}
       <div
         className={`
@@ -177,6 +186,7 @@ function PaymentOption({
           />
         )}
       </div>
+
     </button>
   );
 }
