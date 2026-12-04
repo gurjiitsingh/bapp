@@ -84,18 +84,40 @@ export default function DistributionTripDetailPage() {
   }
 
 
-  function formatDate(date?: Date) {
+  // function formatDate(date?: Date) {
 
-    if (!date) return "-";
+  //   if (!date) return "-";
 
-    return new Intl.DateTimeFormat(
-      "en-IN",
-      {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }
-    ).format(date);
+  //   return new Intl.DateTimeFormat(
+  //     "en-IN",
+  //     {
+  //       dateStyle: "medium",
+  //       timeStyle: "short",
+  //     }
+  //   ).format(date);
+  // }
+
+  function formatDate(value: any) {
+  if (!value) return "-";
+
+  const date =
+    value instanceof Date
+      ? value
+      : typeof value === "string" || typeof value === "number"
+        ? new Date(value)
+        : value?.toDate
+          ? value.toDate()
+          : null;
+
+  if (!date || Number.isNaN(date.getTime())) {
+    return "-";
   }
+
+  return new Intl.DateTimeFormat("en-IN", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(date);
+}
 
 
   function statusClass(status: string) {
@@ -172,7 +194,7 @@ export default function DistributionTripDetailPage() {
 
   {/* Back */}
   <Link
-    href="/admin/distribution/trips"
+    href="/admin/distribution/vehicle-trip-accounts"
     className="
       inline-flex
       items-center
@@ -198,7 +220,7 @@ export default function DistributionTripDetailPage() {
 
 
   {/* Settlement */}
-  <Link
+  {/* <Link
     href={`/admin/distribution/trips/${encodeURIComponent(
       tripId
     )}/settle`}
@@ -223,7 +245,7 @@ export default function DistributionTripDetailPage() {
           : "Settle Trip"}
       </span>
     </Button>
-  </Link>
+  </Link> */}
 
 </div>
         {/* ===================================== */}

@@ -185,8 +185,8 @@ const cashHandoverDifference =
         tripSrNo,
         closingStockQuantity,
         closingStockValue,
-        endedAt: now,
-        updatedAt: now,
+         endedAt: admin.firestore.FieldValue.serverTimestamp(),
+  updatedAt: admin.firestore.FieldValue.serverTimestamp(),
       });
 
       // =============================================
@@ -216,10 +216,10 @@ expectedCashHandOver,
 cashHandoverDifference,
 cashHandedOverAt: now,
 
+ 
 
-
-    endedAt: now,
-    updatedAt: now,
+      endedAt: now,
+      updatedAt: now,
 
     ...(!accountSnap.exists
       ? { createdAt: now }

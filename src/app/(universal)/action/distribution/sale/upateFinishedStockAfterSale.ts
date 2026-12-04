@@ -8,22 +8,25 @@ import { InventoryUnit } from "@/lib/types/InventoryItemType";
 
 type ApplyFinishedMovementType = {
   productId: string;
-productName?: string;
+  productName?: string;
+
+  // Pre-fetched productStock document data
+  productData: FirebaseFirestore.DocumentData;
+
   type: string;
   direction: "IN" | "OUT";
-
   quantity: number;
   transactionUnit: InventoryUnit;
 
   unitPrice?: number;
-
   customerId?: string;
   customerName?: string;
 
   totalAmount?: number;
   paidAmount?: number;
   dueAmount?: number;
-returnProductAmount?: number;
+  returnProductAmount?: number;
+
   paymentStatus?: string;
   paymentMethod?: string | null;
 
@@ -32,29 +35,27 @@ returnProductAmount?: number;
 
   note?: string;
   createdBy?: string;
-
   source?: string;
 };
 
-export async function upateFinishedStockAfterSale( 
-  tx: FirebaseFirestore.Transaction, // ✅ pass tx explicitly
+export async function upateFinishedStockAfterSale(
+  tx: FirebaseFirestore.Transaction,
   {
     productId,
     productName,
+    productData,
 
     type,
     direction,
-
     quantity,
     transactionUnit,
 
     unitPrice,
-
     customerId,
     customerName,
 
     totalAmount = 0,
-    returnProductAmount =0, 
+    returnProductAmount = 0,
     paidAmount = 0,
     dueAmount = 0,
 
@@ -66,36 +67,32 @@ export async function upateFinishedStockAfterSale(
 
     note = "",
     createdBy = "system",
-
     source = "SYSTEM",
   }: ApplyFinishedMovementType
 ) {
-
-  // USED BY NEW PRODUCTION AND CUSTOMER RETURN
-
   const now = admin.firestore.FieldValue.serverTimestamp();
 
-  const productRef = adminDb.collection("productStock").doc(productId);
+  const productRef = adminDb
+    .collection("productStock")
+    .doc(productId);
 
-  // ✅ READ (allowed here because still in READ phase of main flow)
-  const snap = await tx.get(productRef);
-
-  if (!snap.exists) {
-    throw new Error("Product not found");
+  // USE PRE-FETCHED DATA — NO tx.get() HERE
+  if (!productData) {
+    throw new Error(`Product not found: ${productId}`);
   }
 
-  const product = snap.data()!;
+  const product = productData;
 
   const beforeStock = Number(product.currentStock) || 0;
 
   const beforeStockValue =
-  Number(product.stockValue) || 0;
+    Number(product.stockValue) || 0;
 
-const beforeAverageCost =
-  Number(product.averageCost) || 0;
+  const beforeAverageCost =
+    Number(product.averageCost) || 0;
 
-const beforeCostPrice =
-  Number(product.costPrice) || 0;
+  const beforeCostPrice =
+    Number(product.costPrice) || 0;
 
   const afterStock =
     direction === "IN"
@@ -110,77 +107,76 @@ const beforeCostPrice =
     throw new Error("Insufficient stock");
   }
 
-  // const finalUnitPrice =
-  //   unitPrice ?? Number(product.price) ?? 0;
-
-const movementUnitCost =
-  Number(unitPrice ?? beforeAverageCost);
-
-let afterStockValue = beforeStockValue;
-let afterAverageCost = beforeAverageCost;
-let afterCostPrice = beforeCostPrice;
-
-if (direction === "IN") {
-  afterStockValue =
-    beforeStockValue + totalAmount;
-
-  afterAverageCost =
-    afterStock > 0
-      ? afterStockValue / afterStock
-      : 0;
-
-  // Latest production cost
-  afterCostPrice = movementUnitCost;
-} else {
-  const removedValue =
-    quantity * beforeAverageCost;
-
-  afterStockValue = Math.max(
-    0,
-    beforeStockValue - removedValue
+  const movementUnitCost = Number(
+    unitPrice ?? beforeAverageCost
   );
 
-  afterAverageCost =
-    afterStock > 0
-      ? afterStockValue / afterStock
-      : 0;
+  let afterStockValue = beforeStockValue;
+  let afterAverageCost = beforeAverageCost;
+  let afterCostPrice = beforeCostPrice;
 
-  // Last production cost remains unchanged
-}
+  if (direction === "IN") {
+    afterStockValue =
+      beforeStockValue + totalAmount;
 
+    afterAverageCost =
+      afterStock > 0
+        ? afterStockValue / afterStock
+        : 0;
 
-  // ✅ WRITE
-tx.update(productRef, {
-  currentStock: afterStock,
+    // Latest production cost
+    afterCostPrice = movementUnitCost;
+  } else {
+    const removedValue =
+      quantity * beforeAverageCost;
 
-  stockValue: Number(
-    afterStockValue.toFixed(2)
-  ),
+    afterStockValue = Math.max(
+      0,
+      beforeStockValue - removedValue
+    );
 
-  averageCost: Number(
-    afterAverageCost.toFixed(6)
-  ),
+    afterAverageCost =
+      afterStock > 0
+        ? afterStockValue / afterStock
+        : 0;
 
-  costPrice: Number(
-    afterCostPrice.toFixed(6)
-  ),
+    // Last production cost remains unchanged
+  }
 
-  stockStatus:
-    afterStock > 0
-      ? "in_stock"
-      : "out_of_stock",
+  // WRITE: Update product stock
+  tx.update(productRef, {
+    currentStock: afterStock,
 
-  updatedAt: now,
-});
+    stockValue: Number(
+      afterStockValue.toFixed(2)
+    ),
 
-  const ledgerRef =
-    adminDb.collection("stockLedgerFinished").doc();
+    averageCost: Number(
+      afterAverageCost.toFixed(6)
+    ),
+
+    costPrice: Number(
+      afterCostPrice.toFixed(6)
+    ),
+
+    stockStatus:
+      afterStock > 0
+        ? "in_stock"
+        : "out_of_stock",
+
+    updatedAt: now,
+  });
+
+  // WRITE: Create finished stock ledger
+  const ledgerRef = adminDb
+    .collection("stockLedgerFinished")
+    .doc();
 
   tx.set(ledgerRef, {
     transactionId: ledgerRef.id,
 
     productId,
-    productName: product.name || "",
+    productName: product.name || productName || "",
 
     type,
     direction,
@@ -214,16 +210,16 @@ tx.update(productRef, {
     source,
   });
 
- return {
-  transactionId: ledgerRef.id,
+  return {
+    transactionId: ledgerRef.id,
 
-  beforeStock,
-  afterStock,
+    beforeStock,
+    afterStock,
 
-  unitPrice: movementUnitCost,
+    unitPrice: movementUnitCost,
 
-  averageCost: afterAverageCost,
+    averageCost: afterAverageCost,
 
-  stockValue: afterStockValue,
-}; 
+    stockValue: afterStockValue,
+  };
 }

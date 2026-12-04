@@ -180,7 +180,7 @@ export default function DistributionTripDetailPage() {
           ← Back to Trips
         </Link>
 
-<Link
+{/* <Link
   href={`/admin/distribution/trips/${encodeURIComponent(
     tripId
   )}/settle`}
@@ -188,7 +188,7 @@ export default function DistributionTripDetailPage() {
   <Button>
     Settle Trip
   </Button>
-</Link>
+</Link> */}
         {/* ===================================== */}
         {/* HEADER */}
         {/* ===================================== */}

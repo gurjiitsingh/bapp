@@ -369,25 +369,20 @@ let totalSaleCostValue = 0;
 
 
 
+
+
+ 
       // =================================================
       // 6. READ FINISHED PRODUCTS
       // =================================================
 
-      const finishedProducts =
-        new Map<
-          string,
-          any
-        >();
+      const finishedProducts = new Map<string, any>();
 
       for (const row of stocks) {
-
-        const product =
-          await readFinishedProductData({
-            tx,
-
-            productId:
-              row.vehicle.productId,
-          });
+        const product = await readFinishedProductData({
+          tx,
+          productId: row.vehicle.productId,
+        });
 
         finishedProducts.set(
           row.vehicle.productId,
@@ -395,43 +390,95 @@ let totalSaleCostValue = 0;
         );
       }
 
+      // =================================================
+      // 7. PRE-READ ALL PRODUCT STOCK DOCUMENTS
+      // IMPORTANT: THIS MUST HAPPEN BEFORE ANY WRITE
+      // =================================================
 
-     // ===============================================
-      // REMOVE FROM MAIN STOCK, FINISHED PRODUCTS
-      // ===============================================
+      const productStockData = new Map<
+        string,
+        FirebaseFirestore.DocumentData
+      >();
 
-      for (const item of items) {
-        await upateFinishedStockAfterSale(
-          tx,
-          {
-            productId: item.productId,
+      const uniqueProductIds = [
+        ...new Set(items.map((item) => item.productId)),
+      ];
 
-            type: "SALE",
-            direction: "OUT",
+      const productStockSnaps = await Promise.all(
+        uniqueProductIds.map((productId) =>
+          tx.get(
+            adminDb.collection("productStock").doc(productId)
+          )
+        )
+      );
 
-            quantity: item.quantity,
-            transactionUnit: "kg",
+      for (const snap of productStockSnaps) {
+        if (!snap.exists) {
+          throw new Error(
+            `Product stock not found: ${snap.id}`
+          );
+        }
 
-            unitPrice: 500,
-            totalAmount,
-
-            paidAmount,
-            dueAmount,
-
-            paymentStatus,
-            paymentMethod,
-
-            referenceId: "dummy",
-            referenceType: "sale",
-
-            note: "",
-            createdBy:
-              createdBy || "admin",
-
-            source: createdBy || "ADMIN",
-          }
+        productStockData.set(
+          snap.id,
+          snap.data()!
         );
       }
+
+      // =================================================
+      // 8. REMOVE FROM MAIN STOCK, FINISHED PRODUCTS
+      // =================================================
+
+      console.log(
+        "this-----------------------------",
+        2
+      );
+
+      for (const item of items) {
+        const productData = productStockData.get(
+          item.productId
+        );
+
+        if (!productData) {
+          throw new Error(
+            `Product stock data missing: ${item.productId}`
+          );
+        }
+
+        await upateFinishedStockAfterSale(tx, {
+          productId: item.productId,
+
+          // Pass the pre-read document data.
+          // The helper no longer calls tx.get().
+          productData,
+
+          type: "SALE",
+          direction: "OUT",
+
+          quantity: item.quantity,
+          transactionUnit: "kg",
+
+          unitPrice: 500,
+          totalAmount,
+
+          paidAmount,
+          dueAmount,
+
+          paymentStatus,
+          paymentMethod,
+
+          referenceId: saleId,
+          referenceType: "sale",
+
+          note: "",
+          createdBy: createdBy || "admin",
+
+          source: createdBy || "ADMIN",
+        });
+      }
+ 
+
+
 
       // =================================================
       // 7. CREATE SALE MASTER

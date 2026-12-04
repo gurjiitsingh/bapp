@@ -1,7 +1,7 @@
- 
 "use server";
 
 import { adminDb } from "@/lib/firebaseAdmin";
+import admin from "firebase-admin";
 import { addStockMovement } from "../addStockMovement";
 
 // =====================================================
@@ -15,40 +15,20 @@ export type VehicleStockReturnType =
   | "CUSTOMER_RETURN";
 
 type ReturnVehicleStockProps = {
-  // ===================================================
-  // TRIP
-  // ===================================================
-
   tripId: string;
   tripNo: string;
-
-  // ===================================================
-  // VEHICLE
-  // ===================================================
 
   vehicleId: string;
   vehicleName: string;
   locationCode: string;
 
-  // ===================================================
-  // SALESMAN
-  // ===================================================
-
   salesmanId: string;
   salesmanName: string;
-
-  // ===================================================
-  // PRODUCT
-  // ===================================================
 
   productId: string;
   productName: string;
 
   quantity: number;
-
-  // ===================================================
-  // PRICE
-  // ===================================================
 
   wholesalePrice: number;
 
@@ -56,24 +36,12 @@ type ReturnVehicleStockProps = {
   costPrice?: number;
   avgCost?: number;
 
-  // ===================================================
-  // RETURN
-  // ===================================================
-
   returnType: VehicleStockReturnType;
 
   reason?: string;
 
-  // ===================================================
-  // CUSTOMER
-  // ===================================================
-
   customerId?: string;
   customerName?: string;
-
-  // ===================================================
-  // META
-  // ===================================================
 
   remarks?: string;
   createdBy?: string;
@@ -85,19 +53,14 @@ type ReturnVehicleStockProps = {
 //
 // IMPORTANT:
 //
-// This function DOES NOT change stock.
+// This function DOES NOT update actual stock.
 //
 // It only:
-//   1. Creates vehicleStockReturns record
-//   2. Creates stock movement/history record
+//   1. Creates vehicleStockReturns record.
+//   2. Creates stock movement/history record.
+//   3. Updates consolidated vehicleTripAccounts.
 //
-// Customer return:
-//
-//   CUSTOMER
-//       ↓
-//   RETURN RECORD
-//
-// Truck stock remains unchanged.
+// No stock quantity/value changes.
 //
 // =====================================================
 
@@ -137,7 +100,7 @@ export async function returnVehicleStock({
 
   try {
     // =================================================
-    // BASIC VALIDATION
+    // 1. BASIC VALIDATION
     // =================================================
 
     if (!tripId) {
@@ -197,11 +160,10 @@ export async function returnVehicleStock({
     }
 
     // =================================================
-    // QUANTITY
+    // 2. QUANTITY VALIDATION
     // =================================================
 
-    const returnQuantity =
-      Number(quantity);
+    const returnQuantity = Number(quantity);
 
     if (
       !Number.isFinite(returnQuantity) ||
@@ -214,16 +176,13 @@ export async function returnVehicleStock({
     }
 
     // =================================================
-    // WHOLESALE PRICE
+    // 3. PRICE VALIDATION
     // =================================================
 
-    const returnWholesalePrice =
-      Number(wholesalePrice);
+    const returnWholesalePrice = Number(wholesalePrice);
 
     if (
-      !Number.isFinite(
-        returnWholesalePrice
-      ) ||
+      !Number.isFinite(returnWholesalePrice) ||
       returnWholesalePrice < 0
     ) {
       return {
@@ -233,342 +192,288 @@ export async function returnVehicleStock({
     }
 
     // =================================================
-    // CUSTOMER RETURN VALIDATION
+    // 4. CUSTOMER RETURN VALIDATION
     // =================================================
 
-    if (
-      returnType ===
-      "CUSTOMER_RETURN"
-    ) {
+    if (returnType === "CUSTOMER_RETURN") {
       if (!customerId) {
         return {
           success: false,
-          message:
-            "Customer is required.",
+          message: "Customer is required.",
         };
       }
 
       if (!customerName?.trim()) {
         return {
           success: false,
-          message:
-            "Customer name is required.",
+          message: "Customer name is required.",
         };
       }
     }
 
     // =================================================
-    // CREATE RETURN ID
+    // 5. CREATE RETURN ID
     // =================================================
 
     const returnRef = db
-      .collection(
-        "vehicleStockReturns"
-      )
+      .collection("vehicleStockReturns")
       .doc();
 
-    const returnId =
-      returnRef.id;
+    const returnId = returnRef.id;
 
-    const now =
-      new Date();
+    const now = new Date();
 
     // =================================================
-    // RETURN VALUE
+    // 6. RETURN VALUE
     // =================================================
 
     const returnValue =
-      returnQuantity *
-      returnWholesalePrice;
+      returnQuantity * returnWholesalePrice;
 
     // =================================================
-    // TRANSACTION
+    // 7. LOCATION MAPPING
     // =================================================
 
-    await db.runTransaction(
-      async (tx) => {
+    const fromLocationType =
+      returnType === "CUSTOMER_RETURN"
+        ? "CUSTOMER"
+        : "TRUCK";
 
-        // =================================================
-        // 1. CREATE RETURN RECORD
-        // =================================================
-        //
-        // NO STOCK CHANGE HERE.
-        //
-        // This collection is the actual return register.
-        //
-        // =================================================
+    const fromLocationRef =
+      returnType === "CUSTOMER_RETURN"
+        ? customerId
+        : vehicleId;
 
-        tx.set(
-          returnRef,
-          {
-            id:
-              returnId,
+    const toLocationType =
+      returnType === "CUSTOMER_RETURN"
+        ? "TRUCK"
+        : returnType === "UNSOLD_RETURN"
+          ? "STORE"
+          : returnType === "DAMAGED"
+            ? "DAMAGED"
+            : "SPOILED";
 
-            returnId,
+    const toLocationRef =
+      returnType === "CUSTOMER_RETURN"
+        ? vehicleId
+        : returnType === "UNSOLD_RETURN"
+          ? "MAIN"
+          : returnType === "DAMAGED"
+            ? "DAMAGED"
+            : "SPOILED";
 
-            // =============================================
-            // RETURN TYPE
-            // =============================================
+    // =================================================
+    // 8. TRANSACTION
+    // =================================================
 
-            returnType,
+    await db.runTransaction(async (tx) => {
+      // =================================================
+      // READ TRIP ACCOUNT BEFORE ANY WRITES
+      // =================================================
 
-            // =============================================
-            // TRIP
-            // =============================================
+      const tripAccountRef = db
+        .collection("vehicleTripAccounts")
+        .doc(tripId);
 
-            tripId,
-            tripNo,
+      const tripAccountSnap = await tx.get(tripAccountRef);
 
-            // =============================================
-            // CUSTOMER
-            // =============================================
+      // The account is merged below, so it can also be
+      // initialized if it does not already exist.
+      const tripAccountExists = tripAccountSnap.exists;
 
-            customerId:
-              customerId || "",
+      // =================================================
+      // 1. CREATE RETURN RECORD
+      // =================================================
 
-            customerName:
-              customerName || "",
+      tx.set(returnRef, {
+        id: returnId,
+        returnId,
 
-            // =============================================
-            // VEHICLE
-            // =============================================
+        // RETURN TYPE
+        returnType,
 
-            vehicleId,
-            vehicleName,
-            locationCode,
+        // TRIP
+        tripId,
+        tripNo,
 
-            // =============================================
-            // SALESMAN
-            // =============================================
+        // CUSTOMER
+        customerId: customerId || "",
+        customerName: customerName || "",
 
-            salesmanId,
-            salesmanName,
+        // VEHICLE
+        vehicleId,
+        vehicleName,
+        locationCode,
 
-            // =============================================
-            // PRODUCT
-            // =============================================
+        // SALESMAN
+        salesmanId,
+        salesmanName,
 
-            productId,
-            productName,
+        // PRODUCT
+        productId,
+        productName,
 
-            quantity:
-              returnQuantity,
+        quantity: returnQuantity,
 
-            // =============================================
-            // VALUES
-            // =============================================
+        // VALUES
+        avgCost: Number(avgCost || 0),
+        costPrice: Number(costPrice || 0),
+        sellingPrice: Number(sellingPrice || 0),
+        wholesalePrice: returnWholesalePrice,
+        returnValue,
 
-            avgCost:
-              Number(
-                avgCost || 0
-              ),
+        // LOCATIONS
+        fromLocationType,
+        fromLocationRef,
 
-            costPrice:
-              Number(
-                costPrice || 0
-              ),
+        toLocationType,
+        toLocationRef,
 
-            sellingPrice:
-              Number(
-                sellingPrice || 0
-              ),
+        // REASON
+        reason: reason || "",
+        remarks: remarks || "",
 
-            wholesalePrice:
-              returnWholesalePrice,
+        // META
+        createdBy: createdBy || "ADMIN",
+        createdAt: now,
+        updatedAt: now,
+      });
 
-            returnValue,
+      // =================================================
+      // 2. CREATE STOCK MOVEMENT / AUDIT
+      // =================================================
+      //
+      // Only records movement history.
+      // Does not update actual stock.
+      //
+      // =================================================
 
-            // =============================================
-            // LOCATIONS
-            // =============================================
-            //
-            // For CUSTOMER_RETURN:
-            //
-            // CUSTOMER → TRUCK
-            //
-            // But this is ONLY recorded as history.
-            // It does NOT modify stock.
-            //
-            // =============================================
+      await addStockMovement({
+        tx,
 
-            fromLocationType:
-              returnType ===
-              "CUSTOMER_RETURN"
-                ? "CUSTOMER"
-                : "TRUCK",
+        batchId: returnId,
 
-            fromLocationRef:
-              returnType ===
-              "CUSTOMER_RETURN"
-                ? customerId || ""
-                : vehicleId,
+        tripId,
+        tripNo,
 
-            toLocationType:
-              returnType ===
-              "CUSTOMER_RETURN"
-                ? "TRUCK"
-                : returnType ===
-                    "UNSOLD_RETURN"
-                  ? "STORE"
-                  : returnType ===
-                      "DAMAGED"
-                    ? "DAMAGED"
-                    : "SPOILED",
+        movementType: "RETURN",
 
-            toLocationRef:
-              returnType ===
-              "CUSTOMER_RETURN"
-                ? vehicleId
-                : returnType ===
-                    "UNSOLD_RETURN"
-                  ? "MAIN"
-                  : returnType ===
-                      "DAMAGED"
-                    ? "DAMAGED"
-                    : "SPOILED",
+        productId,
+        productName,
 
-            // =============================================
-            // REASON
-            // =============================================
+        // VEHICLE
+        name: vehicleName,
+        vehicleId,
+        locationCode,
 
-            reason:
-              reason || "",
+        // SALESMAN
+        responsiblePerson: salesmanName,
 
-            remarks:
-              remarks || "",
+        // PRICE
+        wholesalePrice: returnWholesalePrice,
+        quantity: returnQuantity,
 
-            // =============================================
-            // META
-            // =============================================
+        // FROM
+        fromLocationType,
+        fromLocationRef,
 
-            createdBy:
-              createdBy ||
-              "ADMIN",
+        // TO
+        toLocationType,
+        toLocationRef,
 
-            createdAt:
-              now,
+        remarks: reason || remarks || "",
 
-            updatedAt:
-              now,
-          }
+        saleDate: "",
+
+        createdBy: createdBy || "ADMIN",
+      });
+
+      // =================================================
+      // 3. UPDATE CONSOLIDATED VEHICLE TRIP ACCOUNT
+      //
+      // IMPORTANT:
+      // ONE UPDATE PER RETURN.
+      //
+      // ONLY RETURN ENTRIES.
+      //
+      // DO NOT CHANGE:
+      //   remainingStockQuantity
+      //   remainingStockValue
+      //   totalSoldQuantity
+      //   totalSalesAmount
+      //   totalSalesCount
+      //
+      // =================================================
+
+const tripAccountUpdates: Record<string, any> = {
+  // General return totals
+  totalReturnQuantity:
+    admin.firestore.FieldValue.increment(returnQuantity),
+
+  totalReturnAmount:
+    admin.firestore.FieldValue.increment(returnValue),
+
+  totalReturnCount:
+    admin.firestore.FieldValue.increment(1),
+
+  updatedAt: new Date(),
+};
+
+      // =================================================
+      // FACTORY RETURN
+      // =================================================
+
+   if (returnType === "UNSOLD_RETURN") {
+  tripAccountUpdates.totalFactoryReturnQuantity =
+    admin.firestore.FieldValue.increment(returnQuantity);
+
+  tripAccountUpdates.totalFactoryReturnAmount =
+    admin.firestore.FieldValue.increment(returnValue);
+}
+
+      // =================================================
+      // DAMAGED RETURN
+      // =================================================
+
+if (returnType === "DAMAGED") {
+  tripAccountUpdates.totalDamagedQuantity =
+    admin.firestore.FieldValue.increment(returnQuantity);
+
+  tripAccountUpdates.totalDamagedAmount =
+    admin.firestore.FieldValue.increment(returnValue);
+}
+
+      // =================================================
+      // SPOILED RETURN
+      // =================================================
+
+  if (returnType === "SPOILED") {
+  tripAccountUpdates.totalSpoiledQuantity =
+    admin.firestore.FieldValue.increment(returnQuantity);
+
+  tripAccountUpdates.totalSpoiledAmount =
+    admin.firestore.FieldValue.increment(returnValue);
+}
+
+      // CUSTOMER_RETURN is included in the general
+      // return totals, but has no separate stock update.
+
+      await tx.set(tripAccountRef, tripAccountUpdates, {
+        merge: true,
+      });
+
+      // Avoid an unused variable while retaining the
+      // trip-account existence check for clarity.
+      if (!tripAccountExists) {
+        console.log(
+          "Vehicle trip account initialized:",
+          tripId
         );
-
-        // =================================================
-        // 2. STOCK MOVEMENT / AUDIT
-        // =================================================
-        //
-        // IMPORTANT:
-        //
-        // addStockMovement() records the movement history.
-        // It does NOT modify stockLocations.
-        //
-        // For CUSTOMER_RETURN:
-        //
-        // CUSTOMER → TRUCK
-        //
-        // Truck stock itself remains unchanged.
-        //
-        // =================================================
-
-        await addStockMovement({
-          tx,
-
-          batchId:
-            returnId,
-
-          tripId,
-          tripNo,
-
-          movementType:
-            "RETURN",
-
-          productId,
-          productName,
-
-          // =============================================
-          // VEHICLE
-          // =============================================
-
-          name:
-            vehicleName,
-
-          vehicleId,
-          locationCode,
-
-          // =============================================
-          // SALESMAN
-          // =============================================
-
-          responsiblePerson:
-            salesmanName,
-
-          // =============================================
-          // PRICE
-          // =============================================
-
-          wholesalePrice:
-            returnWholesalePrice,
-
-          quantity:
-            returnQuantity,
-
-          // =============================================
-          // FROM
-          // =============================================
-
-          fromLocationType:
-            returnType ===
-            "CUSTOMER_RETURN"
-              ? "CUSTOMER"
-              : "TRUCK",
-
-          fromLocationRef:
-            returnType ===
-            "CUSTOMER_RETURN"
-              ? customerId || ""
-              : vehicleId,
-
-          // =============================================
-          // TO
-          // =============================================
-
-          toLocationType:
-            returnType ===
-            "CUSTOMER_RETURN"
-              ? "TRUCK"
-              : returnType ===
-                  "UNSOLD_RETURN"
-                ? "STORE"
-                : returnType ===
-                    "DAMAGED"
-                  ? "DAMAGED"
-                  : "SPOILED",
-
-          toLocationRef:
-            returnType ===
-            "CUSTOMER_RETURN"
-              ? vehicleId
-              : returnType ===
-                  "UNSOLD_RETURN"
-                ? "MAIN"
-                : returnType ===
-                    "DAMAGED"
-                  ? "DAMAGED"
-                  : "SPOILED",
-
-          remarks:
-            reason ||
-            remarks,
- saleDate: "",
-          createdBy:
-            createdBy ||
-            "ADMIN",
-        });
       }
-    );
+    });
 
     // =================================================
-    // SUCCESS
+    // 9. SUCCESS
     // =================================================
 
     return {
@@ -579,14 +484,11 @@ export async function returnVehicleStock({
       tripId,
 
       message:
-        returnType ===
-        "CUSTOMER_RETURN"
+        returnType === "CUSTOMER_RETURN"
           ? "Customer return recorded successfully."
           : "Return recorded successfully.",
     };
-
   } catch (error: any) {
-
     console.error(
       "❌ returnVehicleStock:",
       error

@@ -406,33 +406,32 @@ console.log("product stock----------------------",result)
                   Vehicle
                 </label>
 
-                <Controller
-                  control={form.control}
-                  name="vehicleId"
-                  render={({ field }) => (
-                    <Select
-                      value={field.value}
-                      onValueChange={field.onChange}
-                    >
-                      <SelectTrigger className="h-10 w-48 bg-white border border-gray-300 text-sm">
-                        <SelectValue placeholder="Select vehicle" />
-                      </SelectTrigger>
+        <Controller
+  control={form.control}
+  name="vehicleId"
+  render={({ field }) => (
+    <Select
+      value={field.value}
+      onValueChange={field.onChange}
+    >
+      <SelectTrigger className="h-10 w-48 bg-white dark:bg-white border border-gray-300 text-sm text-gray-900">
+        <SelectValue placeholder="Select vehicle" />
+      </SelectTrigger>
 
-                      <SelectContent>
-
-                        {vehicles.map((vehicle) => (
-                          <SelectItem
-                            key={vehicle.id}
-                            value={vehicle.id}
-                          >
-                            {vehicle.name} ({vehicle.locationCode})
-                          </SelectItem>
-                        ))}
-
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
+      <SelectContent className="bg-white border border-gray-300 text-gray-900 opacity-100">
+        {vehicles.map((vehicle) => (
+          <SelectItem
+            key={vehicle.id}
+            value={vehicle.id}
+            className="bg-white text-gray-900 focus:bg-gray-100 focus:text-gray-900"
+          >
+            {vehicle.name} ({vehicle.locationCode})
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )}
+/>
 
               </div>
 

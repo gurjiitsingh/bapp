@@ -260,8 +260,17 @@ export async function clearDistributionTestData() {
       );
 
 
+
+      // =================================================
+// 8. VEHICLE TRIP ACCOUNTS
+// =================================================
+
+const vehicleTripAccountsDeleted =
+  await deleteQuery(
+    adminDb.collection("vehicleTripAccounts")
+  );
     // =================================================
-    // 8. STOCK LOCATIONS
+    // 8.a. STOCK LOCATIONS
     // =================================================
     //
     // IMPORTANT:
@@ -301,6 +310,14 @@ export async function clearDistributionTestData() {
       );
 
 
+      // =================================================
+// 8.a. VEHICLE LAST TRIPS
+// =================================================
+
+const vehicleLastTripsDeleted =
+  await deleteQuery(
+    adminDb.collection("vehicleLastTrips")
+  );
     // =================================================
     // RESULT
     // =================================================
@@ -336,6 +353,8 @@ export async function clearDistributionTestData() {
 
         customerAccounts:
           customerAccountsDeleted,
+          vehicleTripAccounts:
+  vehicleTripAccountsDeleted,
 
         stockLocations:
           stockLocationsDeleted,

@@ -58,7 +58,7 @@ export async function getVehicleTripAccounts(date: string) {
 
     const accounts = snapshot.docs.map((doc) => {
       const data = doc.data();
-
+      console.log("get return-------------------------------", data)
       return {
         id: doc.id,
         tripId: data.tripId ?? doc.id,
@@ -76,10 +76,13 @@ export async function getVehicleTripAccounts(date: string) {
 
         totalLoadedQuantity: Number(data.totalLoadedQuantity ?? 0),
         totalSoldQuantity: Number(data.totalSoldQuantity ?? 0),
+        replacedQty: Number(data.replacedQty ?? 0), 
         remainingStockQuantity: Number(data.remainingStockQuantity ?? 0),
 
         totalSalesAmount: Number(data.totalSalesAmount ?? 0),
 
+        totalReturnQuantity: Number(data.totalReturnQuantity ?? 0),
+        totalReturnCount: Number(data.totalReturnCount ?? 0),
         totalReturnAmount: Number(data.totalReturnAmount ?? 0),
         totalExpenses: Number(data.totalExpenses ?? 0),
 
@@ -106,18 +109,18 @@ export async function getVehicleTripAccounts(date: string) {
       success: true,
       data: accounts,
     };
-} catch (error) {
-  console.error("getVehicleTripAccounts error:", error);
+  } catch (error) {
+    console.error("getVehicleTripAccounts error:", error);
 
-  return {
-    success: false,
-    data: [],
-    error:
-      error instanceof Error
-        ? error.message
-        : "Failed to load vehicle trip accounts.",
-  };
-}
+    return {
+      success: false,
+      data: [],
+      error:
+        error instanceof Error
+          ? error.message
+          : "Failed to load vehicle trip accounts.",
+    };
+  }
 }
 
 

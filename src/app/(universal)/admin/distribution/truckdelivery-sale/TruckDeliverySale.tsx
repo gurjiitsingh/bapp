@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { Search, Truck } from "lucide-react";
-
+import { saveDeiveryTruckReplacement } from "@/app/(universal)/action/distribution/sale/saveDeiveryTruckReplacement";
 import { unloadVehicle } from "@/app/(universal)/action/distribution/unloadVehicle";
 import { getStockLocationsAll } from "@/app/(universal)/action/distribution/getStockLocationsAll";
 
@@ -73,12 +73,13 @@ export default function TruckDeliverySale({
   customers,
 }: Props) {
   console.log("fact  ------------------", factoryStock)
-  // console.log("fact  ------------------", vehicles)
+  // console.log("fact  ------------------",  vehicles)
   // console.log("fact  ------------------", customers)
-
+  const [submitting, setSubmitting] = useState(false);
+const [isReplacement, setIsReplacement] = useState(false);
   const [highlightIndex, setHighlightIndex] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
-  const [savingProductId, setSavingProductId] = useState<string | null>(null);
+
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!showDropdown) return;
 
@@ -140,11 +141,19 @@ export default function TruckDeliverySale({
   const paymentMethod = form.watch("paymentMethod");
 
 
-  const totalAmount = form.watch("items").reduce(
-    (sum, item) =>
-      sum + (item.quantity * item.wholesalePrice),
-    0
-  );
+  // const totalAmount = form.watch("items").reduce(
+  //   (sum, item) =>
+  //     sum + (item.quantity * item.wholesalePrice),
+  //   0
+  // );
+
+  const totalAmount = isReplacement
+  ? 0
+  : form.watch("items").reduce(
+      (sum, item) =>
+        sum + item.quantity * item.wholesalePrice,
+      0
+    );
 
 
   const dueAmount = Math.max(
@@ -192,6 +201,15 @@ export default function TruckDeliverySale({
     paymentStatus,
     totalAmount
   ]);
+
+  useEffect(() => {
+  if (isReplacement) {
+    form.setValue("paidAmount", 0);
+    form.setValue("dueAmount", 0);
+    form.setValue("totalAmount", 0);
+    form.setValue("paymentStatus", "PAID");
+  }
+}, [isReplacement, form]);
 
   const [factoryData, setFactoryData] =
     useState<StockLocationType[]>(factoryStock);
@@ -274,7 +292,6 @@ export default function TruckDeliverySale({
   );
 
 
-  const [submitting, setSubmitting] = useState(false);
 
   const rows = vanStock.map((item) => {
     const factoryItem = factoryMap.get(item.productId);
@@ -333,27 +350,39 @@ export default function TruckDeliverySale({
       //   return;
       // }
 
-      const result = await saveDeiveryTruckSale({
-        saleDate: data.saleDate,
-        vehicleId: data.vehicleId,
-        vehicleName: selectedVehicle.name,
-        locationCode: selectedVehicle.locationCode,
-        responsiblePerson:
-          selectedVehicle.responsiblePersonName,
-        paymentMethod: data.paymentMethod,
-        wholeSaleCutomerId:
-          data.wholeSaleCutomerId,
-        wholeSaleCutomerName:
-          data.wholeSaleCutomerName,
+    const saleItems = isReplacement
+  ? items.map((item) => ({
+      ...item,
+      wholesalePrice: 0,
+    }))
+  : items;
 
-        totalAmount: Number(data.totalAmount),
-        paidAmount: Number(data.paidAmount),
-        dueAmount: Number(data.dueAmount),
+const salePayload = {
+  saleDate: data.saleDate,
+  vehicleId: data.vehicleId,
+  vehicleName: selectedVehicle.name,
+  locationCode: selectedVehicle.locationCode,
+  responsiblePerson:
+    selectedVehicle.responsiblePersonName,
 
-        paymentStatus: data.paymentStatus,
-        remarks: data.remarks,
-        items,
-      });
+  paymentMethod: data.paymentMethod,
+
+  wholeSaleCutomerId: data.wholeSaleCutomerId,
+  wholeSaleCutomerName: data.wholeSaleCutomerName,
+
+  totalAmount: isReplacement ? 0 : Number(data.totalAmount),
+  paidAmount: isReplacement ? 0 : Number(data.paidAmount),
+  dueAmount: isReplacement ? 0 : Number(data.dueAmount),
+
+  paymentStatus: isReplacement ? "PAID" as const : data.paymentStatus,
+
+  remarks: data.remarks,
+  items: saleItems,
+};
+
+const result = isReplacement
+  ? await saveDeiveryTruckReplacement(salePayload)
+  : await saveDeiveryTruckSale(salePayload);
 
       if (!result.success) {
         toast.error(result.message);
@@ -371,115 +400,11 @@ export default function TruckDeliverySale({
     }
   };
 
-  const saveProductSale = async (index: number) => {
-    const data = form.getValues();
-    const item = rows[index];
 
-    const quantity = Number(data.items[index]?.quantity || 0);
-    const sellingPrice = Number(data.items[index]?.wholesalePrice || 0);
-
-    if (!data.vehicleId) {
-      toast.error("Please select a vehicle.");
-      return;
-    }
-
-    if (!data.saleDate) {
-      toast.error("Please select sale date.");
-      return;
-    }
-
-    if (!selectedVehicle?.name) {
-      toast.error("Selected vehicle not found.");
-      return;
-    }
-
-    if (!data.wholeSaleCutomerId || !data.wholeSaleCutomerName) {
-      toast.error("Please select a wholesale customer.");
-      return;
-    }
-
-    if (quantity <= 0) {
-      toast.error("Please enter a quantity.");
-      return;
-    }
-
-    if (quantity > item.quantity) {
-      toast.error("Selling quantity cannot exceed truck stock.");
-      return;
-    }
-
-    if (sellingPrice < 0) {
-      toast.error("Invalid selling price.");
-      return;
-    }
-
-    const rowTotal = quantity * sellingPrice;
-
-    // For PAID, the complete row amount is paid.
-    // For PARTIAL, use the Paid field from the top section.
-    const rowPaidAmount =
-      data.paymentStatus === "PAID"
-        ? rowTotal
-        : Number(data.paidAmount || 0);
-
-    if (rowPaidAmount > rowTotal) {
-      toast.error("Paid amount cannot be greater than this product's total.");
-      return;
-    }
-
-    const rowDueAmount = Math.max(rowTotal - rowPaidAmount, 0);
-
-    try {
-      setSavingProductId(item.productId);
-
-      const result = await saveDeiveryTruckSale({
-        saleDate: data.saleDate,
-        vehicleId: data.vehicleId,
-        vehicleName: selectedVehicle.name,
-        locationCode: selectedVehicle.locationCode,
-        responsiblePerson: selectedVehicle.responsiblePersonName,
-
-        wholeSaleCutomerId: data.wholeSaleCutomerId,
-        wholeSaleCutomerName: data.wholeSaleCutomerName,
-
-        paymentMethod: data.paymentMethod,
-        paymentStatus: data.paymentStatus,
-
-        totalAmount: rowTotal,
-        paidAmount: rowPaidAmount,
-        dueAmount: rowDueAmount,
-
-        remarks: data.remarks,
-
-        items: [
-          {
-            productId: item.productId,
-            quantity,
-            wholesalePrice: sellingPrice,
-          },
-        ],
-      });
-
-      if (!result.success) {
-        toast.error(result.message);
-        return;
-      }
-
-      toast.success(`${item.productName}: ${result.message}`);
-
-      // Refresh truck stock and reset quantities.
-      await fetchVanStock(data.vehicleId);
-    } catch (error) {
-      console.error("Product sale failed:", error);
-      toast.error("Failed to save product sale.");
-    } finally {
-      setSavingProductId(null);
-    }
-  };
 
 
   return (
-    <form onSubmit={(e) => e.preventDefault()}>
+    <form onSubmit={form.handleSubmit(onSubmit)}>
       <div className="min-h-screen   w-full">
         {/* <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-800">
@@ -699,8 +624,35 @@ export default function TruckDeliverySale({
                   className="h-9 w-28 text-sm bg-gray-100"
                 />
               </div>
+              <div className="flex items-center gap-6 rounded-lg border p-3">
+  <label className="flex cursor-pointer items-center gap-2">
+    <input
+      type="radio"
+      name="saleMode"
+      checked={!isReplacement}
+      onChange={() => setIsReplacement(false)}
+      className="h-4 w-4"
+    />
+    <span className="text-sm font-medium">
+      Normal Sale
+    </span>
+  </label>
 
-              {/* <Button
+  <label className="flex cursor-pointer items-center gap-2">
+    <input
+      type="radio"
+      name="saleMode"
+      checked={isReplacement}
+      onChange={() => setIsReplacement(true)}
+      className="h-4 w-4"
+    />
+    <span className="text-sm font-medium text-orange-600">
+      Replacement
+    </span>
+  </label>
+</div>
+
+              <Button
                 type='submit'
                 size='lg'
                 className='bg-red-600 hover:bg-red-700 w-[100px] text-slate-100'
@@ -717,7 +669,7 @@ export default function TruckDeliverySale({
                     Save
                   </>
                 )}
-              </Button> */}
+              </Button>
             </div>
 
 
@@ -759,9 +711,6 @@ export default function TruckDeliverySale({
                       {/* <th className="text-center p-3">
                         Remaining
                       </th> */}
-                      <th className="text-center p-3">
-                        Action
-                      </th>
                     </tr>
                   </thead>
 
@@ -805,7 +754,7 @@ export default function TruckDeliverySale({
                                   No Image
                                 </div>
                               )}
-
+                             
                             </div>
                           </td>
                           <td className="text-center p-3 font-medium">
@@ -845,27 +794,6 @@ export default function TruckDeliverySale({
                                 }
                               }}
                             />
-                          </td>
-                          <td className="p-2 text-center">
-                            <Button
-                              type="button"
-                              size="sm"
-                              className="bg-teal-500 hover:bg-green-700 text-white border border-slate-700"
-                              disabled={
-                                savingProductId !== null ||
-                                qty <= 0
-                              }
-                              onClick={() => saveProductSale(index)}
-                            >
-                              {savingProductId === item.productId ? (
-                                <>
-                                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                  Saving
-                                </>
-                              ) : (
-                                "Save"
-                              )}
-                            </Button>
                           </td>
                           {/* <td className="text-center font-semibold text-green-700">
                             {item.quantity - qty}

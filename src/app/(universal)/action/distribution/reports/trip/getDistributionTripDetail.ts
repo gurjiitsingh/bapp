@@ -46,6 +46,7 @@ export async function getDistributionTripDetail(
     const loads = loadsSnap.docs.map((doc) => {
 
       const d = doc.data();
+console.log("data-----------------",d)
 
       return {
         loadId: doc.id,
@@ -86,7 +87,7 @@ export async function getDistributionTripDetail(
     // ============================================
     // TRUCK SALES
     // ============================================
-
+console.log("tripId------------------------", )
     const salesSnap = await adminDb
       .collection("truckSales")
       .where("tripId", "==", tripId)
@@ -162,25 +163,32 @@ export async function getDistributionTripDetail(
 
       data: {
 
-        trip: {
-          id: tripSnap.id,
+    trip: {
+  id: tripSnap.id,
 
-          ...tripData,
+  ...tripData,
 
-          createdAt:
-            tripData.createdAt?.toDate
-              ? tripData.createdAt.toDate()
-              : tripData.createdAt
-                ? new Date(tripData.createdAt)
-                : undefined,
+  createdAt:
+    tripData.createdAt?.toDate
+      ? tripData.createdAt.toDate().toISOString()
+      : tripData.createdAt
+        ? new Date(tripData.createdAt).toISOString()
+        : undefined,
 
-          updatedAt:
-            tripData.updatedAt?.toDate
-              ? tripData.updatedAt.toDate()
-              : tripData.updatedAt
-                ? new Date(tripData.updatedAt)
-                : undefined,
-        },
+  updatedAt:
+    tripData.updatedAt?.toDate
+      ? tripData.updatedAt.toDate().toISOString()
+      : tripData.updatedAt
+        ? new Date(tripData.updatedAt).toISOString()
+        : undefined,
+
+  endedAt:
+    tripData.endedAt?.toDate
+      ? tripData.endedAt.toDate().toISOString()
+      : tripData.endedAt
+        ? new Date(tripData.endedAt).toISOString()
+        : undefined,
+},
 
         loads,
 

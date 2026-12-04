@@ -73,7 +73,7 @@ export default function TruckDeliverySale({
   customers,
 }: Props) {
   console.log("fact  ------------------", factoryStock)
-  // console.log("fact  ------------------", vehicles)
+  // console.log("fact  ------------------",  vehicles)
   // console.log("fact  ------------------", customers)
 
   const [highlightIndex, setHighlightIndex] = useState(0);

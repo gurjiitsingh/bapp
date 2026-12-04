@@ -183,11 +183,11 @@ export default async function TruckSaleDetailPage({
                   hover:bg-gray-50
                 "
               >
-                View Trip
+                Back to Trip
               </Link>
             )}
 
-            <Link
+            {/* <Link
               href="/admin/distribution/truck-sales"
               className="
                 rounded-md
@@ -200,8 +200,8 @@ export default async function TruckSaleDetailPage({
                 hover:bg-blue-700
               "
             >
-              Back to Sales
-            </Link>
+              Sales
+            </Link> */}
 
           </div>
 
@@ -512,9 +512,9 @@ export default async function TruckSaleDetailPage({
                         {item.productName}
                       </div>
 
-                      <div className="text-xs text-gray-500">
+                      {/* <div className="text-xs text-gray-500">
                         {item.productId}
-                      </div>
+                      </div> */}
 
                     </td>
 
