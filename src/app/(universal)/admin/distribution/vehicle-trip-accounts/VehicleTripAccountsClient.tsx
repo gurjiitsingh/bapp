@@ -67,7 +67,7 @@ type TripAccount = {
   totalUPICollected: number;
   totalChequeCollected: number;
   totalWalletCollected: number;
-
+  replacedQty: number;
   totalCreditAmount: number;
   totalPreviousCreditCollected: number;
 
@@ -351,7 +351,7 @@ export default function VehicleTripAccountsClient() {
 
         </div>
 
-        {/* SUMMARY */}
+
         {/* SUMMARY */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
 
@@ -454,293 +454,392 @@ export default function VehicleTripAccountsClient() {
 
         {/* Table */}
 
-   <div className="overflow-hidden border border-gray-200 bg-white shadow-sm">
-  <div className="overflow-x-auto">
-    <Table>
-      <TableHeader className="bg-gray-50">
-        <TableRow className="border-b border-gray-200 hover:bg-transparent">
-          <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Trip
-          </TableHead>
+        <div className="overflow-hidden border border-gray-200 bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <Table>
+              {/* <TableHeader className="bg-gray-50">
+                <TableRow className="border-b border-gray-200 hover:bg-transparent">
+                  <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Trip
+                  </TableHead>
 
-          <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Vehicle
-          </TableHead>
+                  <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Vehicle
+                  </TableHead>
 
-          <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Route
-          </TableHead>
+                  <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Route
+                  </TableHead>
 
-          <TableHead
-            colSpan={3}
-            className="border-b border-gray-200 bg-blue-50 px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-blue-800"
-          >
-            Total Stock
-          </TableHead>
-   <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Remaining Qty
-          </TableHead>
-          <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Sold Qty
-          </TableHead>
-           <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Replaced Qty
-          </TableHead>
+                  <TableHead
+                    colSpan={3}
+                    className="border-b border-gray-200 bg-blue-50 px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-blue-800"
+                  >
+                    Total Stock
+                  </TableHead>
+                  <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Remaining Qty
+                  </TableHead>
+                  <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Sold Qty
+                  </TableHead>
+                  <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Replaced Qty
+                  </TableHead>
 
-          <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Return Qty
-          </TableHead>
+                  <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Return Qty
+                  </TableHead>
 
-          <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Return Amount
-          </TableHead>
 
-       
 
-          <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Sales Amount
-          </TableHead>
+                  <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Last Updated
+                  </TableHead>
 
-          <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Last Updated
-          </TableHead>
+                  <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+                    Action
+                  </TableHead>
+                </TableRow>
 
-          <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-            Action
-          </TableHead>
-        </TableRow>
+                <TableRow className="border-b border-gray-200 hover:bg-transparent">
+                  <TableHead className="bg-blue-50 px-4 py-3 text-right text-xs font-semibold text-blue-800">
+                    Opening Stock
+                  </TableHead>
 
-        <TableRow className="border-b border-gray-200 hover:bg-transparent">
-          <TableHead className="bg-blue-50 px-4 py-3 text-right text-xs font-semibold text-blue-800">
-            Opening Stock
-          </TableHead>
+                  <TableHead className="bg-red-50 px-4 py-3 text-right text-xs font-semibold text-red-800">
+                    Loaded Stock
+                  </TableHead>
 
-          <TableHead className="bg-red-50 px-4 py-3 text-right text-xs font-semibold text-red-800">
-            Loaded Stock
-          </TableHead>
+                  <TableHead className="bg-teal-50 px-4 py-3 text-right text-xs font-semibold text-teal-800">
+                    Total Stock Qty
+                  </TableHead>
+                </TableRow>
+              </TableHeader> */}
 
-          <TableHead className="bg-teal-50 px-4 py-3 text-right text-xs font-semibold text-teal-800">
-            Total Stock Qty
-          </TableHead>
-        </TableRow>
-      </TableHeader>
 
-      <TableBody>
-        {loading ? (
-          <TableRow>
-            <TableCell colSpan={12} className="h-24 text-center text-sm text-gray-500">
-              Loading trip accounts...
-            </TableCell>
-          </TableRow>
-        ) : displayedAccounts.length === 0 ? (
-          <TableRow>
-            <TableCell colSpan={12} className="h-24 text-center text-sm text-gray-500">
-              {showAllTrips
-                ? "No vehicle trip accounts found for this date."
-                : "No active trips found for this date."}
-            </TableCell>
-          </TableRow>
-        ) : (
-          displayedAccounts.map((account) => (
-            <React.Fragment key={account.id}>
-              {/* ROW 1: TRIP AND STOCK DETAILS */}
-              <TableRow className="border-b-0 transition-colors hover:bg-gray-50">
-                <TableCell className="px-4 py-4">
-                  <div className="font-semibold text-gray-800">
-                    {account.tripNo || account.tripId}
-                  </div>
-                </TableCell>
+{/* <TableHeader className="bg-gray-50">
+  <TableRow className="border-b border-gray-200 hover:bg-transparent">
+    <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+      Trip
+    </TableHead>
 
-                <TableCell className="px-4 py-4 text-sm text-gray-700">
-                  <div className="font-medium">
-                    {account.vehicleName || "-"}
-                  </div>
-                </TableCell>
+    <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+      Vehicle
+    </TableHead>
 
-                <TableCell className="px-4 py-4 text-sm text-gray-600">
-                  <div className="flex flex-col">
-                    <span>{account.routeName || "-"}</span>
-                    <span className="text-xs text-gray-500">
-                      {account.salesmanName || "-"}
-                    </span>
-                  </div>
-                </TableCell>
+    <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+      Route
+    </TableHead>
 
-                {/* OPENING STOCK */}
-                <TableCell className="bg-blue-50 px-4 py-4 text-right text-sm font-semibold tabular-nums text-blue-800">
-                  {Number(account.openingStockQuantity ?? 0).toFixed(2)}
-                </TableCell>
+    <TableHead className="bg-blue-50 px-4 py-3 text-right text-xs font-semibold text-blue-800">
+      Opening Stock
+    </TableHead>
 
-                {/* LOADED STOCK */}
-                <TableCell className="bg-red-50 px-4 py-4 text-right text-sm font-semibold tabular-nums text-red-800">
-                  {Number(account.totalLoadedQuantity ?? 0).toFixed(2)}
-                </TableCell>
+    <TableHead className="bg-red-50 px-4 py-3 text-right text-xs font-semibold text-red-800">
+      Loaded Stock
+    </TableHead>
 
-                {/* TOTAL STOCK = OPENING + LOADED */}
-                <TableCell className="bg-teal-50 px-4 py-4 text-right text-sm font-bold tabular-nums text-teal-800">
-                  {(
-                    Number(account.openingStockQuantity ?? 0) +
-                    Number(account.totalLoadedQuantity ?? 0)
-                  ).toFixed(2)}
-                </TableCell>
-                 {/* REMAINING QUANTITY */}
-                <TableCell className="px-4 py-4 text-right text-sm font-semibold tabular-nums text-gray-800">
-                  {Number(account.remainingStockQuantity ?? 0).toFixed(2)}
-                </TableCell>
+    <TableHead className="bg-teal-50 px-4 py-3 text-right text-xs font-semibold text-teal-800">
+      Total Stock
+    </TableHead>
 
-                {/* SOLD QUANTITY */}
-                <TableCell className="bg-amber-50 px-4 py-4 text-right text-sm font-semibold tabular-nums text-gray-700">
-                  {Number(account.totalSoldQuantity ?? 0).toFixed(2)}
-                </TableCell>
-                 <TableCell className="bg-amber-50 px-4 py-4 text-right text-sm font-semibold tabular-nums text-gray-700">
-                  {Number(account.replacedQty ?? 0).toFixed(2)}
-                </TableCell>
+    <TableHead className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+      Remaining Qty
+    </TableHead>
 
-                {/* RETURN QUANTITY */}
-                <TableCell className="bg-orange-50 px-4 py-4 text-right text-sm font-semibold tabular-nums text-gray-700">
-                  {Number(account.totalReturnQuantity ?? 0).toFixed(2)}
-                </TableCell>
+    <TableHead className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+      Sold Qty
+    </TableHead>
 
-                {/* RETURN AMOUNT */}
-                <TableCell className="bg-orange-50 px-4 py-4 text-right text-sm font-semibold tabular-nums text-gray-800">
-                  {formatCurrency(account.totalReturnAmount ?? 0)}
-                </TableCell>
+    <TableHead className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+      Replaced Qty
+    </TableHead>
 
-               
+    <TableHead className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+      Return Qty
+    </TableHead>
 
-                {/* SALES AMOUNT */}
-                <TableCell className="bg-teal-50 px-4 py-4 text-right text-sm font-semibold tabular-nums text-gray-900">
-                  {formatCurrency(account.totalSalesAmount)}
-                </TableCell>
+    <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+      Last Updated
+    </TableHead>
 
-                {/* LAST UPDATED */}
-                <TableCell className="whitespace-nowrap px-4 py-4 text-xs text-gray-500">
-                  <div className="flex flex-col gap-2">
-                    <span>{formatDate(account.updatedAt)}</span>
+    <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
+      Action
+    </TableHead>
+  </TableRow>
+</TableHeader> */}
 
-                    {account.status === "COMPLETED" ? (
-                      <span className="inline-flex w-fit bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-                        {account.status}
-                      </span>
-                    ) : (
-                      <Button
-                        className="bg-slate-400 text-white"
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => {
-                          setSelectedTrip(account);
-                          setHandoverAmount("");
-                        }}
-                      >
-                        End Trip
-                      </Button>
-                    )}
-                  </div>
-                </TableCell>
 
-                {/* ACTION */}
-                <TableCell className="px-4 py-4">
-                  <div className="flex flex-col items-center gap-2">
-                    <Link
-                      href={`/admin/distribution/vehicle-trip-accounts/${account.tripId}`}
-                      className="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
-                    >
-                      Deep
-                    </Link>
+              <TableBody>
+                {loading ? (
+                  <TableRow>
+                    <TableCell colSpan={12} className="h-24 text-center text-sm text-gray-500">
+                      Loading trip accounts...
+                    </TableCell>
+                  </TableRow>
+                ) : displayedAccounts.length === 0 ? (
+                  <TableRow>
+                    <TableCell colSpan={12} className="h-24 text-center text-sm text-gray-500">
+                      {showAllTrips
+                        ? "No vehicle trip accounts found for this date."
+                        : "No active trips found for this date."}
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  displayedAccounts.map((account) => (
+                    <React.Fragment key={account.id}>
+                      {/* ROW 1: TRIP AND STOCK DETAILS */}
+                      <TableRow className="border-b-0 transition-colors hover:bg-gray-50">
+                        <TableCell className="px-4 py-4">
+                          <div className="font-semibold text-gray-800">
+                            {account.tripNo || account.tripId}
+                          </div>
+                        </TableCell>
 
-                    <Button variant="outline" size="sm" asChild>
-                      <Link
-                        href={`/admin/distribution/trips/${encodeURIComponent(account.tripId)}`}
-                        className="font-medium text-blue-600 hover:text-blue-800 hover:underline"
-                      >
-                        Detail
-                      </Link>
-                    </Button>
-                  </div>
-                </TableCell>
-              </TableRow>
+                        <TableCell className="px-4 py-4 text-sm text-gray-700">
+                          <div className="font-medium">
+                            {account.vehicleName || "-"}
+                          </div>
+                        </TableCell>
 
-              {/* ROW 2: FINANCIAL SUMMARY */}
-              <TableRow className="border-b border-gray-300 bg-slate-50 hover:bg-slate-50">
-                <TableCell colSpan={3} className="px-4 py-3">
-                  <span className="text-xs font-bold tracking-wide text-gray-500">
-                    FINANCIAL SUMMARY
-                  </span>
-                </TableCell>
+                        <TableCell className="px-4 py-4 text-sm text-gray-600">
+                          <div className="flex flex-col">
+                            <span>{account.routeName || "-"}</span>
+                            <span className="text-xs text-gray-500">
+                              {account.salesmanName || "-"}
+                            </span>
+                          </div>
+                        </TableCell>
 
-                {/* <TableCell className="px-4 py-3">
-                  <div className="text-xs text-gray-400">Returns</div>
+                        {/* OPENING STOCK */}
+                 
+{/* OPENING STOCK */}
+<TableCell className="bg-blue-50 px-3 py-3 text-right">
+  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-blue-600">
+    Opening Stock
+  </div>
+  <div className="text-sm font-semibold tabular-nums text-blue-800">
+    {Number(account.openingStockQuantity ?? 0).toFixed(2)}
+  </div>
+</TableCell>
+
+{/* LOADED STOCK */}
+<TableCell className="bg-red-50 px-3 py-3 text-right">
+  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-red-600">
+    Loaded Stock
+  </div>
+  <div className="text-sm font-semibold tabular-nums text-red-800">
+    {Number(account.totalLoadedQuantity ?? 0).toFixed(2)}
+  </div>
+</TableCell>
+
+{/* TOTAL STOCK */}
+<TableCell className="bg-teal-50 px-3 py-3 text-right">
+  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-teal-600">
+    Total Stock
+  </div>
+  <div className="text-sm font-bold tabular-nums text-teal-800">
+    {(
+      Number(account.openingStockQuantity ?? 0) +
+      Number(account.totalLoadedQuantity ?? 0)
+    ).toFixed(2)}
+  </div>
+</TableCell>
+
+{/* REMAINING QUANTITY */}
+<TableCell className="px-3 py-3 text-right">
+  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+    Remaining Qty
+  </div>
+  <div className="text-sm font-semibold tabular-nums text-gray-800">
+    {Number(account.remainingStockQuantity ?? 0).toFixed(2)}
+  </div>
+</TableCell>
+
+{/* SOLD QUANTITY */}
+<TableCell className="bg-amber-50 px-3 py-3 text-right">
+  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+    Sold Qty
+  </div>
+  <div className="text-sm font-semibold tabular-nums text-gray-700">
+    {Number(account.totalSoldQuantity ?? 0).toFixed(2)}
+  </div>
+</TableCell>
+
+{/* REPLACED QUANTITY */}
+<TableCell className="bg-amber-50 px-3 py-3 text-right">
+  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+    Replaced Qty
+  </div>
+  <div className="text-sm font-semibold tabular-nums text-gray-700">
+    {Number(account.replacedQty ?? 0).toFixed(2)}
+  </div>
+</TableCell>
+
+{/* RETURN QUANTITY */}
+<TableCell className="bg-orange-50 px-3 py-3 text-right">
+  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-orange-700">
+    Return Qty
+  </div>
+  <div className="text-sm font-semibold tabular-nums text-gray-700">
+    {Number(account.totalReturnQuantity ?? 0).toFixed(2)}
+  </div>
+</TableCell>
+
+
+
+
+                        {/* LAST UPDATED */}
+                        <TableCell className="whitespace-nowrap px-4 py-4 text-xs text-gray-500">
+                          <div className="flex flex-col gap-2">
+                            <span>{formatDate(account.updatedAt)}</span>
+
+                            {account.status === "COMPLETED" ? (
+                              <span className="inline-flex w-fit bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                                {account.status}
+                              </span>
+                            ) : (
+                              <Button
+                                className="bg-slate-400 text-white"
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => {
+                                  setSelectedTrip(account);
+                                  setHandoverAmount("");
+                                }}
+                              >
+                                End Trip
+                              </Button>
+                            )}
+                          </div>
+                        </TableCell>
+
+                        {/* ACTION */}
+                        <TableCell className="px-4 py-4">
+                          <div className="flex flex-col items-center gap-2">
+                            <Link
+                              href={`/admin/distribution/vehicle-trip-accounts/${account.tripId}`}
+                              className="text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
+                            >
+                              Deep
+                            </Link>
+
+                            <Button variant="outline" size="sm" asChild>
+                              <Link
+                                href={`/admin/distribution/trips/${encodeURIComponent(account.tripId)}`}
+                                className="font-medium text-blue-600 hover:text-blue-800 hover:underline"
+                              >
+                                Detail
+                              </Link>
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+
+                      {/* ROW 2: FINANCIAL SUMMARY */}
+                      <TableRow className="border-b border-gray-300 bg-slate-50 hover:bg-slate-50">
+                        <TableCell colSpan={2} className="px-4 py-3">
+                          <span className="text-xs font-bold tracking-wide text-gray-500">
+                            FINANCIAL SUMMARY
+                          </span>
+                        </TableCell>
+
+
+
+                        <TableCell className="px-4 py-3">
+                          <div className="text-xs text-gray-400"> Sales Amount</div>
+                          <div className="text-sm font-medium text-gray-700">
+                            {formatCurrency(account.totalSalesAmount)}
+                          </div>
+                        </TableCell>
+
+                        {/* <TableCell className="px-4 py-3">
+                  <div className="text-xs text-gray-400">Return Amount</div>
                   <div className="text-sm font-medium text-gray-700">
-                    {formatCurrency(account.totalReturnAmount)}
+                    {formatCurrency(account.totalReturnAmount ?? 0)}
                   </div>
                 </TableCell> */}
 
-            
+                        <TableCell className="px-4 py-3">
+                          <div className="text-xs text-gray-400">Cash</div>
+                          <div className="text-sm font-medium text-gray-700">
+                            {formatCurrency(account.totalCashCollected)}
+                          </div>
+                        </TableCell>
 
-                <TableCell className="px-4 py-3">
-                  <div className="text-xs text-gray-400">Cash</div>
-                  <div className="text-sm font-medium text-gray-700">
-                    {formatCurrency(account.totalCashCollected)}
-                  </div>
-                </TableCell>
+                        <TableCell className="px-4 py-3">
+                          <div className="text-xs text-gray-400">Card</div>
+                          <div className="text-sm font-medium text-gray-700">
+                            {formatCurrency(account.totalCardCollected)}
+                          </div>
+                        </TableCell>
 
-                <TableCell className="px-4 py-3">
-                  <div className="text-xs text-gray-400">Card</div>
-                  <div className="text-sm font-medium text-gray-700">
-                    {formatCurrency(account.totalCardCollected)}
-                  </div>
-                </TableCell>
+                        <TableCell className="px-4 py-3">
+                          <div className="text-xs text-gray-400">UPI</div>
+                          <div className="text-sm font-medium text-gray-700">
+                            {formatCurrency(account.totalUPICollected)}
+                          </div>
+                        </TableCell>
 
-                <TableCell className="px-4 py-3">
-                  <div className="text-xs text-gray-400">UPI</div>
-                  <div className="text-sm font-medium text-gray-700">
-                    {formatCurrency(account.totalUPICollected)}
-                  </div>
-                </TableCell>
+                        <TableCell className="px-4 py-3">
+                          <div className="text-xs text-gray-400">Cheque</div>
+                          <div className="text-sm font-medium text-gray-700">
+                            {formatCurrency(account.totalChequeCollected)}
+                          </div>
+                        </TableCell>
 
-                <TableCell className="px-4 py-3">
-                  <div className="text-xs text-gray-400">Cheque</div>
-                  <div className="text-sm font-medium text-gray-700">
-                    {formatCurrency(account.totalChequeCollected)}
-                  </div>
-                </TableCell>
+                        <TableCell className="px-4 py-3">
+                          <div className="text-xs text-gray-400">Credit</div>
+                          <div className="text-sm font-medium text-gray-700">
+                            {formatCurrency(account.totalCreditAmount)}
+                          </div>
+                        </TableCell>
 
-                <TableCell className="px-4 py-3">
-                  <div className="text-xs text-gray-400">Credit</div>
-                  <div className="text-sm font-medium text-gray-700">
-                    {formatCurrency(account.totalCreditAmount)}
-                  </div>
-                </TableCell>
+                        <TableCell className="px-4 py-3">
+                          <div className="text-xs text-gray-400">Handed Over</div>
+                          <div className="text-sm font-semibold text-gray-800">
+                            {formatCurrency(account.totalAmountHandedOver)}
+                          </div>
+                        </TableCell>
+                        <TableCell className="px-4 py-3">
+                          <div className="text-xs text-gray-400">Expenses</div>
+                          <div className="text-sm font-medium text-gray-700">
+                            {formatCurrency(account.totalExpenses)}
+                          </div>
+                        </TableCell>
 
-                <TableCell className="px-4 py-3">
-                  <div className="text-xs text-gray-400">Handed Over</div>
-                  <div className="text-sm font-semibold text-gray-800">
-                    {formatCurrency(account.totalAmountHandedOver)}
-                  </div>
-                </TableCell>
-                    <TableCell className="px-4 py-3">
-                  <div className="text-xs text-gray-400">Expenses</div>
-                  <div className="text-sm font-medium text-gray-700">
-                    {formatCurrency(account.totalExpenses)}
-                  </div>
-                </TableCell>
-
-                <TableCell className="px-4 py-3">
-                  <div className="text-xs text-gray-400">Cash Short</div>
-                  <div className="bg-amber-200 p-1 text-sm font-semibold text-gray-800">
-                    {formatCurrency(account.cashHandoverDifference)}
-                  </div>
-                </TableCell>
-
-                <TableCell />
-              </TableRow>
-            </React.Fragment>
-          ))
-        )}
-      </TableBody>
-    </Table>
+                       <TableCell className="px-4 py-3 bg-amber-200">
+  <div className="text-xs text-gray-500">
+    {account.cashHandoverDifference > 0
+      ? "Cash Short"
+      : account.cashHandoverDifference < 0
+      ? "Cash Excess"
+      : "Balanced"}
   </div>
-</div>
+
+  <div
+    className={`p-1 text-sm font-semibold ${
+      account.cashHandoverDifference > 0
+        ? "text-red-600"
+        : account.cashHandoverDifference < 0
+        ? "text-green-700"
+        : "text-gray-800"
+    }`}
+  >
+    {formatCurrency(Math.abs(account.cashHandoverDifference || 0))}
+  </div>
+</TableCell>
+
+                        <TableCell />
+                      </TableRow>
+                    </React.Fragment>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
 
 
         <div className="text-sm text-muted-foreground">
@@ -842,6 +941,7 @@ export default function VehicleTripAccountsClient() {
                   try {
                     setEndingTripId(selectedTrip.tripId);
 
+                   
                     const result = await endVehicleTrip({
                       vehicleId: selectedTrip.vehicleId,
                       actualCashHandedOver: Number(handoverAmount),

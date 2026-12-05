@@ -76,7 +76,7 @@ export default function TruckDeliverySale({
   // console.log("fact  ------------------",  vehicles)
   // console.log("fact  ------------------", customers)
   const [submitting, setSubmitting] = useState(false);
-const [isReplacement, setIsReplacement] = useState(false);
+  const [isReplacement, setIsReplacement] = useState(false);
   const [highlightIndex, setHighlightIndex] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
 
@@ -148,8 +148,8 @@ const [isReplacement, setIsReplacement] = useState(false);
   // );
 
   const totalAmount = isReplacement
-  ? 0
-  : form.watch("items").reduce(
+    ? 0
+    : form.watch("items").reduce(
       (sum, item) =>
         sum + item.quantity * item.wholesalePrice,
       0
@@ -203,13 +203,13 @@ const [isReplacement, setIsReplacement] = useState(false);
   ]);
 
   useEffect(() => {
-  if (isReplacement) {
-    form.setValue("paidAmount", 0);
-    form.setValue("dueAmount", 0);
-    form.setValue("totalAmount", 0);
-    form.setValue("paymentStatus", "PAID");
-  }
-}, [isReplacement, form]);
+    if (isReplacement) {
+      form.setValue("paidAmount", 0);
+      form.setValue("dueAmount", 0);
+      form.setValue("totalAmount", 0);
+      form.setValue("paymentStatus", "PAID");
+    }
+  }, [isReplacement, form]);
 
   const [factoryData, setFactoryData] =
     useState<StockLocationType[]>(factoryStock);
@@ -350,39 +350,39 @@ const [isReplacement, setIsReplacement] = useState(false);
       //   return;
       // }
 
-    const saleItems = isReplacement
-  ? items.map((item) => ({
-      ...item,
-      wholesalePrice: 0,
-    }))
-  : items;
+      const saleItems = isReplacement
+        ? items.map((item) => ({
+          ...item,
+          wholesalePrice: 0,
+        }))
+        : items;
 
-const salePayload = {
-  saleDate: data.saleDate,
-  vehicleId: data.vehicleId,
-  vehicleName: selectedVehicle.name,
-  locationCode: selectedVehicle.locationCode,
-  responsiblePerson:
-    selectedVehicle.responsiblePersonName,
+      const salePayload = {
+        saleDate: data.saleDate,
+        vehicleId: data.vehicleId,
+        vehicleName: selectedVehicle.name,
+        locationCode: selectedVehicle.locationCode,
+        responsiblePerson:
+          selectedVehicle.responsiblePersonName,
 
-  paymentMethod: data.paymentMethod,
+        paymentMethod: data.paymentMethod,
 
-  wholeSaleCutomerId: data.wholeSaleCutomerId,
-  wholeSaleCutomerName: data.wholeSaleCutomerName,
+        wholeSaleCutomerId: data.wholeSaleCutomerId,
+        wholeSaleCutomerName: data.wholeSaleCutomerName,
 
-  totalAmount: isReplacement ? 0 : Number(data.totalAmount),
-  paidAmount: isReplacement ? 0 : Number(data.paidAmount),
-  dueAmount: isReplacement ? 0 : Number(data.dueAmount),
+        totalAmount: isReplacement ? 0 : Number(data.totalAmount),
+        paidAmount: isReplacement ? 0 : Number(data.paidAmount),
+        dueAmount: isReplacement ? 0 : Number(data.dueAmount),
 
-  paymentStatus: isReplacement ? "PAID" as const : data.paymentStatus,
+        paymentStatus: isReplacement ? "PAID" as const : data.paymentStatus,
 
-  remarks: data.remarks,
-  items: saleItems,
-};
+        remarks: data.remarks,
+        items: saleItems,
+      };
 
-const result = isReplacement
-  ? await saveDeiveryTruckReplacement(salePayload)
-  : await saveDeiveryTruckSale(salePayload);
+      const result = isReplacement
+        ? await saveDeiveryTruckReplacement(salePayload)
+        : await saveDeiveryTruckSale(salePayload);
 
       if (!result.success) {
         toast.error(result.message);
@@ -426,7 +426,33 @@ const result = isReplacement
 
 
             <div className="flex items-end gap-1 flex-wrap   pb-3">
+              <div className="flex items-center gap-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={!isReplacement ? "default" : "outline"}
+                  onClick={() => setIsReplacement(false)}
+                  className={`h-9 px-3 text-xs ${!isReplacement
+                    ? "bg-blue-600 text-white hover:bg-blue-700"
+                    : "border-gray-300 text-gray-600"
+                    }`}
+                >
+                  Sale
+                </Button>
 
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={isReplacement ? "default" : "outline"}
+                  onClick={() => setIsReplacement(true)}
+                  className={`h-9 px-3 text-xs ${isReplacement
+                    ? "bg-orange-500 text-white hover:bg-orange-600"
+                    : "border-gray-300 text-gray-600"
+                    }`}
+                >
+                  Replace
+                </Button>
+              </div>
               {/* Sale Date */}
               <div className="flex flex-col">
                 <label className="text-xs text-gray-500">
@@ -438,7 +464,7 @@ const result = isReplacement
                   {...form.register("saleDate", {
                     required: "Sale date is required",
                   })}
-                  className="h-9 w-40 text-sm"
+                  className="h-9 w-35 text-sm"
                 />
               </div>
 
@@ -454,7 +480,7 @@ const result = isReplacement
                       value={field.value}
                       onValueChange={field.onChange}
                     >
-                      <SelectTrigger className="h-9 w-44 text-sm">
+                      <SelectTrigger className="h-9 w-25 text-sm">
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
 
@@ -479,18 +505,18 @@ const result = isReplacement
                 <Input
                   value={selectedVehicle?.responsiblePersonName ?? ""}
                   disabled
-                  className="h-9 w-40 text-sm bg-gray-100"
+                  className="h-9 w-30 text-sm bg-gray-100"
                 />
               </div>
 
               {/* Customer */}
-              <div className="relative w-56">
+              <div className="relative w-45">
                 <label className="text-xs text-gray-500">Customer</label>
                 {/* INPUT */}
                 <div className="relative">
                   <Search
-                    size={14}
-                    className="absolute right-2 top-2.5 text-gray-400"
+                    size={12}
+                    className="absolute right-1 top-2.5 text-gray-400"
                   />
 
                   <input
@@ -504,7 +530,7 @@ const result = isReplacement
                     onFocus={() => setShowDropdown(true)}
                     onKeyDown={handleKeyDown}
                     placeholder="Search"
-                    className="h-9 w-full border border-gray-300 rounded px-2 pr-6 text-sm"
+                    className="h-9 w-full border border-gray-300 rounded px-2 pr-1 text-sm"
                   />
                 </div>
 
@@ -550,7 +576,7 @@ const result = isReplacement
                 <Input
                   value={totalAmount.toFixed(2)}
                   readOnly
-                  className="h-9 w-28 text-sm bg-gray-100"
+                  className="h-9 w-20 text-sm bg-gray-100"
                 />
               </div>
 
@@ -560,7 +586,7 @@ const result = isReplacement
 
                 <select
                   {...form.register("paymentStatus")}
-                  className="h-9 w-36 border border-gray-300 rounded text-sm px-2"
+                  className="h-9 w-25 border border-gray-300 rounded text-sm px-2"
                 >
                   <option value="PAID">Paid</option>
                   <option value="PARTIAL">Partial</option>
@@ -571,7 +597,7 @@ const result = isReplacement
               {/* Payment Method */}
               <div className="flex flex-col">
                 <label className="text-xs text-gray-500">
-                  Payment Method
+                  Pay Method
                 </label>
 
                 <Controller
@@ -582,7 +608,7 @@ const result = isReplacement
                       value={field.value}
                       onValueChange={field.onChange}
                     >
-                      <SelectTrigger className="h-9 w-32 text-sm">
+                      <SelectTrigger className="h-9 w-20 text-sm">
                         <SelectValue placeholder="Select" />
                       </SelectTrigger>
 
@@ -610,7 +636,7 @@ const result = isReplacement
                   {...form.register("paidAmount", {
                     valueAsNumber: true,
                   })}
-                  className="h-9 w-28 text-sm"
+                  className="h-9 w-20 text-sm"
                 />
               </div>
 
@@ -621,36 +647,10 @@ const result = isReplacement
                 <Input
                   value={dueAmount.toFixed(2)}
                   readOnly
-                  className="h-9 w-28 text-sm bg-gray-100"
+                  className="h-9 w-20 text-sm bg-gray-100"
                 />
               </div>
-              <div className="flex items-center gap-6 rounded-lg border p-3">
-  <label className="flex cursor-pointer items-center gap-2">
-    <input
-      type="radio"
-      name="saleMode"
-      checked={!isReplacement}
-      onChange={() => setIsReplacement(false)}
-      className="h-4 w-4"
-    />
-    <span className="text-sm font-medium">
-      Normal Sale
-    </span>
-  </label>
 
-  <label className="flex cursor-pointer items-center gap-2">
-    <input
-      type="radio"
-      name="saleMode"
-      checked={isReplacement}
-      onChange={() => setIsReplacement(true)}
-      className="h-4 w-4"
-    />
-    <span className="text-sm font-medium text-orange-600">
-      Replacement
-    </span>
-  </label>
-</div>
 
               <Button
                 type='submit'
@@ -754,7 +754,7 @@ const result = isReplacement
                                   No Image
                                 </div>
                               )}
-                             
+
                             </div>
                           </td>
                           <td className="text-center p-3 font-medium">

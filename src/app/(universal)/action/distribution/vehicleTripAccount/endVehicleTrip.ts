@@ -107,33 +107,55 @@ if (
 
       const accountData = accountSnap.data()!;
 
-      // =============================================
-      // CASH HANDOVER CALCULATION
-      // =============================================
+ 
 
 // =============================================
 // CASH HANDOVER AND EXPENSE CALCULATION
 // =============================================
 
-const totalCashCollected = Number(
-  accountData.totalCashCollected || 0
-);
+// Total sales
+const totalSales = Number(accountData.totalSalesAmount || 0);
 
-// Existing expenses already recorded during trip
-const existingExpenses = Number(
-  accountData.totalExpenses || 0
-);
+// Payment collections
+const totalCashCollected = Number(accountData.totalCashCollected || 0);
+const cardAmount = Number(accountData.totalCardCollected || 0);
+const upiAmount = Number(accountData.totalUPICollected || 0);
+const chequeAmount = Number(accountData.totalChequeCollected || 0);
+const walletAmount = Number(accountData.totalWalletCollected || 0);
 
-// Add expenses entered by manager at trip closing
-const totalExpenses =
-  existingExpenses + additionalExpenses;
+// Existing trip expenses
+const existingExpenses = Number(accountData.totalExpenses || 0);
 
-// Expected cash after all expenses
+// Additional expenses at closing
+const totalExpenses = existingExpenses + closingExpenses;
+
+// Expected cash after expenses
 const expectedCashHandOver =
-  totalCashCollected - totalExpenses;
+  totalSales -
+  cardAmount -
+  upiAmount -
+  chequeAmount -
+  walletAmount -
+  totalExpenses;
 
+ 
+
+// Positive = cash shortage
+// Negative = extra cash handed over
 const cashHandoverDifference =
-  actualCashHandedOver - expectedCashHandOver;
+  expectedCashHandOver - actualCashHandedOver;
+   console.log("totalSales-----------------------",totalSales)
+    console.log("chequeAmount-----------------------",chequeAmount)
+    console.log("totalExpenses-----------------------",totalExpenses)
+ console.log("expectedCashHandOver-----------------------",expectedCashHandOver)
+  console.log("actualCashHandedOver-----------------------",actualCashHandedOver)
+// Separate shortage and excess values
+const cashShortAmount = Math.max(cashHandoverDifference, 0);
+const cashExcessAmount = Math.max(-cashHandoverDifference, 0);
+
+
+ 
+
 
 
 

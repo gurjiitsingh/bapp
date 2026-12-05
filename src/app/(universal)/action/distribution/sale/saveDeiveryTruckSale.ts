@@ -152,6 +152,13 @@ if (paymentMethod === "CREDIT" && paidAmount > 0) {
   };
 }
 
+console.log("TRUCK SALE PAYMENT DEBUG", {
+  paymentStatus,
+  paymentMethod,
+  paidAmount,
+  dueAmount,
+  totalAmount,
+});
     // -------------------------------------------------
     // Verify payment split
     // -------------------------------------------------
