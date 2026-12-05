@@ -3,7 +3,36 @@
 import { hashPassword } from "@/lib/auth";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { FieldValue } from "firebase-admin/firestore";
-
+const allowedRoles = [
+    "accountant",
+    "admin",
+    "captain",
+    "cashier",
+    "chef",
+    "confectioner",
+    "customer",
+    "delivery",
+    "dispatch_operator",
+    "driver",
+    "employee",
+    "head_chef",
+    "host",
+    "manager",
+    "production_manager",
+    "production_supervisor",
+    "purchase_manager",
+    "quality_control",
+    "restaurant_manager",
+    "sales_executive",
+    "sales_manager",
+    "shopkeeper",
+    "steward",
+    "storekeeper",
+    "supplier",
+    "user",
+    "waiter",
+    "warehouse_assistant",
+];
 
 export async function addPosUser(formData: FormData) {
   const fullName = String(formData.get("fullName") || "").trim();
@@ -36,12 +65,14 @@ export async function addPosUser(formData: FormData) {
       };
     }
 
-    if (!["admin", "user"].includes(role)) {
-      return {
+
+
+if (!allowedRoles.includes(role)) {
+    return {
         success: false,
         message: "Invalid POS user role.",
-      };
-    }
+    };
+}
 
     if (!["active", "inactive"].includes(status)) {
       return {

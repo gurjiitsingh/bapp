@@ -189,7 +189,7 @@ export const newInventorySchema =
         .array(purchaseMappingSchema)
         .min(1, "Select at least one purchase unit"),
 
-      purchaseUnit: z.string().min(1, "Please select a purchase unit"),
+      // purchaseUnit: z.string().min(1, "Please select a purchase unit"),
       currentStock: z.coerce
         .number()
         .min(

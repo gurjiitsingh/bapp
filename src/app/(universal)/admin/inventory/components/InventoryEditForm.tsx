@@ -39,7 +39,7 @@ const InventoryEditForm = ({
 
     const [selectedConversions, setSelectedConversions] =
         useState<string[]>([]);
-  const [repairOpen, setRepairOpen] = useState(false);
+    const [repairOpen, setRepairOpen] = useState(false);
     const {
         register,
         watch,
@@ -302,78 +302,78 @@ const InventoryEditForm = ({
 
     return (
         <>
-        <form
-            onSubmit={handleSubmit(onSubmit)}
-            className=" w-full  p-4 md:p-6"
-        >
-            {/* Header */}
-            <div className="mb-6 flex items-center justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-800">
-                        Update Inventory Item
-                    </h1>
+            <form
+                onSubmit={handleSubmit(onSubmit,  (errors) => console.log("FORM VALIDATION ERRORS:", errors))}
+                className=" w-full  p-4 md:p-6"
+            >
+                {/* Header */}
+                <div className="mb-6 flex items-center justify-between">
+                    <div>
+                        <h1 className="text-2xl font-bold text-gray-800">
+                            Update Inventory Item
+                        </h1>
 
-                    <p className="text-sm text-gray-500 mt-1">
-                        Manage raw materials, stock items and inventory
-                    </p>
+                        <p className="text-sm text-gray-500 mt-1">
+                            Manage raw materials, stock items and inventory
+                        </p>
+                    </div>
                 </div>
-            </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-                {/* LEFT */}
-                <div className="xl:col-span-1 flex flex-col gap-5">
-                    {/* Inventory Details */}
-                    <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
-                        <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                            Inventory Details
-                        </h2>
+                <div className="grid grid-cols-1 xl:grid-cols-3 gap-5">
+                    {/* LEFT */}
+                    <div className="xl:col-span-1 flex flex-col gap-5">
+                        {/* Inventory Details */}
+                        <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+                            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                                Inventory Details
+                            </h2>
 
-                        <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
-                            {/* Name */}
-                            <div className="md:col-span-1">
-                                <label className="label-style-4">
-                                    Item Name
-                                </label>
+                            <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
+                                {/* Name */}
+                                <div className="md:col-span-1">
+                                    <label className="label-style-4">
+                                        Item Name
+                                    </label>
 
-                                <input
-                                    {...register("name")}
-                                    placeholder="e.g. Burger Bun"
-                                    className="input-style-4 mt-1"
-                                />
+                                    <input
+                                        {...register("name")}
+                                        placeholder="e.g. Burger Bun"
+                                        className="input-style-4 mt-1"
+                                    />
 
-                                <p className="text-xs text-red-500 mt-1">
-                                    {errors.name?.message}
-                                </p>
-                            </div>
+                                    <p className="text-xs text-red-500 mt-1">
+                                        {errors.name?.message}
+                                    </p>
+                                </div>
 
-                            {/* Current Stock */}
-                            <div>
-                                <label className="label-style-4">
-                                    Category
-                                </label>
+                                {/* Current Stock */}
+                                <div>
+                                    <label className="label-style-4">
+                                        Category
+                                    </label>
 
-                                <select
-                                    {...register("categoryId")}
-                                    className="input-style-4 mt-1"
-                                >
-                                    <option value="">
-                                        Select Category
-                                    </option>
-
-                                    {categories.map((category) => (
-                                        <option
-                                            key={category.id}
-                                            value={category.id}
-                                        >
-                                            {category.name}
+                                    <select
+                                        {...register("categoryId")}
+                                        className="input-style-4 mt-1"
+                                    >
+                                        <option value="">
+                                            Select Category
                                         </option>
-                                    ))}
-                                </select>
 
-                                {selectedCategory && (
-                                    <div className="mt-2">
-                                        <span
-                                            className="
+                                        {categories.map((category) => (
+                                            <option
+                                                key={category.id}
+                                                value={category.id}
+                                            >
+                                                {category.name}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    {selectedCategory && (
+                                        <div className="mt-2">
+                                            <span
+                                                className="
                 inline-flex items-center
                 rounded-full
                 bg-blue-50
@@ -382,119 +382,119 @@ const InventoryEditForm = ({
                 text-xs
                 font-medium
             "
-                                        >
-                                            Selected:
-                                            {" "}
-                                            {selectedCategory.name}
-                                        </span>
-                                    </div>
-                                )}
+                                            >
+                                                Selected:
+                                                {" "}
+                                                {selectedCategory.name}
+                                            </span>
+                                        </div>
+                                    )}
 
-                                <p className="text-xs text-gray-500 mt-1">
-                                    Group inventory items into categories
-                                </p>
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        Group inventory items into categories
+                                    </p>
 
-                            </div>
+                                </div>
 
-                            {/* SKU */}
-                            <div>
-                                <label className="label-style-4">
-                                    SKU
-                                </label>
+                                {/* SKU */}
+                                <div>
+                                    <label className="label-style-4">
+                                        SKU
+                                    </label>
 
-                                <input
-                                    {...register("sku")}
-                                    placeholder="Optional SKU"
-                                    className="input-style-4 mt-1"
-                                />
-                            </div>
+                                    <input
+                                        {...register("sku")}
+                                        placeholder="Optional SKU"
+                                        className="input-style-4 mt-1"
+                                    />
+                                </div>
 
-                            {/* Barcode */}
-                            <div>
-                                <label className="label-style-4">
-                                    Barcode
-                                </label>
+                                {/* Barcode */}
+                                <div>
+                                    <label className="label-style-4">
+                                        Barcode
+                                    </label>
 
-                                <input
-                                    {...register("barcode")}
-                                    placeholder="Barcode"
-                                    className="input-style-4 mt-1"
-                                />
-                            </div>
+                                    <input
+                                        {...register("barcode")}
+                                        placeholder="Barcode"
+                                        className="input-style-4 mt-1"
+                                    />
+                                </div>
 
-                            {/* Unit */}
+                                {/* Unit */}
 
 
 
-                            {/* Consumption Unit */}
-                            <div>
-                                <label className="label-style-4">
-                                    Consumption Unit
-                                </label>
+                                {/* Consumption Unit */}
+                                <div>
+                                    <label className="label-style-4">
+                                        Consumption Unit
+                                    </label>
 
-                                <select
-                                    {...register("consumptionUnit")}
-                                    className="input-style-4 mt-1"
-                                >
-                                    <option value="">
-                                        Select Consumption Unit
-                                    </option>
-
-                                    {consumptionUnits.map((unit) => (
-                                        <option
-                                            key={unit}
-                                            value={unit}
-                                        >
-                                            {unit.toUpperCase()}
+                                    <select
+                                        {...register("consumptionUnit")}
+                                        className="input-style-4 mt-1"
+                                    >
+                                        <option value="">
+                                            Select Consumption Unit
                                         </option>
-                                    ))}
-                                </select>
 
-                                <p className="text-xs text-gray-500 mt-1">
-                                    Unit used in recipes
-                                </p>
+                                        {consumptionUnits.map((unit) => (
+                                            <option
+                                                key={unit}
+                                                value={unit}
+                                            >
+                                                {unit.toUpperCase()}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        Unit used in recipes
+                                    </p>
+                                </div>
+
+
+
+                                {/* Min Stock */}
+                                <div>
+                                    <label className="label-style-4">
+                                        Minimum Stock Alert
+                                    </label>
+
+                                    <input
+                                        {...register("minStock")}
+                                        type="number"
+                                        placeholder="0"
+                                        className="input-style-4 mt-1"
+                                    />
+
+                                    <p className="text-xs text-red-500 mt-1">
+                                        {errors.minStock?.message}
+                                    </p>
+                                </div>
                             </div>
 
 
-
-                            {/* Min Stock */}
-                            <div>
-                                <label className="label-style-4">
-                                    Minimum Stock Alert
-                                </label>
-
-                                <input
-                                    {...register("minStock")}
-                                    type="number"
-                                    placeholder="0"
-                                    className="input-style-4 mt-1"
-                                />
-
-                                <p className="text-xs text-red-500 mt-1">
-                                    {errors.minStock?.message}
-                                </p>
-                            </div>
                         </div>
 
 
-                    </div>
+                        <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+                            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                                Supplier Information
+                            </h2>
 
+                            <div className="grid grid-cols-1   gap-4">
 
-                    <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
-                        <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                            Supplier Information
-                        </h2>
+                                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-72 overflow-y-auto pr-1">
 
-                        <div className="grid grid-cols-1   gap-4">
+                                    {suppliers.length > 0 ? (
+                                        suppliers.map((supplier) => (
 
-                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 max-h-72 overflow-y-auto pr-1">
-
-                                {suppliers.length > 0 ? (
-                                    suppliers.map((supplier) => (
-
-                                        <label
-                                            key={supplier.id}
-                                            className="
+                                            <label
+                                                key={supplier.id}
+                                                className="
         flex items-center gap-2
         rounded-lg border border-gray-100
         px-2 py-2
@@ -502,191 +502,191 @@ const InventoryEditForm = ({
         cursor-pointer
         transition
     "
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                value={supplier.id}
-                                                {...register("supplierIds")}
-                                                className="h-4 w-4 rounded border-gray-300"
-                                            />
+                                            >
+                                                <input
+                                                    type="checkbox"
+                                                    value={supplier.id}
+                                                    {...register("supplierIds")}
+                                                    className="h-4 w-4 rounded border-gray-300"
+                                                />
 
-                                            <div className="flex-1">
-                                                <p className="font-medium text-xs text-gray-800 leading-tight">
-                                                    {supplier.companyName}
-                                                </p>
+                                                <div className="flex-1">
+                                                    <p className="font-medium text-xs text-gray-800 leading-tight">
+                                                        {supplier.companyName}
+                                                    </p>
 
-                                                <p className="text-[11px] text-gray-500 leading-tight">
-                                                    {supplier.phone || "No phone"}
-                                                </p>
-                                            </div>
-                                        </label>
-                                    ))
-                                ) : (
-                                    <div className="text-sm text-gray-400 text-center py-6">
-                                        No suppliers found
-                                    </div>
-                                )}
+                                                    <p className="text-[11px] text-gray-500 leading-tight">
+                                                        {supplier.phone || "No phone"}
+                                                    </p>
+                                                </div>
+                                            </label>
+                                        ))
+                                    ) : (
+                                        <div className="text-sm text-gray-400 text-center py-6">
+                                            No suppliers found
+                                        </div>
+                                    )}
+
+                                </div>
 
                             </div>
-
                         </div>
+
+                        {/* Status Card */}
+
+
                     </div>
 
-                    {/* Status Card */}
+                    {/* RIGHT */}
+                    <div className="flex flex-col gap-5">
 
+                        <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+                            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                                Purchase Unit Mapping
+                            </h2>
 
-                </div>
-
-                {/* RIGHT */}
-                <div className="flex flex-col gap-5">
-
-                    <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
-                        <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                            Purchase Unit Mapping
-                        </h2>
-
-                        <table className="w-full">
-                            <thead className="bg-gray-100  ">
-                                <tr>
-                                    <th className="p-3 text-left">Select</th>
-                                    <th className="p-3 text-left">Purchase Unit</th>
-                                    <th className="p-3 text-left">Consumption Unit</th>
-                                    <th className="p-3 text-right">Factor</th>
-                                </tr>
-                            </thead>
-
-                            <tbody>
-                                {availableMappings.map((conversion) => (
-                                    <tr
-                                        key={conversion.id}
-                                        className="whitespace-nowrap hover:bg-green-50  transition rounded-xl"
-                                    >
-                                        <td className="p-3">
-                                            <input
-                                                type="checkbox"
-                                                checked={selectedConversions.includes(
-                                                    conversion.id
-                                                )}
-                                                onChange={(e) => {
-                                                    if (e.target.checked) {
-                                                        setSelectedConversions((prev) => [
-                                                            ...prev,
-                                                            conversion.id,
-                                                        ]);
-                                                    } else {
-                                                        setSelectedConversions((prev) =>
-                                                            prev.filter(
-                                                                (id) => id !== conversion.id
-                                                            )
-                                                        );
-                                                    }
-                                                }}
-                                            />
-                                        </td>
-
-                                        <td className="p-3">
-                                            {conversion.purchaseUnit}
-                                        </td>
-
-                                        <td className="p-3">
-                                            {conversion.consumptionUnit}
-                                        </td>
-
-                                        <td className="p-3 text-right">
-                                            {conversion.factor}
-                                        </td>
+                            <table className="w-full">
+                                <thead className="bg-gray-100  ">
+                                    <tr>
+                                        <th className="p-3 text-left">Select</th>
+                                        <th className="p-3 text-left">Purchase Unit</th>
+                                        <th className="p-3 text-left">Consumption Unit</th>
+                                        <th className="p-3 text-right">Factor</th>
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
 
-                        {purchaseMappings?.length === 0 && (
-                            <p className="text-red-500 text-sm mt-3">
-                                Please select at least one purchase unit.
+                                <tbody>
+                                    {availableMappings.map((conversion) => (
+                                        <tr
+                                            key={conversion.id}
+                                            className="whitespace-nowrap hover:bg-green-50  transition rounded-xl"
+                                        >
+                                            <td className="p-3">
+                                                <input
+                                                    type="checkbox"
+                                                    checked={selectedConversions.includes(
+                                                        conversion.id
+                                                    )}
+                                                    onChange={(e) => {
+                                                        if (e.target.checked) {
+                                                            setSelectedConversions((prev) => [
+                                                                ...prev,
+                                                                conversion.id,
+                                                            ]);
+                                                        } else {
+                                                            setSelectedConversions((prev) =>
+                                                                prev.filter(
+                                                                    (id) => id !== conversion.id
+                                                                )
+                                                            );
+                                                        }
+                                                    }}
+                                                />
+                                            </td>
+
+                                            <td className="p-3">
+                                                {conversion.purchaseUnit}
+                                            </td>
+
+                                            <td className="p-3">
+                                                {conversion.consumptionUnit}
+                                            </td>
+
+                                            <td className="p-3 text-right">
+                                                {conversion.factor}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+
+                            {purchaseMappings?.length === 0 && (
+                                <p className="text-red-500 text-sm mt-3">
+                                    Please select at least one purchase unit.
+                                </p>
+                            )}
+                        </div>
+
+
+
+
+
+                    </div>
+
+
+                    <div className="flex flex-col gap-5">
+
+                        <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+                            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                                Change Pruchace Unit (Main Unit)
+                            </h2>
+
+                            <div className="flex items-center gap-3">
+                                <Button
+                                    onClick={() => setRepairOpen(true)}
+                                    size="sm"
+                                    className="h-9 rounded-xl bg-slate-500 hover:bg-blue-700 text-white shadow-sm"
+                                >
+                                    <Wrench size={18} />
+                                </Button>
+
+                                <label className="label-style-4">
+                                    To move stock in departments
+                                </label>
+                            </div>
+                        </div>
+
+                        <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+                            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                                Settings
+                            </h2>
+
+                            <div className="flex items-center gap-3">
+                                <input
+                                    {...register("isActive")}
+                                    type="checkbox"
+                                    className="h-4 w-4"
+                                />
+
+                                <label className="label-style-4">
+                                    Active Inventory Item
+                                </label>
+                            </div>
+                        </div>
+
+
+
+
+
+
+                        {/* Save */}
+                        <div className="bg-gradient-to-br from-rose-50 to-white border border-rose-100 rounded-2xl shadow-sm p-5">
+                            <h3 className="text-lg font-semibold text-gray-800">
+                                Update Inventory
+                            </h3>
+
+                            <p className="text-sm text-gray-500 mt-1 mb-5">
+                                Update this inventory item in your system
                             </p>
-                        )}
-                    </div>
 
-
-
-
-
-                </div>
-
-   
-                <div className="flex flex-col gap-5">
-
-<div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
-                        <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                            Change Pruchace Unit (Main Unit)
-                        </h2>
-
-                        <div className="flex items-center gap-3">
-                         <Button
-              onClick={() => setRepairOpen(true)}
-              size="sm"
-              className="h-9 rounded-xl bg-slate-500 hover:bg-blue-700 text-white shadow-sm"
-            >
-              <Wrench size={18} />
-            </Button>
-
-                            <label className="label-style-4">
-                                To move stock in departments
-                            </label>
+                            <Button
+                                type="submit"
+                                disabled={isSubmitting}
+                                className="btn-save-4 w-full"
+                            >
+                                {isSubmitting
+                                    ? "Updating Inventory..."
+                                    : "Update Inventory Item"}
+                            </Button>
                         </div>
                     </div>
-
-                    <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
-                        <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                            Settings
-                        </h2>
-
-                        <div className="flex items-center gap-3">
-                            <input
-                                {...register("isActive")}
-                                type="checkbox"
-                                className="h-4 w-4"
-                            />
-
-                            <label className="label-style-4">
-                                Active Inventory Item
-                            </label>
-                        </div>
-                    </div>
-
-
-
-
-
-
-                    {/* Save */}
-                    <div className="bg-gradient-to-br from-rose-50 to-white border border-rose-100 rounded-2xl shadow-sm p-5">
-                        <h3 className="text-lg font-semibold text-gray-800">
-                            Update Inventory
-                        </h3>
-
-                        <p className="text-sm text-gray-500 mt-1 mb-5">
-                            Update this inventory item in your system
-                        </p>
-
-                        <Button
-                            type="submit"
-                            disabled={isSubmitting}
-                            className="btn-save-4 w-full"
-                        >
-                            {isSubmitting
-                                ? "Updating Inventory..."
-                                : "Update Inventory Item"}
-                        </Button>
-                    </div>
                 </div>
-            </div>
-        </form>
-    <RepairInventoryItemDialog
-        open={repairOpen}
-        onOpenChange={setRepairOpen}
-        inventoryItemId={inventoryItem.id}
-      />
+            </form>
+            <RepairInventoryItemDialog
+                open={repairOpen}
+                onOpenChange={setRepairOpen}
+                inventoryItemId={inventoryItem.id}
+            />
         </>
     );
 };

@@ -65,7 +65,7 @@ return ( <div className="p-4 md:p-6"> <div className="max-w-3xl">
 
     {/* Form */}
     <form
-      onSubmit={handleSubmit(onSubmitUserRegister)}
+      onSubmit={handleSubmit(onSubmitUserRegister,error=>{console.log("TYPE ERROR", error)})}
       className="bg-white border border-slate-200 rounded-xl"
     >
       <div className="p-6">
