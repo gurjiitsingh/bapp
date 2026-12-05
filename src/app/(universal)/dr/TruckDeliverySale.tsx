@@ -34,18 +34,13 @@ import Image from "next/image";
 
 
 type TruckDeliverySaleType = {
-  saleDate: string;
-  vehicleId: string;
-  vehicleName: string;
   wholeSaleCutomerId?: string;
   wholeSaleCutomerName?: string;
-  locationCode: string;
-  responsiblePerson: string;
 
   remarks?: string;
   createdBy?: string;
-  paymentStatus: "PAID" | "PARTIAL";
 
+  paymentStatus: "PAID" | "PARTIAL";
   paymentMethod: PaymentMethodType;
 
   totalAmount: number;
@@ -65,12 +60,17 @@ type Props = {
   vehicles: VehicleType[];
   factoryStock: StockLocationType[];
   customers: WholeCustomerType[];
+
+  selectedSaleDate: string;
+  selectedVehicleId: string;
 };
 
 export default function TruckDeliverySale({
   vehicles,
   factoryStock,
   customers,
+  selectedSaleDate,
+  selectedVehicleId,
 }: Props) {
   console.log("fact  ------------------", factoryStock)
   // console.log("fact  ------------------",  vehicles)
@@ -115,25 +115,23 @@ export default function TruckDeliverySale({
     }).format(new Date());
   };
 
-  const form = useForm<TruckDeliverySaleType>({
-    defaultValues: {
-      saleDate: getTodayDate(),
-      vehicleId: "",
-      remarks: "",
+const form = useForm<TruckDeliverySaleType>({
+  defaultValues: {
+    remarks: "",
 
-      paymentStatus: "PAID",
-      paymentMethod: "CASH",
+    paymentStatus: "PAID",
+    paymentMethod: "CASH",
 
-      totalAmount: 0,
-      paidAmount: 0,
-      dueAmount: 0,
+    totalAmount: 0,
+    paidAmount: 0,
+    dueAmount: 0,
 
-      items: []
-    }
-  });
+    items: [],
+  },
+});
 
   const customerId = form.watch("wholeSaleCutomerId");
-  const vehicleId = form.watch("vehicleId");
+ const vehicleId = selectedVehicleId;
 
   const paymentStatus = form.watch("paymentStatus");
 
@@ -147,9 +145,9 @@ export default function TruckDeliverySale({
   //   0
   // );
 
-  const totalAmount = isReplacement
-    ? 0
-    : form.watch("items").reduce(
+const totalAmount = isReplacement
+  ? 0
+  : form.watch("items").reduce(
       (sum, item) =>
         sum + item.quantity * item.wholesalePrice,
       0
@@ -311,15 +309,7 @@ export default function TruckDeliverySale({
         (x) => x.quantity > 0
       );
 
-      if (!data.vehicleId) {
-        toast.error('Please select a vehicle.');
-        return;
-      }
-
-      if (!data.saleDate) {
-        toast.error("Please select sale date.");
-        return;
-      }
+ 
 
       if (!selectedVehicle?.name) {
         toast.error('Selected vehicle not found.');
@@ -357,28 +347,33 @@ export default function TruckDeliverySale({
         }))
         : items;
 
-      const salePayload = {
-        saleDate: data.saleDate,
-        vehicleId: data.vehicleId,
-        vehicleName: selectedVehicle.name,
-        locationCode: selectedVehicle.locationCode,
-        responsiblePerson:
-          selectedVehicle.responsiblePersonName,
+  const salePayload = {
+  saleDate: selectedSaleDate,
 
-        paymentMethod: data.paymentMethod,
+  vehicleId: selectedVehicleId,
+  vehicleName: selectedVehicle.name,
 
-        wholeSaleCutomerId: data.wholeSaleCutomerId,
-        wholeSaleCutomerName: data.wholeSaleCutomerName,
+  locationCode: selectedVehicle.locationCode,
 
-        totalAmount: isReplacement ? 0 : Number(data.totalAmount),
-        paidAmount: isReplacement ? 0 : Number(data.paidAmount),
-        dueAmount: isReplacement ? 0 : Number(data.dueAmount),
+  responsiblePerson:
+    selectedVehicle.responsiblePersonName,
 
-        paymentStatus: isReplacement ? "PAID" as const : data.paymentStatus,
+  paymentMethod: data.paymentMethod,
 
-        remarks: data.remarks,
-        items: saleItems,
-      };
+  wholeSaleCutomerId: data.wholeSaleCutomerId,
+  wholeSaleCutomerName: data.wholeSaleCutomerName,
+
+  totalAmount: isReplacement ? 0 : Number(data.totalAmount),
+  paidAmount: isReplacement ? 0 : Number(data.paidAmount),
+  dueAmount: isReplacement ? 0 : Number(data.dueAmount),
+
+  paymentStatus: isReplacement
+    ? "PAID" as const
+    : data.paymentStatus,
+
+  remarks: data.remarks,
+  items: saleItems,
+};
 
       const result = isReplacement
         ? await saveDeiveryTruckReplacement(salePayload)
@@ -392,7 +387,7 @@ export default function TruckDeliverySale({
       // your existing success logic...
       toast.success(result.message);
 
-      await fetchVanStock(data.vehicleId);
+     await fetchVanStock(selectedVehicleId);
 
       // your existing form.reset(...)
     } finally {
@@ -454,63 +449,14 @@ export default function TruckDeliverySale({
                 </Button>
               </div>
               {/* Sale Date */}
-              <div className="flex flex-col">
-                <label className="text-xs text-gray-500">
-                  Sale Date
-                </label>
+              
 
-                <Input
-                  type="date"
-                  {...form.register("saleDate", {
-                    required: "Sale date is required",
-                  })}
-                  className="h-9 w-35 text-sm"
-                />
-              </div>
-
-              {/* Vehicle */}
-              <div className="flex flex-col">
-                <label className="text-xs text-gray-500">Vehicle</label>
-
-                <Controller
-                  control={form.control}
-                  name="vehicleId"
-                  render={({ field }) => (
-                    <Select
-                      value={field.value}
-                      onValueChange={field.onChange}
-                    >
-                      <SelectTrigger className="h-9 w-25 text-sm">
-                        <SelectValue placeholder="Select" />
-                      </SelectTrigger>
-
-                      <SelectContent className="bg-white border border-gray-300">
-                        {vehicles.map((v) => (
-                          <SelectItem key={v.id} value={v.id}
-                            className="bg-white focus:bg-gray-100"
-                          >
-                            {v.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-              </div>
-
+           
               {/* Driver */}
-              <div className="flex flex-col">
-                <label className="text-xs text-gray-500">Driver</label>
-
-                <Input
-                  value={selectedVehicle?.responsiblePersonName ?? ""}
-                  disabled
-                  className="h-9 w-30 text-sm bg-gray-100"
-                />
-              </div>
+ 
 
               {/* Customer */}
-              <div className="relative w-45">
+              <div className="relative w-35">
                 <label className="text-xs text-gray-500">Customer</label>
                 {/* INPUT */}
                 <div className="relative">
@@ -688,27 +634,25 @@ export default function TruckDeliverySale({
 
                   <thead className="bg-zinc-200">
                     <tr>
-                      <th className="text-left p-3">
+                      <th className="text-left px-1 py-1">
                         Product
                       </th>
-                      <th className="text-left p-3">
+                      <th className="text-left pr-1 py-1">
                         Image
                       </th>
-                      <th className="text-center p-3">
+                      <th className="text-center pr-1 py-1">
                         Price
                       </th>
-                      <th className="text-center p-3">
+                      <th className="text-center pr-1 py-1">
                         Truck Stock
                       </th>
 
-                      <th className="text-center p-3">
-                        Selling Price
-                      </th>
+                   
 
-                      <th className="text-center p-3">
+                      <th className="text-center pr-1 py-1">
                         Selling Qty
                       </th>
-                      {/* <th className="text-center p-3">
+                      {/* <th className="text-center pr-1 py-1">
                         Remaining
                       </th> */}
                     </tr>
@@ -718,8 +662,7 @@ export default function TruckDeliverySale({
 
                     {rows.map((item, index) => {
 
-                      const wholesalePrice =
-                        form.watch(`items.${index}.wholesalePrice`);
+                      
                       const qty =
                         form.watch(`items.${index}.quantity`) || 0;
 
@@ -736,10 +679,10 @@ export default function TruckDeliverySale({
         hover:bg-blue-50
       `}
                         >
-                          <td className="p-3 font-medium">
+                          <td className="px-1 py-1 font-medium">
                             {item.productName}
                           </td>
-                          <td className="p-3">
+                          <td className="pr-1 py-1">
                             <div className="flex items-center gap-3">
                               {item.image ? (
                                 <Image
@@ -757,7 +700,7 @@ export default function TruckDeliverySale({
 
                             </div>
                           </td>
-                          <td className="text-center p-3 font-medium">
+                          <td className="text-center pr-1 py-1 font-medium">
                             {item.wholesalePrice}
                           </td>
 
@@ -765,20 +708,7 @@ export default function TruckDeliverySale({
                             {item.quantity}
                           </td>
 
-                          <td className="p-2 w-36">
-                            <Input
-                              type="number"
-                              step="0.01"
-                              min={0}
-                              value={wholesalePrice ?? 0}
-                              onChange={(e) =>
-                                form.setValue(
-                                  `items.${index}.wholesalePrice`,
-                                  Number(e.target.value)
-                                )
-                              }
-                            />
-                          </td>
+                          
 
                           <td className="p-2">
                             <Input

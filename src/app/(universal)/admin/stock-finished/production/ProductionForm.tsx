@@ -15,11 +15,12 @@ import { autoStockProduction } from "@/app/(universal)/action/stock-finished/aut
 import { InventoryItemType, InventoryUnit } from "@/lib/types/InventoryItemType";
 import { ProductStockType } from "@/lib/types/productStockType";
 import toast from "react-hot-toast";
- 
+
 import { DepartmentStockType } from "@/lib/types/department/DepartmentStockType";
 import DepartmentStockTable from "./DepartmentStockTable";
- 
+
 import ProductionEstimateFormFast from "./ProductionEstimateForm";
+import Link from "next/link";
 
 type Props = {
   products: ProductStockType[];
@@ -176,7 +177,7 @@ export default function ProductionForm({
   }, [departmentId]);
 
   return (
-    <div className="min-h-screen bg-[#f6f8fb] p-4 md:p-6">
+    <div className="min-h-screen bg-[#f6f8fb] p-4 md:p-2">
       <ProductionEstimateFormFast
         selectedProduct={selectedProduct}
         quantity={productionQuantity}
@@ -455,6 +456,48 @@ export default function ProductionForm({
         />
 
       </div>  {/* flex box end */}
+
+
+
+
+
+
+
+      {/* Left */}
+      <div className="flex flex justify-between gap-4 lg:flex-row lg:items-center">
+
+        <div>
+          <h1 className="text-3xl font-semibold text-gray-900 tracking-tight">
+            Production Batches
+          </h1>
+
+
+
+        </div>
+
+        {/* Right */}
+        <div className="flex flex-wrap items-center gap-3">
+
+          <Link
+            href="/admin/stock-finished/batchs"
+            className="h-11 px-5 flex items-center justify-center rounded-xl bg-amber-500 text-white font-medium shadow-sm hover:bg-amber-600 transition"
+          >
+            View All Batches
+          </Link>
+
+          <Link
+            href="/admin/stock-finished/batchs/create-departmentstock"
+            className="h-11 px-5 flex items-center justify-center rounded-xl bg-slate-500 text-white font-medium shadow-sm hover:bg-slate-600 transition"
+          >
+            Manual Production
+          </Link>
+
+        </div>
+
+
+      </div>
+
+
 
     </div>
   );

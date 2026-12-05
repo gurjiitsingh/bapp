@@ -167,7 +167,7 @@ const Sidebar = () => {
 {
   key: "SHOW_INVENTORY_RAW",
   name: "Products Stock",
-  link: "/admin/stock-finished/sale/bulk-sale",
+  link: "/admin/stock-finished/production",
   icon: <MdInventory />,
 },
     {

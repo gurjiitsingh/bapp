@@ -1,47 +1,42 @@
+
 import { auth } from "@/auth";
 
-
-// import { fetchCustomer } from "@/app/(universal)/action/stock-finished/inventorySupplier/fetchCustomer";
-import { fetchProductsStock } from "@/app/(universal)/action/products/fetchProductsStock";
 import { getVehicles } from "@/app/(universal)/action/distribution/getVehicles";
 import { getStockLocationsAll } from "@/app/(universal)/action/distribution/getStockLocationsAll";
 import { fetchCustomer } from "@/app/(universal)/action/stock-finished/customer/fetchCustomer";
 
-
-import DriverDashboard from "./DriverDashboard";
-import TruckDeliverySale from "./TruckDeliverySale";
- 
+import DriverTopBar from "./DriverTopBar";
+import DriverFlow from "./DriverFlow";
 
 export default async function DriverPage() {
   const session = await auth();
 
- 
+  console.log("Driver Session:", session);
 
-    console.log("sessin--------------",session)
+  const [vehicles, factoryStock, customers] = await Promise.all([
+    getVehicles(),
 
-      const [vehicles, factoryStock] = await Promise.all([
-        getVehicles(),
-        getStockLocationsAll({
-          locationType: "STORE",
-          locationRef: "MAIN",
-        }),
-      ]);
-    
-       const customers =
-          await fetchCustomer();
+    getStockLocationsAll({
+      locationType: "STORE",
+      locationRef: "MAIN",
+    }),
+
+    fetchCustomer(),
+  ]);
 
   return (
-     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
-      {/* <DriverDashboard
-        userName={session?.user?.name || "Driver"}
-        products={products}
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+
+      {/* Mobile App Top Bar */}
+      <DriverTopBar />
+
+      {/* Opening Page + Sales Page */}
+      <DriverFlow
+        vehicles={vehicles}
+        factoryStock={factoryStock}
         customers={customers}
-      /> */}
-       <TruckDeliverySale
-            vehicles={vehicles}
-            factoryStock={factoryStock}
-            customers ={customers}
-          />
+      />
+
     </div>
-  ); 
+  );
 }

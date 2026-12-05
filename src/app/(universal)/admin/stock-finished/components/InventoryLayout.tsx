@@ -43,7 +43,7 @@ export default function InventoryTabs() {
 );
   const isProduction =
     pathname ===
-    "/admin/stock-finished/batchs";
+    "/admin/stock-finished/production";
 
   const isSale = pathname.startsWith(
     "/admin/stock-finished/sale"
@@ -70,13 +70,13 @@ export default function InventoryTabs() {
   );
 
   const isEstimate =
-  pathname === "/admin/stock-finished/department";
+  pathname === "/admin/stock-finished/department/issue-stock/add";
 
   return (
   <div className="grid grid-cols-2 mt-3  px-2 xl:grid-cols-9 gap-3">
 
   <ActionCard
-    href="/admin/stock-finished/batchs"
+    href="/admin/stock-finished/production"
     active={isProduction}
     activeBg="bg-purple-50 border-purple-300 shadow-md"
     inactiveHover="hover:border-purple-300 hover:shadow-md"
@@ -95,7 +95,7 @@ export default function InventoryTabs() {
   />
 
   <ActionCard
-    href="/admin/stock-finished/department"
+    href="/admin/stock-finished/department/issue-stock/add"
     active={isEstimate}
     activeBg="bg-cyan-50 border-cyan-300 shadow-md"
     inactiveHover="hover:border-cyan-300 hover:shadow-md"

@@ -145,7 +145,7 @@ export default function ProductionEstimateFormFast({
 
       {/* Nothing selected yet */}
       {!selectedProduct && (
-        <div className="rounded-3xl border border-amber-200 bg-amber-50 p-8 text-center">
+        <div className="rounded-3xl border border-teal-200 bg-teal-50 p-8 text-center">
           <Package2
             size={40}
             className="mx-auto mb-3 text-amber-500"
