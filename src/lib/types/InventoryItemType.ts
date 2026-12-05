@@ -189,7 +189,7 @@ export const newInventorySchema =
         .array(purchaseMappingSchema)
         .min(1, "Select at least one purchase unit"),
 
-      // purchaseUnit: z.string().min(1, "Please select a purchase unit"),
+      purchaseUnit: z.string().min(1, "Please select a purchase unit"),
       currentStock: z.coerce
         .number()
         .min(
@@ -227,16 +227,19 @@ export const newInventorySchema =
         ),
     })
 
+
+    export type TnewInventorySchema =
+  z.infer<
+    typeof newInventorySchema
+  >;
+
 export type PurchaseMapping = {
   purchaseUnit: InventoryUnit;
   consumptionUnit: InventoryUnit;
   factor: number;
 };
 
-export type TnewInventorySchema =
-  z.infer<
-    typeof newInventorySchema
-  >;
+
 
 export type InventoryItemType = {
   id: string;
@@ -278,3 +281,115 @@ export type InventoryItemType = {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+export const editInventorySchema =
+  z
+    .object({
+      name: z
+        .string()
+        .min(
+          2,
+          "Inventory item name is required"
+        )
+        .max(120),
+
+      sku: z.string().optional(),
+
+      barcode:
+        z.string().optional(),
+
+      supplierId:
+        z.string().optional(),
+
+      // purchaseUnit:
+      //   z.enum(inventoryUnits),
+
+      // consumptionUnit:
+      //   z.enum(inventoryUnits),
+
+      // purchaseUnit: z
+      //   .string()
+      //   .trim()
+      //   .min(1, "Purchase unit required"),
+
+      consumptionUnit: z
+        .string()
+        .trim()
+        .min(1, "Consumption unit required"),
+
+      // conversionFactor:
+      //   z.coerce
+      //     .number()
+      //     .min(
+      //       1,
+      //       "Conversion factor must be at least 1"
+      //     ),
+
+
+      minStock:
+        z.coerce
+          .number()
+          .min(
+            0,
+            "Minimum stock cannot be negative"
+          ),
+
+      purchaseMappings: z
+        .array(purchaseMappingSchema)
+        .min(1, "Select at least one purchase unit"),
+
+    //  purchaseUnit: z.string().min(1, "Please select a purchase unit"),
+      currentStock: z.coerce
+        .number()
+        .min(
+          0,
+          "Stock cannot be negative"
+        )
+        .optional(),
+
+      costPrice: z.coerce
+        .number()
+        .min(
+          0,
+          "Cost price cannot be negative"
+        )
+        .optional(),
+
+      sellingPrice: z.coerce
+        .number()
+        .min(
+          0,
+          "Selling price cannot be negative"
+        )
+        .optional(),
+
+      categoryId:
+        z.string().optional(),
+
+      supplierIds: z
+        .array(z.string())
+        .min(1, "Please select at least one supplier"),
+
+      isActive:
+        z.boolean().default(
+          true
+        ),
+    })
+
+
+    export type TeditInventorySchema =
+  z.infer<
+    typeof editInventorySchema
+  >;

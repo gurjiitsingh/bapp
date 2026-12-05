@@ -9,7 +9,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
-import { InventoryItemType, newInventorySchema, TnewInventorySchema } from "@/lib/types/InventoryItemType";
+import { editInventorySchema, InventoryItemType, newInventorySchema, TeditInventorySchema, TnewInventorySchema } from "@/lib/types/InventoryItemType";
 import { InventoryCategory } from "@/lib/types/InventoryCategory";
 import { SupplierType } from "@/lib/types/SupplierType";
 import { updateInventoryItem } from "@/app/(universal)/action/inventory/updateInventoryItem";
@@ -45,8 +45,8 @@ const InventoryEditForm = ({
         formState: { errors },
         handleSubmit,
         reset,
-    } = useForm<TnewInventorySchema>({
-        resolver: zodResolver(newInventorySchema),
+    } = useForm<TeditInventorySchema>({
+        resolver: zodResolver(editInventorySchema),
         defaultValues: {
             name: inventoryItem.name,
 
@@ -199,7 +199,7 @@ const InventoryEditForm = ({
 }, [inventoryItem, unitConversions]);
 
     async function onSubmit(
-        data: TnewInventorySchema
+        data: TeditInventorySchema
     ) {
         if (isSubmitting) return;
 

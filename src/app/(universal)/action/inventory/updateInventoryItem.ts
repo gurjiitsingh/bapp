@@ -1,7 +1,7 @@
 "use server";
 
 import { adminDb } from "@/lib/firebaseAdmin";
-import { InventoryItemType, InventoryUnit, newInventorySchema } from "@/lib/types/InventoryItemType";
+import { editInventorySchema,   InventoryUnit,   } from "@/lib/types/InventoryItemType";
 import admin from "firebase-admin";
 
 
@@ -120,7 +120,7 @@ const supplierIds =
     };
  
     const result =
-      newInventorySchema.safeParse(
+      editInventorySchema.safeParse(
         receivedData
       );
 
