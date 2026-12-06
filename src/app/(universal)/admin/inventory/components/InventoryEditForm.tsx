@@ -302,8 +302,27 @@ const InventoryEditForm = ({
 
     return (
         <>
+            <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+                <h2 className="text-lg font-semibold text-gray-800 mb-4">
+                    Change Pruchace Unit (Main Unit)
+                </h2>
+
+                <div className="flex items-center gap-3">
+                    <Button
+                        onClick={() => setRepairOpen(true)}
+                        size="sm"
+                        className="h-9 rounded-xl bg-slate-500 hover:bg-blue-700 text-white shadow-sm"
+                    >
+                        <Wrench size={18} />
+                    </Button>
+
+                    <label className="label-style-4">
+                        To move stock in departments
+                    </label>
+                </div>
+            </div>
             <form
-                onSubmit={handleSubmit(onSubmit,  (errors) => console.log("FORM VALIDATION ERRORS:", errors))}
+                onSubmit={handleSubmit(onSubmit, (errors) => console.log("FORM VALIDATION ERRORS:", errors))}
                 className=" w-full  p-4 md:p-6"
             >
                 {/* Header */}
@@ -616,25 +635,7 @@ const InventoryEditForm = ({
 
                     <div className="flex flex-col gap-5">
 
-                        <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
-                            <h2 className="text-lg font-semibold text-gray-800 mb-4">
-                                Change Pruchace Unit (Main Unit)
-                            </h2>
 
-                            <div className="flex items-center gap-3">
-                                <Button
-                                    onClick={() => setRepairOpen(true)}
-                                    size="sm"
-                                    className="h-9 rounded-xl bg-slate-500 hover:bg-blue-700 text-white shadow-sm"
-                                >
-                                    <Wrench size={18} />
-                                </Button>
-
-                                <label className="label-style-4">
-                                    To move stock in departments
-                                </label>
-                            </div>
-                        </div>
 
                         <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
                             <h2 className="text-lg font-semibold text-gray-800 mb-4">
@@ -682,6 +683,7 @@ const InventoryEditForm = ({
                     </div>
                 </div>
             </form>
+
             <RepairInventoryItemDialog
                 open={repairOpen}
                 onOpenChange={setRepairOpen}

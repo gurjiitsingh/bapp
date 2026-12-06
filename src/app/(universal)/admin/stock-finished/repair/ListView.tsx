@@ -190,7 +190,7 @@ export default function ListView({
           <div className="relative w-full lg:max-w-md">
             <Search
               size={18}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
             />
 
             <input

@@ -15,7 +15,7 @@ export async function fetchProductsStock(): Promise<ProductStock[]> {
     return snapshot.docs.map((doc) => {
       const data = doc.data() as ProductStock;
 
-      console.log("data1------------------------------",data)
+      //console.log("data1------------------------------",data)
 
       return {
         id: doc.id,
