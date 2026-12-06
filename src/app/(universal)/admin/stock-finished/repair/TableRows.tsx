@@ -36,14 +36,17 @@ import { ProductStockType } from "@/lib/types/productStockType";
 import toast from "react-hot-toast";
 import { updateWholesalePrice } from "@/app/(universal)/action/stock-finished/finshed-products/updateWholesalePrice";
 import { updateProductStockValues } from "@/app/(universal)/action/stock-finished/repair/updateProductStockValues";
+import Image from "next/image";
 
 
 
 
 function TableRows({
   item,
+  onEdit,
 }: {
   item: ProductStockType;
+  onEdit: () => void;
 }) {
   const { settings } = UseSiteContext();
 
@@ -104,11 +107,18 @@ function TableRows({
           </div>
 
           {/* TEXT */}
-          <div className="flex flex-col">
+          <div className="flex flex-col gap-1">
             <span className="font-semibold text-gray-800">
               {item.name}
-            </span>
 
+            </span>
+            <span>
+              {item.nameL1 && (item.nameL1)}
+
+            </span>
+            <span>
+              {item.nameL2 && (item.nameL2)}
+            </span>
 
 
             {/* {item.barcode ? (
@@ -123,7 +133,18 @@ function TableRows({
           </div>
         </div>
       </TableCell>
+      <TableCell>
+        {item.image && (
+          <Image
+            className="h-14 w-14 object-cover rounded-md shadow-sm"
+            src={item.image}
+            width={100}
+            height={100}
+            alt={item.name}
+          />
+        )}
 
+      </TableCell>
 
       <TableCell>
         <input
@@ -202,23 +223,12 @@ function TableRows({
       </TableCell>
 
       {/* STATUS */}
-      <TableCell>
+      {/* <TableCell>
         <div className="flex flex-col gap-2">
 
-          {/* <div>
-            {item.isActive ? (
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-semibold">
-                <CheckCircle2 size={14} />
-                Active
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-semibold">
-                Inactive
-              </span>
-            )}
-          </div> */}
+         
 
-          {/* LOW STOCK */}
+          
           {isLowStock && (
             <div>
               <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-semibold">
@@ -228,7 +238,7 @@ function TableRows({
             </div>
           )}
         </div>
-      </TableCell>
+      </TableCell> */}
 
       <TableCell>
         <select
@@ -287,6 +297,20 @@ function TableRows({
         </span>
       </TableCell>
 
+      <TableCell>
+        <Button
+          type="button"
+          size="sm"
+          onClick={onEdit}
+          className="
+      h-8 w-8 p-0 rounded-lg
+      bg-blue-50 hover:bg-blue-100
+      text-blue-600 shadow-none
+    "
+        >
+          <CiEdit size={18} />
+        </Button>
+      </TableCell>
       {/* ACTIONS */}
       {/* <TableCell className="text-right pr-5">
         <div className="flex items-center justify-end gap-2">

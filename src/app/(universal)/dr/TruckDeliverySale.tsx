@@ -679,8 +679,12 @@ const totalAmount = isReplacement
         hover:bg-blue-50
       `}
                         >
-                          <td className="px-1 py-1 font-medium">
-                            {item.productName}
+                         
+                           <td className="p-1 py-1 font-medium flex flex-col gap-1">
+
+                           <span> {item.productName}</span>
+                           <span> {item.nameL1}</span>
+                           <span> {item.nameL2}</span>
                           </td>
                           <td className="pr-1 py-1">
                             <div className="flex items-center gap-3">

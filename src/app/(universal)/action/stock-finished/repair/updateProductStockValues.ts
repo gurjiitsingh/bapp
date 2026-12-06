@@ -1,6 +1,8 @@
 "use server";
 
 import { adminDb } from "@/lib/firebaseAdmin";
+import { StockLocationType } from "@/lib/types/distribution/StockLocationType";
+import { StorageType } from "@/lib/types/distribution/StorageType";
 
 type UpdateProductStockInput = {
   id: string;
@@ -39,10 +41,12 @@ export async function updateProductStockValues({
     }
 
     const stockValue = Number((stock * cost).toFixed(2));
+    const now = Date.now();
 
-    // ==========================
-    // Update Product Stock
-    // ==========================
+    // =========================================
+    // GET PRODUCT STOCK
+    // =========================================
+
     const productRef = adminDb
       .collection("productStock")
       .doc(id);
@@ -56,40 +60,97 @@ export async function updateProductStockValues({
       };
     }
 
-    await productRef.update({
-      currentStock: stock,
-      avgCost: cost,
-      stockValue,
-      updatedAt: Date.now(),
-    });
+    const productData = productSnap.data()!;
 
-    // ==========================
-    // Update Stock Locations
-    // ==========================
+    // =========================================
+    // GET ALL STOCK LOCATIONS
+    // =========================================
+
     const stockSnapshot = await adminDb
       .collection("stockLocation")
       .where("productId", "==", id)
       .get();
 
-    if (!stockSnapshot.empty) {
-      const batch = adminDb.batch();
+    // =========================================
+    // MAIN STORE LOCATION
+    // =========================================
 
-      stockSnapshot.forEach((doc) => {
-        batch.update(doc.ref, {
-          currentStock: stock,
-          avgCost: cost,
-          stockValue,
-          updatedAt: Date.now(),
-        });
+    const mainLocationId = `${id}_STORE_MAIN`;
+
+    const mainLocationRef = adminDb
+      .collection("stockLocation")
+      .doc(mainLocationId);
+
+    const mainLocationExists = stockSnapshot.docs.some(
+      (doc) => doc.id === mainLocationId
+    );
+
+    // =========================================
+    // BATCH UPDATE
+    // =========================================
+
+    const batch = adminDb.batch();
+
+    // Update productStock
+    batch.update(productRef, {
+      currentStock: stock,
+      avgCost: cost,
+      stockValue,
+      updatedAt: now,
+    });
+
+    // Update all existing stock locations
+    stockSnapshot.docs.forEach((doc) => {
+      batch.update(doc.ref, {
+        currentStock: stock,
+        avgCost: cost,
+        stockValue,
+        image: productData.image ?? "",
+        updatedAt: now,
       });
+    });
 
-      await batch.commit();
+    // =========================================
+    // CREATE MAIN STORE IF MISSING
+    // =========================================
+
+    if (!mainLocationExists) {
+      const mainLocationData: StockLocationType = {
+        id: mainLocationId,
+
+        productId: id,
+        productName: productData.name ?? "",
+        image: productData.image ?? "",
+
+        sellingPrice: productData.sellingPrice ?? 0,
+        wholesalePrice: productData.wholesalePrice ?? 0,
+        costPrice: productData.costPrice ?? 0,
+        avgCost: cost,
+
+        productMode: productData.productMode ?? "simple",
+
+        locationType: "STORE" as StorageType,
+        locationRef: "MAIN",
+
+        quantity: 0,
+
+        updatedAt: now,
+      };
+
+      batch.set(mainLocationRef, mainLocationData);
     }
+
+    // =========================================
+    // COMMIT
+    // =========================================
+
+    await batch.commit();
 
     return {
       success: true,
-      message: "Stock updated successfully.",
+      message: "Stock and stock locations updated successfully.",
     };
+
   } catch (error) {
     console.error(
       "❌ Error updating product stock:",

@@ -5,6 +5,8 @@ export type ProductStock = {
 
   // SNAPSHOT (avoid joins)
   name: string;
+  nameL1: string;
+  nameL2: string;
   image?: string;
   categoryId?: string;
   categoryName?: string;
@@ -36,11 +38,16 @@ stockValue:number;
   updatedAt: number;
 };
 export type ProductStockType = {
-  id: string; // SAME as productId
+  id: string;
 
-stockValue: number;
-  // SNAPSHOT (avoid joins)
-  name: string;
+  stockValue: number;
+
+  // PRODUCT NAMES
+  name: string;       // English
+  nameL1?: string;     // Global Language 1
+  nameL2?: string;     // Global Language 2
+
+  // SNAPSHOT
   image?: string;
   categoryId?: string;
   categoryName?: string;
@@ -55,15 +62,14 @@ stockValue: number;
   sku?: string;
   barcode?: string;
 
-
   sellingPrice: number;
   wholesalePrice?: number;
   costPrice: number;
   avgCost?: number;
   sellingUnit: string;
 
-  // 🔁 CONTROL
-  priceSyncEnabled: boolean; // 👈 VERY IMPORTANT
+  // CONTROL
+  priceSyncEnabled: boolean;
 
   trackInventory?: boolean;
   allowNegativeStock?: boolean;

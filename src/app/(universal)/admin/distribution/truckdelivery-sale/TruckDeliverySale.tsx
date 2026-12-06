@@ -72,7 +72,7 @@ export default function TruckDeliverySale({
   factoryStock,
   customers,
 }: Props) {
-  console.log("fact  ------------------", factoryStock)
+  console.log("fact1  ------------------", factoryStock)
   // console.log("fact  ------------------",  vehicles)
   // console.log("fact  ------------------", customers)
   const [submitting, setSubmitting] = useState(false);
@@ -736,8 +736,11 @@ export default function TruckDeliverySale({
         hover:bg-blue-50
       `}
                         >
-                          <td className="p-3 font-medium">
-                            {item.productName}
+                          <td className="p-3 font-medium flex flex-col gap-1">
+
+                            <span> {item.productName}</span>
+                            <span> {item.nameL1}</span>
+                            <span> {item.nameL2}</span>
                           </td>
                           <td className="p-3">
                             <div className="flex items-center gap-3">
