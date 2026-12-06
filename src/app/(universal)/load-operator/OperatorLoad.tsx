@@ -457,7 +457,7 @@ export default function LoadVehicleFormOeprator({
 
 
 
-     
+
 
 
 
@@ -644,65 +644,64 @@ export default function LoadVehicleFormOeprator({
       </div>
 
 
-  {activeQtyIndex !== null && (
-  <div className="sticky bottom-0 z-40 w-full border-t border-gray-200 bg-white p-2 shadow-lg">
-    <div className="grid grid-cols-6 gap-1.5">
-      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Close"].map((key) => (
-        <button
-          key={key}
-          type="button"
-          onClick={() => {
-            if (key === "Close") {
-              setActiveQtyIndex(null);
-              return;
-            }
+      {activeQtyIndex !== null && (
+        <div className="sticky bottom-0 z-40 w-full border-t border-gray-200 bg-white p-2 shadow-lg">
+          <div className="grid grid-cols-6 gap-1.5">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Close"].map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  if (key === "Close") {
+                    setActiveQtyIndex(null);
+                    return;
+                  }
 
-            const field =
-              `items.${activeQtyIndex}.quantity` as const;
+                  const field =
+                    `items.${activeQtyIndex}.quantity` as const;
 
-            const current = String(form.getValues(field) || 0);
+                  const current = String(form.getValues(field) || 0);
 
-            // Delete last digit
-            if (key === "←") {
-              const newValue =
-                current.length > 1
-                  ? Number(current.slice(0, -1))
-                  : 0;
+                  // Delete last digit
+                  if (key === "←") {
+                    const newValue =
+                      current.length > 1
+                        ? Number(current.slice(0, -1))
+                        : 0;
 
-              form.setValue(field, newValue, {
-                shouldDirty: true,
-                shouldValidate: true,
-              });
+                    form.setValue(field, newValue, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
 
-              return;
-            }
+                    return;
+                  }
 
-            const maxQty =
-              factoryData[activeQtyIndex]?.quantity ?? 0;
+                  const maxQty =
+                    factoryData[activeQtyIndex]?.quantity ?? 0;
 
-            const value = Number(
-              `${current === "0" ? "" : current}${key}`
-            );
+                  const value = Number(
+                    `${current === "0" ? "" : current}${key}`
+                  );
 
-            form.setValue(field, Math.min(value, maxQty), {
-              shouldDirty: true,
-              shouldValidate: true,
-            });
-          }}
-          className={`h-10 rounded-md border border-gray-200 text-lg font-bold active:bg-blue-100 ${
-            key === "Close"
-              ? "bg-red-50 text-red-600"
-              : key === "←"
-                ? "bg-orange-50 text-orange-700"
-                : "bg-gray-50"
-          }`}
-        >
-          {key === "Close" ? "✕" : key}
-        </button>
-      ))}
-    </div>
-  </div>
-)}
+                  form.setValue(field, Math.min(value, maxQty), {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                }}
+                className={`h-10 rounded-md border border-gray-200 text-lg font-bold active:bg-blue-100 ${key === "Close"
+                    ? "bg-red-50 text-red-600"
+                    : key === "←"
+                      ? "bg-orange-50 text-orange-700"
+                      : "bg-gray-50"
+                  }`}
+              >
+                {key === "Close" ? "✕" : key}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </form>
   );
 }
