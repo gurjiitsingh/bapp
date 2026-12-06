@@ -77,61 +77,7 @@ export default function OperatorLoadTabs({
           </div>
 
           {/* Navigation Tabs */}
-          <nav className="flex gap-2 overflow-x-auto pb-3 pt-1 scrollbar-hide">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  aria-current={isActive ? "page" : undefined}
-                  className={`
-                    flex min-w-[180px] flex-1 items-center gap-3
-                    rounded-xl border px-4 py-3 text-left
-                    transition-all duration-150
-                    active:scale-[0.98]
-                    md:min-w-[210px] md:px-5 md:py-4
-                    ${
-                      isActive
-                        ? "border-blue-600 bg-blue-50 text-blue-700 shadow-sm"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-slate-50"
-                    }
-                  `}
-                >
-                  <div
-                    className={`
-                      flex h-11 w-11 shrink-0 items-center justify-center
-                      rounded-xl
-                      ${
-                        isActive
-                          ? "bg-blue-600 text-white"
-                          : "bg-slate-100 text-slate-600"
-                      }
-                    `}
-                  >
-                    <Icon size={23} strokeWidth={2.2} />
-                  </div>
-
-                  <div className="min-w-0">
-                    <div className="whitespace-nowrap text-sm font-bold md:text-base">
-                      {tab.label}
-                    </div>
-
-                    <div
-                      className={`mt-1 whitespace-nowrap text-xs ${
-                        isActive ? "text-blue-600" : "text-slate-400"
-                      }`}
-                    >
-                      {tab.description}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-          </nav>
+       
         </div>
       </header>
 

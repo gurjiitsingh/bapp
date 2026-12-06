@@ -562,9 +562,9 @@ console.log("product stock----------------------",result)
                         <th className="text-left p-3">
                         Image
                       </th>
-                      <th className="p-3">
+                      {/* <th className="p-3">
                         Price
-                      </th>
+                      </th> */}
                       <th className="  p-3">
                         Total Stock
                       </th>
@@ -578,7 +578,7 @@ console.log("product stock----------------------",result)
                         Load Qty
                       </th>
 
-                      <th className="w-16"></th>
+                      {/* <th className="w-16"></th> */}
 
                     </tr>
 
@@ -596,8 +596,9 @@ console.log("product stock----------------------",result)
         transition-colors
       "
                       >
-                        <td className="p-3 font-medium">
-                          {item.productName}
+                        <td className="p-1 flex flex-col font-medium">
+                         <span> {item.productName}</span>
+                         <span> {item.nameL2}</span>
                         </td>
                          <td className="text-center p-3 font-medium  ">
                                {item.image && (
@@ -610,9 +611,9 @@ console.log("product stock----------------------",result)
                                        />
                                      )} 
                         </td>
-                        <td className="text-center p-3 font-medium  ">
+                        {/* <td className="text-center p-3 font-medium  ">
                           {item.wholesalePrice}
-                        </td>
+                        </td> */}
                         <td className="text-center font-semibold">
                           {item.quantity}
                         </td>
@@ -637,14 +638,14 @@ console.log("product stock----------------------",result)
                           />
                         </td>
 
-                        <td className="text-center">
+                        {/* <td className="text-center">
                           <Button
                             size="icon"
                             variant="ghost"
                           >
                             <Trash2 className="h-4 w-4 text-red-500" />
                           </Button>
-                        </td>
+                        </td> */}
                       </tr>
                     ))}
 
