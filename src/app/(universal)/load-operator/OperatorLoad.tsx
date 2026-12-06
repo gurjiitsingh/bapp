@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+
 import {
   Select,
   SelectContent,
@@ -64,7 +65,7 @@ export default function LoadVehicleFormOeprator({
 }: Props) {
 
 
-
+  const [activeQtyIndex, setActiveQtyIndex] = useState<number | null>(null);
 
   const form = useForm<LoadVehicleFormType>({
     defaultValues: {
@@ -111,7 +112,7 @@ export default function LoadVehicleFormOeprator({
       locationType: "TRUCK",
       locationRef: vanId,
     });
-console.log("product stock----------------------",result)
+    console.log("product stock----------------------", result)
     setVanStock(result);
   };
 
@@ -358,182 +359,105 @@ console.log("product stock----------------------",result)
           <div className="rounded-xl border border-gray-100 shadow-sm bg-white">
 
 
-         
-<div className="rounded-xl border border-gray-100 bg-white shadow-sm">
-  <div className="flex flex-wrap items-center gap-3 px-3 py-3">
 
-    {/* Route */}
-    <Controller
-      control={form.control}
-      name="routeId"
-      render={({ field }) => (
-        <Select
-          value={field.value}
-          onValueChange={field.onChange}
-        >
-          <SelectTrigger className="h-11 w-35 bg-white border border-gray-300 text-sm">
-            <SelectValue placeholder="Select route" />
-          </SelectTrigger>
+            <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
+              <div className="flex flex-wrap items-center gap-3 px-3 py-3">
 
-          <SelectContent className="bg-white border border-gray-300">
-            {routes.map((route) => (
-              <SelectItem
-                key={route.id}
-                value={route.id}
-                className="bg-white focus:bg-gray-100"
-              >
-                {route.routeName}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-    />
+                {/* Route */}
+                <Controller
+                  control={form.control}
+                  name="routeId"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="h-11 w-35 bg-white border border-gray-300 text-sm">
+                        <SelectValue placeholder="Select route" />
+                      </SelectTrigger>
 
-    {/* Vehicle */}
-    <Controller
-      control={form.control}
-      name="vehicleId"
-      render={({ field }) => (
-        <Select
-          value={field.value}
-          onValueChange={field.onChange}
-        >
-          <SelectTrigger className="h-11 w-35 bg-white dark:bg-white border border-gray-300 text-sm text-gray-900">
-            <SelectValue placeholder="Select vehicle" />
-          </SelectTrigger>
+                      <SelectContent className="bg-white border border-gray-300">
+                        {routes.map((route) => (
+                          <SelectItem
+                            key={route.id}
+                            value={route.id}
+                            className="bg-white focus:bg-gray-100"
+                          >
+                            {route.routeName}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
 
-          <SelectContent className="bg-white dark:bg-white border border-gray-300 text-gray-900 opacity-100">
-            {vehicles.map((vehicle) => (
-              <SelectItem
-                key={vehicle.id}
-                value={vehicle.id}
-                className="bg-white dark:bg-white text-gray-900 focus:bg-gray-100 focus:text-gray-900"
-              >
-                {vehicle.name} ({vehicle.locationCode})
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-    />
+                {/* Vehicle */}
+                <Controller
+                  control={form.control}
+                  name="vehicleId"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="h-11 w-35 bg-white dark:bg-white border border-gray-300 text-sm text-gray-900">
+                        <SelectValue placeholder="Select vehicle" />
+                      </SelectTrigger>
 
-    {/* Salesman */}
-    <Input
-      value={selectedRoute?.salesmanName || ""}
-      placeholder="Salesman"
-      disabled
-      className="h-11 w-25 bg-gray-100 text-sm"
-    />
+                      <SelectContent className="bg-white dark:bg-white border border-gray-300 text-gray-900 opacity-100">
+                        {vehicles.map((vehicle) => (
+                          <SelectItem
+                            key={vehicle.id}
+                            value={vehicle.id}
+                            className="bg-white dark:bg-white text-gray-900 focus:bg-gray-100 focus:text-gray-900"
+                          >
+                            {vehicle.name} ({vehicle.locationCode})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
 
-    {/* Reference */}
-    {/* <Input
+                {/* Salesman */}
+                <Input
+                  value={selectedRoute?.salesmanName || ""}
+                  placeholder="Salesman"
+                  disabled
+                  className="h-11 w-25 bg-gray-100 text-sm"
+                />
+
+                {/* Reference */}
+                {/* <Input
       placeholder="Reference (Optional)"
       className="h-11 w-40 text-sm"
     /> */}
 
-    {/* Add Button */}
-    <Button
-      type="submit"
-      disabled={isSubmitting}
-      className="h-11 bg-blue-600 hover:bg-blue-700 text-white px-5 disabled:opacity-50 disabled:cursor-not-allowed"
-    >
-      {isSubmitting ? (
-        <>
-          <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-          Loading...
-        </>
-      ) : (
-        <>
-          {/* <Plus className="mr-2 h-4 w-4" /> */}
-          Add
-        </>
-      )}
-    </Button>
+                {/* Add Button */}
+                <Button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="h-11 bg-blue-600 hover:bg-blue-700 text-white px-5 disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                      Loading...
+                    </>
+                  ) : (
+                    <>
+                      {/* <Plus className="mr-2 h-4 w-4" /> */}
+                      Add
+                    </>
+                  )}
+                </Button>
 
-  </div>
-</div>
+              </div>
+            </div>
 
 
-
-            {/* <div className="flex items-center gap-4 px-2 py-1">
-
-               
-                <div className="flex items-center gap-2">
-                  <label className="text-sm text-gray-600 whitespace-nowrap">
-                    Vehicle
-                  </label>
-
-                  <Controller
-                    control={form.control}
-                    name="vehicleId"
-                    render={({ field }) => (
-                      <Select
-                        value={field.value}
-                        onValueChange={field.onChange}
-                      >
-                        <SelectTrigger className="h-10 w-48 bg-white border border-gray-300 text-sm">
-                          <SelectValue placeholder="Select" />
-                        </SelectTrigger>
-
-                        <SelectContent>
-                          {vehicles.map((v) => (
-                            <SelectItem key={v.id} value={v.id}>
-                              {v.name} ({v.locationCode})
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
-
-            
-                <div className="flex items-center gap-2">
-                  <label className="text-sm text-gray-600 whitespace-nowrap">
-                    Driver
-                  </label>
-
-                  <Input
-                    value={selectedVehicle?.responsiblePersonName || ""}
-                    placeholder="Auto Selected"
-                    disabled
-                    className="h-10 w-48 bg-gray-100 text-sm"
-                  />
-                </div>
 
      
-                <div className="flex items-center gap-2">
-                  <label className="text-sm text-gray-600 whitespace-nowrap">
-                    Ref
-                  </label>
-
-                  <Input
-                    placeholder="Optional"
-                    className="h-10 w-40 text-sm"
-                  />
-                </div>
-
-               
-               <Button
-  type="submit"
-  disabled={isSubmitting}
-  className="h-10 bg-blue-600 hover:bg-blue-700 text-white px-4 disabled:opacity-50 disabled:cursor-not-allowed"
->
-  {isSubmitting ? (
-    <>
-      <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-      Loading...
-    </>
-  ) : (
-    <>
-      <Plus className="mr-2 h-4 w-4" />
-      Add
-    </>
-  )}
-</Button>
-
-              </div> */}
 
 
 
@@ -559,7 +483,7 @@ console.log("product stock----------------------",result)
                       <th className="text-left p-3">
                         Product
                       </th>
-                        <th className="text-left p-3">
+                      <th className="text-left p-3">
                         Image
                       </th>
                       {/* <th className="p-3">
@@ -597,19 +521,19 @@ console.log("product stock----------------------",result)
       "
                       >
                         <td className="p-1 flex flex-col font-medium">
-                         <span> {item.productName}</span>
-                         <span> {item.nameL2}</span>
+                          <span> {item.productName}</span>
+                          <span> {item.nameL2}</span>
                         </td>
-                         <td className="text-center p-3 font-medium  ">
-                               {item.image && (
-                                       <Image
-                                         className="h-12 w-12 object-cover rounded-md shadow-sm"
-                                         src={item.image}
-                                         width={100}
-                                         height={100}
-                                         alt={item.productName}
-                                       />
-                                     )} 
+                        <td className="text-center p-1 font-medium  ">
+                          {item.image && (
+                            <Image
+                              className="h-15 w-15 object-cover rounded-md shadow-sm"
+                              src={item.image}
+                              width={100}
+                              height={100}
+                              alt={item.productName}
+                            />
+                          )}
                         </td>
                         {/* <td className="text-center p-3 font-medium  ">
                           {item.wholesalePrice}
@@ -623,7 +547,7 @@ console.log("product stock----------------------",result)
                         </td>
 
                         <td className="p-2">
-                          <Input
+                          {/* <Input
                             type="number"
                             min={0}
                             max={item.quantity}
@@ -635,6 +559,15 @@ console.log("product stock----------------------",result)
                                 e.target.value = "";
                               }
                             }}
+                          /> */}
+                          <Input
+                            type="text"
+                            inputMode="none"
+                            readOnly
+                            value={form.watch(`items.${index}.quantity`) || 0}
+                            onClick={() => setActiveQtyIndex(index)}
+                            placeholder="0"
+                            className="h-12 text-center text-lg font-bold cursor-pointer bg-white"
                           />
                         </td>
 
@@ -704,7 +637,72 @@ console.log("product stock----------------------",result)
 
           </Card>
 
-        </div></div>
+        </div>
+
+
+
+      </div>
+
+
+  {activeQtyIndex !== null && (
+  <div className="sticky bottom-0 z-40 w-full border-t border-gray-200 bg-white p-2 shadow-lg">
+    <div className="grid grid-cols-6 gap-1.5">
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Close"].map((key) => (
+        <button
+          key={key}
+          type="button"
+          onClick={() => {
+            if (key === "Close") {
+              setActiveQtyIndex(null);
+              return;
+            }
+
+            const field =
+              `items.${activeQtyIndex}.quantity` as const;
+
+            const current = String(form.getValues(field) || 0);
+
+            // Delete last digit
+            if (key === "←") {
+              const newValue =
+                current.length > 1
+                  ? Number(current.slice(0, -1))
+                  : 0;
+
+              form.setValue(field, newValue, {
+                shouldDirty: true,
+                shouldValidate: true,
+              });
+
+              return;
+            }
+
+            const maxQty =
+              factoryData[activeQtyIndex]?.quantity ?? 0;
+
+            const value = Number(
+              `${current === "0" ? "" : current}${key}`
+            );
+
+            form.setValue(field, Math.min(value, maxQty), {
+              shouldDirty: true,
+              shouldValidate: true,
+            });
+          }}
+          className={`h-10 rounded-md border border-gray-200 text-lg font-bold active:bg-blue-100 ${
+            key === "Close"
+              ? "bg-red-50 text-red-600"
+              : key === "←"
+                ? "bg-orange-50 text-orange-700"
+                : "bg-gray-50"
+          }`}
+        >
+          {key === "Close" ? "✕" : key}
+        </button>
+      ))}
+    </div>
+  </div>
+)}
     </form>
   );
 }

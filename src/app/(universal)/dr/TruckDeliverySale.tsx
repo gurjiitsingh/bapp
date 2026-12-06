@@ -79,6 +79,7 @@ export default function TruckDeliverySale({
   const [isReplacement, setIsReplacement] = useState(false);
   const [highlightIndex, setHighlightIndex] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
+const [activeQtyIndex, setActiveQtyIndex] = useState<number | null>(null);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!showDropdown) return;
@@ -400,7 +401,11 @@ const totalAmount = isReplacement
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)}>
-      <div className="min-h-screen p-1   w-full">
+   <div
+  className={`h-[calc(100dvh-56px)] overflow-hidden p-1 w-full flex flex-col ${
+    activeQtyIndex !== null ? "pb-[120px]" : ""
+  }`}
+>
         {/* <div className="mb-6">
           <h1 className="text-3xl font-bold text-gray-800">
             Truck Delivery Sale
@@ -411,7 +416,7 @@ const totalAmount = isReplacement
           </p>
         </div> */}
 
-        <div className="w-full space-y-4">
+     <div className="w-full flex-1 min-h-0 flex flex-col gap-2 pb-1">
 
           {/* ================= Vehicle Info ================= */}
 
@@ -623,7 +628,7 @@ const totalAmount = isReplacement
 
           {/* ================= Products ================= */}
 
-          <div className="rounded-xl border border-gray-100 shadow-sm bg-white">
+      <div className="rounded-xl border border-gray-100 shadow-sm bg-white flex-1 min-h-0 overflow-y-auto">
 
 
             <div className="">
@@ -715,19 +720,16 @@ const totalAmount = isReplacement
                           
 
                           <td className="p-2">
-                            <Input
-                              type="number"
-                              min={0}
-                              max={item.quantity}
-                              {...form.register(`items.${index}.quantity`, {
-                                valueAsNumber: true,
-                              })}
-                              onFocus={(e) => {
-                                if (e.target.value === "0") {
-                                  e.target.value = "";
-                                }
-                              }}
-                            />
+                          <Input
+  type="text"
+  inputMode="none"
+  readOnly
+  value={form.watch(`items.${index}.quantity`) || 0}
+  onClick={() =>
+    setActiveQtyIndex((prev) => (prev === index ? null : index))
+  }
+  className="h-11 text-center text-lg font-bold cursor-pointer bg-white"
+/>
                           </td>
                           {/* <td className="text-center font-semibold text-green-700">
                             {item.quantity - qty}
@@ -756,6 +758,8 @@ const totalAmount = isReplacement
             </div>
 
           </div>
+
+      
 
           {/* ================= Summary ================= */}
 
@@ -796,6 +800,55 @@ const totalAmount = isReplacement
 
         </div>
       </div>
+{/* ================= Custom Quantity Keypad ================= */}
+
+{activeQtyIndex !== null && (
+  <div className="fixed bottom-0 left-0 right-0 z-[100] border-t border-gray-200 bg-white p-2 shadow-2xl">
+    <div className="grid grid-cols-6 gap-1.5 max-w-3xl mx-auto">
+      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, "X"].map((key) => (
+        <button
+          key={key}
+          type="button"
+          onClick={() => {
+            const field =
+              `items.${activeQtyIndex}.quantity` as const;
+
+            const current = String(form.getValues(field) || 0);
+
+            if (key === "X") {
+              const newValue =
+                current.length > 1
+                  ? Number(current.slice(0, -1))
+                  : 0;
+
+              form.setValue(field, newValue, {
+                shouldDirty: true,
+                shouldValidate: true,
+              });
+
+              return;
+            }
+
+            const maxQty =
+              rows[activeQtyIndex]?.quantity ?? 0;
+
+            const value = Number(
+              `${current === "0" ? "" : current}${key}`
+            );
+
+            form.setValue(field, Math.min(value, maxQty), {
+              shouldDirty: true,
+              shouldValidate: true,
+            });
+          }}
+          className="h-11 rounded-md border border-gray-200 bg-gray-50 text-lg font-bold active:bg-blue-100"
+        >
+          {key}
+        </button>
+      ))}
+    </div>
+  </div>
+)}
     </form>
   );
 } 
