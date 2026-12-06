@@ -56,23 +56,25 @@ export async function addStockLocationTx({
   
 
   if (!stockLocation.exists) {
-    const data: StockLocationType = {
-      id,
-      productId,
-      productName,
-      image: productImage,
-      sellingPrice,
-      wholesalePrice,
-      costPrice,
-      avgCost,
-      //   categoryId,
-      //   categoryName,
-      productMode,
-      locationType,
-      locationRef,
-      quantity,
-      updatedAt: Date.now(),
-    };
+ const data: StockLocationType = {
+  id,
+  productId,
+  productName,
+  // nameL1: "",
+  // nameL2: "",
+  image: productImage,
+  sellingPrice,
+  wholesalePrice,
+  costPrice,
+  avgCost,
+  // categoryId,
+  // categoryName,
+  productMode,
+  locationType,
+  locationRef,
+  quantity,
+  updatedAt: Date.now(),
+};
     
     
 

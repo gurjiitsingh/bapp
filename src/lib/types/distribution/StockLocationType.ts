@@ -7,8 +7,8 @@ export type StockLocationType = {
   productMode?: string;
   // Snapshot
   productName: string;
-  nameL1: string;
-  nameL2: string;
+  nameL1?: string;
+  nameL2?: string;
   image?: string;
   sellingPrice:  number;
   wholesalePrice:  number;
