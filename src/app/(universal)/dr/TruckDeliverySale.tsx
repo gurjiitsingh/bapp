@@ -644,7 +644,7 @@ const totalAmount = isReplacement
                         Price
                       </th>
                       <th className="text-center pr-1 py-1">
-                        Truck Stock
+                        Stock
                       </th>
 
                    
@@ -680,19 +680,19 @@ const totalAmount = isReplacement
       `}
                         >
                          
-                           <td className="p-1 py-1 font-medium flex flex-col gap-1">
+                           <td className="p-1 py-1 font-medium flex flex-col gap-[1px]">
 
                            <span> {item.productName}</span>
                            <span> {item.nameL1}</span>
-                           <span> {item.nameL2}</span>
+                           {/* <span> {item.nameL2}</span> */}
                           </td>
-                          <td className="pr-1 py-1">
-                            <div className="flex items-center gap-3">
+                          <td className="pr-1 ">
+                            <div className="flex items-center gap-1">
                               {item.image ? (
                                 <Image
                                   src={item.image}
-                                  width={48}
-                                  height={48}
+                                  width={50}
+                                  height={50}
                                   alt={item.productName}
                                   className="h-14 w-14 object-cover rounded-md shadow-sm"
                                 />

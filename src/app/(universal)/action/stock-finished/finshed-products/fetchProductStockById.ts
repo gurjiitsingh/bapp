@@ -61,7 +61,7 @@ export async function fetchProductStockById(
       allowNegativeStock: data.allowNegativeStock ?? false,
 
       // META
-      updatedAt: data.updatedAt ?? Date.now(),
+      //updatedAt: data.updatedAt ?? Date.now(),
     };
   } catch (error) {
     console.error("Failed to fetch product stock by ID:", error);

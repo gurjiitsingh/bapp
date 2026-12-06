@@ -371,7 +371,7 @@ console.log("product stock----------------------",result)
           value={field.value}
           onValueChange={field.onChange}
         >
-          <SelectTrigger className="h-11 w-48 bg-white border border-gray-300 text-sm">
+          <SelectTrigger className="h-11 w-35 bg-white border border-gray-300 text-sm">
             <SelectValue placeholder="Select route" />
           </SelectTrigger>
 
@@ -399,7 +399,7 @@ console.log("product stock----------------------",result)
           value={field.value}
           onValueChange={field.onChange}
         >
-          <SelectTrigger className="h-11 w-48 bg-white dark:bg-white border border-gray-300 text-sm text-gray-900">
+          <SelectTrigger className="h-11 w-35 bg-white dark:bg-white border border-gray-300 text-sm text-gray-900">
             <SelectValue placeholder="Select vehicle" />
           </SelectTrigger>
 
@@ -423,7 +423,7 @@ console.log("product stock----------------------",result)
       value={selectedRoute?.salesmanName || ""}
       placeholder="Salesman"
       disabled
-      className="h-11 w-48 bg-gray-100 text-sm"
+      className="h-11 w-25 bg-gray-100 text-sm"
     />
 
     {/* Reference */}
@@ -445,7 +445,7 @@ console.log("product stock----------------------",result)
         </>
       ) : (
         <>
-          <Plus className="mr-2 h-4 w-4" />
+          {/* <Plus className="mr-2 h-4 w-4" /> */}
           Add
         </>
       )}

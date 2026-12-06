@@ -5,8 +5,8 @@ export type ProductStock = {
 
   // SNAPSHOT (avoid joins)
   name: string;
-  nameL1: string;
-  nameL2: string;
+  nameL1?: string;
+  nameL2?: string;
   image?: string;
   categoryId?: string;
   categoryName?: string;
@@ -35,7 +35,7 @@ stockValue:number;
   allowNegativeStock?: boolean;
 
   // META
-  updatedAt: number;
+  updatedAt?: number;
 };
 export type ProductStockType = {
   id: string;
@@ -75,13 +75,14 @@ export type ProductStockType = {
   allowNegativeStock?: boolean;
 
   // META
-  updatedAt: number;
+  updatedAt?: number;
 };
 
 export type AddProductStockInput = {
   id: string;
   name: string;
-
+  nameL1?: string;
+  nameL2?: string;
   productMode: "raw_stock" | "finished_stock" | "simple";
 
   sellingPrice: number;
