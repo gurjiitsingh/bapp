@@ -24,3 +24,23 @@ export type StockLocationType = {
 
    updatedAt: number;
 };
+
+
+
+
+export type ProductLocationStockType = StockLocationType & {
+  // Vehicle master details
+  vehicleName: string;
+  vehicleNumber: string;
+  vehicleLocationCode: string;
+  responsiblePersonName: string;
+
+  // Display
+  displayLocation: string;
+};
+
+export type ProductLocationStockResponse = {
+  success: boolean;
+  data: ProductLocationStockType[];
+  message?: string;
+};

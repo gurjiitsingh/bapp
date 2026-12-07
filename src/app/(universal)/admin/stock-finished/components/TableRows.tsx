@@ -35,6 +35,7 @@ import { UseSiteContext } from "@/SiteContext/SiteContext";
 import { ProductStockType } from "@/lib/types/productStockType";
 import toast from "react-hot-toast";
 import { updateWholesalePrice } from "@/app/(universal)/action/stock-finished/finshed-products/updateWholesalePrice";
+import ProductLocationStockDialog from "./ProductLocationStockDialog";
 
 
 type Props = {
@@ -288,29 +289,27 @@ function TableRows({
         </span>
       </TableCell>
 
-      {/* ACTIONS */}
-      <td>
+     
 
-        {/* <Link
-          href={{
-            pathname: "/admin/stock-finished/estimate-by-name",
-            query: {
-              productId: item.id,
-              currentStock: item.currentStock,
-              consumptionUnit: 'kg',//item.consumptionUnit,
-            },
-          }}
-        > */}
-          <Button
-            size="icon"
-            variant="outline"
-            title="AI Production Estimate"
-            className="border-violet-300 text-violet-700 hover:bg-violet-50"
-          >
-            <Sparkles size={18} />
-          </Button> 
-        {/* </Link> */}
-      </td>
+      {/* ACTIONS */}
+<TableCell>
+  <div className="flex items-center gap-2">
+
+    <ProductLocationStockDialog
+      product={item}
+    />
+
+    <Button
+      size="icon"
+      variant="outline"
+      title="AI Production Estimate"
+      className="border-violet-300 text-violet-700 hover:bg-violet-50"
+    >
+      <Sparkles size={18} />
+    </Button>
+
+  </div>
+</TableCell>
     </TableRow>
   );
 }

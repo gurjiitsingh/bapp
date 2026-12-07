@@ -21,6 +21,7 @@ import { useEffect, useState } from "react";
 import { getStockLocationsAll } from "@/app/(universal)/action/distribution/getStockLocationsAll";
 import toast from "react-hot-toast";
 import Image from "next/image";
+import Link from "next/link";
 
 
 type RouteType = {
@@ -111,7 +112,7 @@ export default function LoadVehicleFormOeprator({
       locationType: "TRUCK",
       locationRef: vanId,
     });
-console.log("product stock----------------------",result)
+    console.log("product stock----------------------", result)
     setVanStock(result);
   };
 
@@ -357,7 +358,7 @@ console.log("product stock----------------------",result)
 
           <div className="rounded-xl border border-gray-100 shadow-sm bg-white">
 
-
+<div className="flex justify-between">
             <div className="flex items-center gap-4 px-2 py-1">
 
               {/* Route */}
@@ -406,32 +407,32 @@ console.log("product stock----------------------",result)
                   Vehicle
                 </label>
 
-        <Controller
-  control={form.control}
-  name="vehicleId"
-  render={({ field }) => (
-    <Select
-      value={field.value}
-      onValueChange={field.onChange}
-    >
-      <SelectTrigger className="h-10 w-48 bg-white dark:bg-white border border-gray-300 text-sm text-gray-900">
-        <SelectValue placeholder="Select vehicle" />
-      </SelectTrigger>
+                <Controller
+                  control={form.control}
+                  name="vehicleId"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="h-10 w-48 bg-white dark:bg-white border border-gray-300 text-sm text-gray-900">
+                        <SelectValue placeholder="Select vehicle" />
+                      </SelectTrigger>
 
-      <SelectContent className="bg-white border border-gray-300 text-gray-900 opacity-100">
-        {vehicles.map((vehicle) => (
-          <SelectItem
-            key={vehicle.id}
-            value={vehicle.id}
-            className="bg-white text-gray-900 focus:bg-gray-100 focus:text-gray-900"
-          >
-            {vehicle.name} ({vehicle.locationCode})
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )}
-/>
+                      <SelectContent className="bg-white border border-gray-300 text-gray-900 opacity-100">
+                        {vehicles.map((vehicle) => (
+                          <SelectItem
+                            key={vehicle.id}
+                            value={vehicle.id}
+                            className="bg-white text-gray-900 focus:bg-gray-100 focus:text-gray-900"
+                          >
+                            {vehicle.name} ({vehicle.locationCode})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
 
               </div>
 
@@ -488,8 +489,14 @@ console.log("product stock----------------------",result)
               </Button>
 
             </div>
+              <Link href="/admin/distribution/stock">
+                  <button className="btn-save-4 flex items-center gap-2">
+                    
+                    Stock Per Location
+                  </button>
+                </Link>
 
-
+</div>
             {/* <div className="flex items-center gap-4 px-2 py-1">
 
                
@@ -593,7 +600,7 @@ console.log("product stock----------------------",result)
                       <th className="text-left p-3">
                         Product
                       </th>
-                        <th className="text-left p-3">
+                      <th className="text-left p-3">
                         Image
                       </th>
                       <th className="p-3">
@@ -633,16 +640,16 @@ console.log("product stock----------------------",result)
                         <td className="p-3 font-medium">
                           {item.productName}
                         </td>
-                         <td className="text-center p-3 font-medium  ">
-                               {item.image && (
-                                       <Image
-                                         className="h-12 w-12 object-cover rounded-md shadow-sm"
-                                         src={item.image}
-                                         width={100}
-                                         height={100}
-                                         alt={item.productName}
-                                       />
-                                     )} 
+                        <td className="text-center p-3 font-medium  ">
+                          {item.image && (
+                            <Image
+                              className="h-12 w-12 object-cover rounded-md shadow-sm"
+                              src={item.image}
+                              width={100}
+                              height={100}
+                              alt={item.productName}
+                            />
+                          )}
                         </td>
                         <td className="text-center p-3 font-medium  ">
                           {item.wholesalePrice}

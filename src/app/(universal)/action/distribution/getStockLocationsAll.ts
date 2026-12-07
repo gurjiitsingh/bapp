@@ -14,6 +14,8 @@ export async function getStockLocationsAll({
   locationRef,
 }: GetStockLocationsProps = {}): Promise<StockLocationType[]> {
 
+  console.log("locationType----------------", locationType,
+  locationRef)
  
   try {
     let query: FirebaseFirestore.Query = adminDb.collection("stockLocation");
@@ -29,6 +31,12 @@ export async function getStockLocationsAll({
     query = query.orderBy("productName");
 
     const snapshot = await query.get();
+
+    const data = snapshot.docs.map(
+      (doc) => doc.data() as StockLocationType
+    );
+
+    console.log("data-----------------------",data)
 
     return snapshot.docs.map(
       (doc) => doc.data() as StockLocationType

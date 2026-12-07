@@ -245,7 +245,7 @@ formData.append("nameL2", language2.trim());
       {/* CHANGE IMAGE */}
       <div>
         <label className="mb-2 block text-sm font-medium text-gray-700">
-          Change Product Image (Optional)
+          Add on fields (Optional)
         </label>
 
         <input
