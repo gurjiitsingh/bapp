@@ -401,10 +401,10 @@ export default function TruckDeliverySale({
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)}>
-     <div className="min-h-screen  w-full">
-    
+      <div className="min-h-screen  w-full">
 
-       <div className="w-full space-y-6">
+
+        <div className="w-full space-y-6">
 
           {/* ================= Vehicle Info ================= */}
 
@@ -673,11 +673,9 @@ export default function TruckDeliverySale({
       `}
                         >
 
-                          <td className="p-1 py-1 font-medium flex flex-col gap-[1px]">
-
-                            <span> {item.productName}</span>
-                            <span> {item.nameL1}</span>
-                            {/* <span> {item.nameL2}</span> */}
+                          <td className="p-1 py-1 font-medium">
+                            <div>{item.productName}</div>
+                            <div>{item.nameL1}</div>
                           </td>
                           <td className="pr-1 ">
                             <div className="flex items-center gap-1">
@@ -789,66 +787,65 @@ export default function TruckDeliverySale({
       </div>
       {/* ================= Custom Quantity Keypad ================= */}
 
-     {activeQtyIndex !== null && (
-  <div className="fixed bottom-0 left-0 right-0 z-[100] w-full border-t border-gray-200 bg-white p-2 shadow-lg">
-    <div className="grid grid-cols-6 gap-1.5 max-w-3xl mx-auto">
-      {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, "←", "X"].map((key) => (
-        <button
-          key={key}
-          type="button"
-          onClick={() => {
-            // Close keyboard
-            if (key === "X") {
-              setActiveQtyIndex(null);
-              return;
-            }
+      {activeQtyIndex !== null && (
+        <div className="fixed bottom-0 left-0 right-0 z-[100] w-full border-t border-gray-200 bg-white p-2 shadow-lg">
+          <div className="grid grid-cols-6 gap-1.5 max-w-3xl mx-auto">
+            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, "←", "X"].map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  // Close keyboard
+                  if (key === "X") {
+                    setActiveQtyIndex(null);
+                    return;
+                  }
 
-            const field =
-              `items.${activeQtyIndex}.quantity` as const;
+                  const field =
+                    `items.${activeQtyIndex}.quantity` as const;
 
-            const current = String(form.getValues(field) || 0);
+                  const current = String(form.getValues(field) || 0);
 
-            // Delete last digit
-            if (key === "←") {
-              const newValue =
-                current.length > 1
-                  ? Number(current.slice(0, -1))
-                  : 0;
+                  // Delete last digit
+                  if (key === "←") {
+                    const newValue =
+                      current.length > 1
+                        ? Number(current.slice(0, -1))
+                        : 0;
 
-              form.setValue(field, newValue, {
-                shouldDirty: true,
-                shouldValidate: true,
-              });
+                    form.setValue(field, newValue, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
 
-              return;
-            }
+                    return;
+                  }
 
-            const maxQty =
-              rows[activeQtyIndex]?.quantity ?? 0;
+                  const maxQty =
+                    rows[activeQtyIndex]?.quantity ?? 0;
 
-            const value = Number(
-              `${current === "0" ? "" : current}${key}`
-            );
+                  const value = Number(
+                    `${current === "0" ? "" : current}${key}`
+                  );
 
-            form.setValue(field, Math.min(value, maxQty), {
-              shouldDirty: true,
-              shouldValidate: true,
-            });
-          }}
-          className={`h-9 rounded-md border border-gray-200 text-lg font-bold active:bg-blue-100 ${
-            key === "X"
-              ? "bg-red-50 text-red-600"
-              : key === "←"
-                ? "bg-orange-50 text-orange-700"
-                : "bg-gray-50"
-          }`}
-        >
-          {key}
-        </button>
-      ))}
-    </div>
-  </div>
-)}
+                  form.setValue(field, Math.min(value, maxQty), {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                }}
+                className={`h-9 rounded-md border border-gray-200 text-lg font-bold active:bg-blue-100 ${key === "X"
+                    ? "bg-red-50 text-red-600"
+                    : key === "←"
+                      ? "bg-orange-50 text-orange-700"
+                      : "bg-gray-50"
+                  }`}
+              >
+                {key}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
     </form>
   );
 } 

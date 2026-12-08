@@ -477,38 +477,30 @@ export async function loadVehicle({
         // ADD TO VEHICLE STOCK
         // ---------------------------------------------
 
-        await addStockLocation({
-          tx,
+     
+await addStockLocation({
+  tx,
 
-          existing:
-            row.van,
+  existing: row.van,
 
-          productId:
-            row.factory.productId,
+  productId: row.factory.productId,
+  productName: row.factory.productName,
 
-          productName:
-            row.factory.productName,
+  nameL1: row.factory.nameL1 ?? "",
+  nameL2: row.factory.nameL2 ?? "",
+  image: row.factory.image ?? "",
 
-          sellingPrice:
-            row.factory.sellingPrice,
+  sellingPrice: row.factory.sellingPrice,
+  wholesalePrice: row.factory.wholesalePrice,
+  costPrice: row.factory.costPrice,
+  avgCost: row.factory.avgCost,
 
-          wholesalePrice:
-            row.factory.wholesalePrice,
+  locationType: "TRUCK",
+  locationRef: vehicleId,
 
-          costPrice:
-            row.factory.costPrice,
+  quantity,
+});
 
-          avgCost:
-            row.factory.avgCost,
-
-          locationType:
-            "TRUCK",
-
-          locationRef:
-            vehicleId,
-
-          quantity,
-        });
 
         // =================================================
         // STOCK MOVEMENT

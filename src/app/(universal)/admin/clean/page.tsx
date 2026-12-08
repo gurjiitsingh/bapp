@@ -17,6 +17,7 @@ import { addDummyStockLocations } from "../../action/clean/dummyStockProductStoc
 import { clearVehicleLoads } from "../../action/clean/clearVehicleLoads";
 import { deleteStockLocations } from "../../action/clean/deleteStockProductStockFields";
 import { clearDistributionTestData } from "../../action/clean/clearDistributionTestData";
+import { syncMainStoreLocationStock } from "../../action/clean/syncMainStoreLocationStock";
 
 
 
@@ -512,6 +513,43 @@ export default function ClearERPDataPage() {
   </div>
 
 </div>
+
+
+<div className="border-t-2 border-dashed border-blue-300 pt-6 mt-8">
+
+  <div className="flex items-center justify-between">
+
+    <div>
+      <h2 className="text-sm font-semibold text-blue-700">
+        Main Store Stock Synchronization
+      </h2>
+
+      <p className="text-xs text-gray-500">
+        Synchronize product currentStock with Main Store stockLocation records.
+        Updates existing records and creates missing Main Store locations.
+      </p>
+    </div>
+
+    <Button
+      size="sm"
+      variant="default"
+      disabled={loading !== null}
+      onClick={() =>
+        handleClear(
+          "Main Store Stock Synchronization",
+          syncMainStoreLocationStock
+        )
+      }
+    >
+      {loading === "Main Store Stock Synchronization"
+        ? "Synchronizing..."
+        : "Sync Main Store Stock"}
+    </Button>
+
+  </div>
+
+</div>
+
 
       </div>
 

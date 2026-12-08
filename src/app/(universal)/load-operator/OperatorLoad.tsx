@@ -520,10 +520,10 @@ export default function LoadVehicleFormOeprator({
         transition-colors
       "
                       >
-                        <td className="p-1 flex flex-col font-medium">
-                          <span> {item.productName}</span>
-                          <span> {item.nameL2}</span>
-                        </td>
+                       <td className="p-1 py-1 font-medium">
+  <div>{item.productName}</div>
+  <div>{item.nameL2}</div>
+</td>
                         <td className="text-center p-1 font-medium  ">
                           {item.image && (
                             <Image
