@@ -99,13 +99,13 @@ export async function upateFinishedStockAfterSale(
       ? beforeStock + quantity
       : beforeStock - quantity;
 
-  if (
-    direction === "OUT" &&
-    afterStock < 0 &&
-    !product.allowNegativeStock
-  ) {
-    throw new Error("Insufficient stock");
-  }
+  // if (
+  //   direction === "OUT" &&
+  //   afterStock < 0 &&
+  //   !product.allowNegativeStock
+  // ) {
+  //   throw new Error("Insufficient stock");
+  // }
 
   const movementUnitCost = Number(
     unitPrice ?? beforeAverageCost

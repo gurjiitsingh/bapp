@@ -497,7 +497,10 @@ await addStockLocation({
 
   locationType: "TRUCK",
   locationRef: vehicleId,
+  tripId,
+  tripNo,
 
+  
   quantity,
 });
 

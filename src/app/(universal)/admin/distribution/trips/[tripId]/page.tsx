@@ -190,7 +190,7 @@ export default function DistributionTripDetailPage() {
         {/* BACK */}
         {/* ===================================== */}
 
- <div className="flex items-center justify-between">
+<div className="flex items-center justify-between">
 
   {/* Back */}
   <Link
@@ -218,34 +218,29 @@ export default function DistributionTripDetailPage() {
     <span>Back to Trips</span>
   </Link>
 
-
-  {/* Settlement */}
-  {/* <Link
-    href={`/admin/distribution/trips/${encodeURIComponent(
-      tripId
-    )}/settle`}
-  >
-    <Button
-      className="
-      bg-red-600
-        inline-flex
-        items-center
-        gap-2
-        rounded-lg
-        px-5
-        py-2.5
-        font-semibold
-        shadow-sm
-      "
-    >
-      <span>💰</span>
-      <span>
-        {trip.status === "SETTLED"
-          ? "View Settlement"
-          : "Settle Trip"}
-      </span>
-    </Button>
-  </Link> */}
+  {/* Print Complete Trip */}
+<Link
+  href={`/distribution/items/loads/${encodeURIComponent(tripId)}/print`}
+  target="_blank"
+  className="
+    inline-flex
+    items-center
+    gap-2
+    rounded-lg
+    bg-blue-600
+    px-5
+    py-2.5
+    text-sm
+    font-semibold
+    text-white
+    shadow-sm
+    transition
+    hover:bg-blue-700
+  "
+>
+  <span>🖨️</span>
+  <span>Print Trip Report</span>
+</Link>
 
 </div>
         {/* ===================================== */}

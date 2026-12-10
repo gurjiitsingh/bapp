@@ -10,19 +10,21 @@ export type StockLocationType = {
   nameL1?: string;
   nameL2?: string;
   image?: string;
-  sellingPrice:  number;
-  wholesalePrice:  number;
-  costPrice:  number;
-  avgCost:  number;
+  sellingPrice: number;
+  wholesalePrice: number;
+  costPrice: number;
+  avgCost: number;
   categoryId?: string;
   categoryName?: string;
 
-  locationType: StorageType; 
+  locationType: StorageType;
   locationRef: string; // MAIN, VAN01, WH01
 
+  tripId?: String;
+  tripNo?: String;
   quantity: number;
 
-   updatedAt: number;
+  updatedAt: number;
 };
 
 
