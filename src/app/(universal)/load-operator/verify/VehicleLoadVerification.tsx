@@ -22,6 +22,7 @@ import { useEffect, useState } from "react";
 import { getStockLocationsAll } from "@/app/(universal)/action/distribution/getStockLocationsAll";
 import toast from "react-hot-toast";
 import Image from "next/image";
+import { unloadVehicle } from "../../action/distribution/unloadVehicle";
 
 
 type RouteType = {
@@ -66,6 +67,8 @@ export default function VehicleLoadVerification({
 
 
   const [activeQtyIndex, setActiveQtyIndex] = useState<number | null>(null);
+  const [keyboardFresh, setKeyboardFresh] = useState(false);
+
 const [correctedQty, setCorrectedQty] = useState<
   Record<string, string>
 >({});
@@ -175,6 +178,8 @@ const [verifiedProducts, setVerifiedProducts] = useState<
     0,
 }));
 
+
+
 const handleCheck = async (
   item: (typeof rows)[number]
 ) => {
@@ -199,7 +204,7 @@ const handleCheck = async (
 
   const difference = actualQty - currentQty;
 
-  // Same quantity: verify without calling the server
+  // No difference: just verify
   if (difference === 0) {
     setConfirmedQty((prev) => ({
       ...prev,
@@ -221,62 +226,100 @@ const handleCheck = async (
     return;
   }
 
-  // Lower quantity: decrease adjustment will be implemented later
-  if (difference < 0) {
-    return;
-  }
-
-  // Validate route and vehicle
-  if (!routeId || !selectedRoute) {
-    toast.error("Please select a route.");
-    return;
-  }
-
+  // Vehicle is required for both loading and unloading
   if (!vehicleId || !selectedVehicle) {
     toast.error("Please select a vehicle.");
-    return;
-  }
-
-  if (!selectedRoute.salesmanId || !selectedRoute.salesmanName) {
-    toast.error("Selected route has no assigned salesman.");
     return;
   }
 
   setIsSubmitting(true);
 
   try {
-    const result = await loadVehicle({
-      routeId,
-      routeName: selectedRoute.routeName,
+    let result;
 
-      vehicleId,
-      vehicleName: selectedVehicle.name,
-      locationCode: selectedVehicle.locationCode || "",
+    if (difference > 0) {
+      // =================================
+      // INCREASE TRUCK STOCK
+      // =================================
 
-      salesmanId: selectedRoute.salesmanId,
-      salesmanName: selectedRoute.salesmanName,
+      if (!routeId || !selectedRoute) {
+        toast.error("Please select a route.");
+        return;
+      }
 
-      driverId: selectedRoute.salesmanId,
-      driverName: selectedRoute.salesmanName,
-      responsiblePerson: selectedRoute.salesmanName,
+      if (
+        !selectedRoute.salesmanId ||
+        !selectedRoute.salesmanName
+      ) {
+        toast.error("Selected route has no assigned salesman.");
+        return;
+      }
 
-      remarks: "Vehicle stock verification adjustment",
+      result = await loadVehicle({
+        routeId,
+        routeName: selectedRoute.routeName,
 
-      // Send only the difference
-      items: [
-        {
-          productId: item.productId,
-          quantity: difference,
-        },
-      ],
-    });
+        vehicleId,
+        vehicleName: selectedVehicle.name,
+        locationCode: selectedVehicle.locationCode || "",
+
+        salesmanId: selectedRoute.salesmanId,
+        salesmanName: selectedRoute.salesmanName,
+
+        driverId: selectedRoute.salesmanId,
+        driverName: selectedRoute.salesmanName,
+        responsiblePerson: selectedRoute.salesmanName,
+
+        remarks: "Vehicle stock verification adjustment",
+
+        items: [
+          {
+            productId: item.productId,
+            quantity: difference,
+          },
+        ],
+      });
+
+    } else {
+      // =================================
+      // DECREASE TRUCK STOCK
+      // =================================
+
+      result = await unloadVehicle({
+        vehicleId,
+        vehicleName: selectedVehicle.name,
+        locationCode: selectedVehicle.locationCode || "",
+
+        responsiblePerson:
+          selectedRoute?.salesmanName || "",
+
+        remarks: "Vehicle stock verification adjustment",
+
+        items: [
+          {
+            productId: item.productId,
+            quantity: Math.abs(difference),
+          },
+        ],
+      });
+    }
+
+    // =================================
+    // CHECK SERVER RESULT
+    // =================================
 
     if (!result.success) {
       toast.error(result.message);
       return;
     }
 
-    // Update factory stock
+    // =================================
+    // UPDATE FACTORY STOCK LOCALLY
+    // =================================
+
+    // Positive difference: factory stock decreases.
+    // Negative difference: factory stock increases.
+
     setFactoryData((prev) =>
       prev.map((stock) =>
         stock.productId === item.productId
@@ -288,7 +331,10 @@ const handleCheck = async (
       )
     );
 
-    // Update displayed truck quantity
+    // =================================
+    // UPDATE CONFIRMED TRUCK QUANTITY
+    // =================================
+
     setConfirmedQty((prev) => ({
       ...prev,
       [item.productId]: actualQty,
@@ -301,16 +347,21 @@ const handleCheck = async (
       return updated;
     });
 
-    // Refresh truck stock
+    // Refresh actual truck stock from Firestore
     await fetchVanStock(vehicleId);
 
-    // Mark row verified
+    // Mark product verified
     setVerification((prev) => ({
       ...prev,
       [item.productId]: "correct",
     }));
 
-    toast.success("Stock updated and verified.");
+    toast.success(
+      difference > 0
+        ? "Stock added to vehicle successfully."
+        : "Excess stock returned to factory successfully."
+    );
+
   } catch (error) {
     console.error("Vehicle stock verification error:", error);
     toast.error("Unable to update vehicle stock.");
@@ -318,6 +369,8 @@ const handleCheck = async (
     setIsSubmitting(false);
   }
 };
+
+
 
   const onSubmit = async (data: LoadVehicleFormType) => {
     if (isSubmitting) return;
@@ -709,21 +762,28 @@ const handleCheck = async (
                     <td className="p-2">
   <div className="flex items-center justify-center gap-2">
 
-    <Input
-      type="number"
-      min={0}
-      value={
-        correctedQty[item.productId] ??
-        String(item.vanQuantity)
-      }
-      onChange={(e) =>
-        setCorrectedQty((prev) => ({
-          ...prev,
-          [item.productId]: e.target.value,
-        }))
-      }
-      className="h-10 w-20 text-center font-bold bg-white"
-    />
+   
+
+
+<Input
+  type="text"
+  inputMode="none"
+  readOnly
+  value={
+    correctedQty[item.productId] ??
+    String(item.vanQuantity)
+  }
+  onClick={() => {
+    setActiveQtyIndex(index);
+    setKeyboardFresh(true);
+    setCorrectedQty((prev) => ({
+      ...prev,
+      [item.productId]: "",
+    }));
+  }}
+  className="h-10 w-20 text-center font-bold bg-white cursor-pointer"
+/>
+
 
  <Button
   type="button"
@@ -809,64 +869,75 @@ const handleCheck = async (
       </div>
 
 
-      {activeQtyIndex !== null && (
-        <div className="sticky bottom-0 z-40 w-full border-t border-gray-200 bg-white p-2 shadow-lg">
-          <div className="grid grid-cols-6 gap-1.5">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Close"].map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  if (key === "Close") {
-                    setActiveQtyIndex(null);
-                    return;
-                  }
+    
+{activeQtyIndex !== null && (
+  <div className="sticky bottom-0 z-40 w-full border-t border-gray-200 bg-white p-2 shadow-lg">
+    <div className="grid grid-cols-6 gap-1.5">
+      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Close"].map((key) => (
+        <button
+          key={key}
+          type="button"
+          onClick={() => {
+            if (key === "Close") {
+              setActiveQtyIndex(null);
+              setKeyboardFresh(false);
+              return;
+            }
 
-                  const field =
-                    `items.${activeQtyIndex}.quantity` as const;
+            const product = rows[activeQtyIndex];
 
-                  const current = String(form.getValues(field) || 0);
+            if (!product) return;
 
-                  // Delete last digit
-                  if (key === "←") {
-                    const newValue =
-                      current.length > 1
-                        ? Number(current.slice(0, -1))
-                        : 0;
+            const productId = product.productId;
 
-                    form.setValue(field, newValue, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    });
+            const current =
+              correctedQty[productId] ??
+              String(product.vanQuantity);
 
-                    return;
-                  }
+            // Delete last digit
+            if (key === "←") {
+              const newValue =
+                current.length > 1
+                  ? current.slice(0, -1)
+                  : "0";
 
-                  const maxQty =
-                    factoryData[activeQtyIndex]?.quantity ?? 0;
+              setCorrectedQty((prev) => ({
+                ...prev,
+                [productId]: newValue,
+              }));
 
-                  const value = Number(
-                    `${current === "0" ? "" : current}${key}`
-                  );
+              setKeyboardFresh(false);
+              return;
+            }
 
-                  form.setValue(field, Math.min(value, maxQty), {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                }}
-                className={`h-10 rounded-md border border-gray-200 text-lg font-bold active:bg-blue-100 ${key === "Close"
-                  ? "bg-red-50 text-red-600"
-                  : key === "←"
-                    ? "bg-orange-50 text-orange-700"
-                    : "bg-gray-50"
-                  }`}
-              >
-                {key === "Close" ? "✕" : key}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+            // First digit replaces existing quantity.
+            // Following digits are appended.
+            const value = keyboardFresh
+              ? String(key)
+              : `${current === "0" ? "" : current}${key}`;
+
+            setCorrectedQty((prev) => ({
+              ...prev,
+              [productId]: value,
+            }));
+
+            setKeyboardFresh(false);
+          }}
+          className={`h-10 rounded-md border border-gray-200 text-lg font-bold active:bg-blue-100 ${
+            key === "Close"
+              ? "bg-red-50 text-red-600"
+              : key === "←"
+                ? "bg-orange-50 text-orange-700"
+                : "bg-gray-50"
+          }`}
+        >
+          {key === "Close" ? "✕" : key}
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+
     </form>
   );
 }

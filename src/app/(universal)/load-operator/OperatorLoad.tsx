@@ -170,10 +170,10 @@ export default function LoadVehicleFormOeprator({
       return;
     }
 
-    if (!data.vehicleId) {
-      toast.error("Please select a vehicle.");
-      return;
-    }
+ if (!data.vehicleId) {
+  toast.error("Please select a vehicle before adding stock.");
+  return;
+}
 
     if (!selectedVehicle?.name) {
       toast.error("Selected vehicle not found.");
