@@ -1,14 +1,8 @@
-
 "use client";
 
-import { useState } from "react";
-import {
-  Truck,
-  ClipboardCheck,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import LoadVehicleFormOperator from "./OperatorLoad";
-import VehicleLoadVerification from "./verify/VehicleLoadVerification";
 import OperatorLoadNavigation from "./OperatorLoadNavigation";
 
 type Props = {
@@ -17,32 +11,26 @@ type Props = {
   factoryStock: any[];
 };
 
-
-
 export default function OperatorLoadTabs({
   vehicles,
   routes,
   factoryStock,
 }: Props) {
+  const router = useRouter();
 
+  const refreshData = () => {
+    router.refresh();
+  };
 
   return (
     <>
-
-      {/* Header */}
-
       <OperatorLoadNavigation />
-      
-      {/* LOAD VEHICLE */}
 
       <LoadVehicleFormOperator
         vehicles={vehicles}
         routes={routes}
         factoryStock={factoryStock}
       />
-
- 
-
     </>
   );
 }
