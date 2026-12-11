@@ -7,6 +7,7 @@ export type ProductStock = {
   name: string;
   nameL1?: string;
   nameL2?: string;
+  sortOrder?: number;
   image?: string;
   categoryId?: string;
   categoryName?: string;
@@ -41,7 +42,7 @@ export type ProductStockType = {
   id: string;
 
   stockValue: number;
-
+sortOrder?: number;
   // PRODUCT NAMES
   name: string;       // English
   nameL1?: string;     // Global Language 1
@@ -80,6 +81,7 @@ export type ProductStockType = {
 
 export type AddProductStockInput = {
   id: string;
+  sortOrder?: number;
   name: string;
   nameL1?: string;
   nameL2?: string;

@@ -26,7 +26,7 @@ export async function fetchProductsStock(): Promise<ProductStock[]> {
         name: data.name ?? "",
         nameL1: data.nameL1 ?? "",
         nameL2: data.nameL2 ?? "",
-
+        sortOrder: Number(data.sortOrder ?? 0),
         // =====================================
         // PRODUCT DETAILS
         // =====================================

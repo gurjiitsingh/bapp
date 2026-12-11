@@ -166,17 +166,53 @@ const [verifiedProducts, setVerifiedProducts] = useState<
   }, [selectedRoute, form]);
 
 
-  const vanMap = new Map(
-    vanStock.map((x) => [x.productId, x.quantity])
-  );
+//   const vanMap = new Map(
+//     vanStock.map((x) => [x.productId, x.quantity])
+//   );
 
- const rows = factoryData.map((item) => ({
-  ...item,
-  vanQuantity:
-    confirmedQty[item.productId] ??
-    vanMap.get(item.productId) ??
-    0,
-}));
+//  const rows = factoryData.map((item) => ({
+//   ...item,
+//   vanQuantity:
+//     confirmedQty[item.productId] ??
+//     vanMap.get(item.productId) ??
+//     0,
+// }));
+
+
+
+const vanMap = new Map(
+  vanStock.map((x) => [x.productId, x.quantity])
+);
+
+const rows = factoryData
+  .map((item) => ({
+    ...item,
+    vanQuantity:
+      confirmedQty[item.productId] ??
+      vanMap.get(item.productId) ??
+      0,
+  }))
+.sort((a, b) => {
+  const orderA = Number(a.sortOrder ?? 0);
+  const orderB = Number(b.sortOrder ?? 0);
+
+  // Products with sortOrder come first
+  if (orderA !== 0 && orderB === 0) return -1;
+  if (orderB !== 0 && orderA === 0) return 1;
+
+  // Both have sortOrder: ascending numeric order
+  if (orderA !== 0 && orderB !== 0) {
+    return orderA - orderB;
+  }
+
+  // Both missing sortOrder: alphabetical order
+  return (a.productName ?? "").localeCompare(
+    b.productName ?? "",
+    undefined,
+    { sensitivity: "base" }
+  );
+});
+
 
 
 

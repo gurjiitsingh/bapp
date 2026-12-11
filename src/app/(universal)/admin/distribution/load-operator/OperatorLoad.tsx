@@ -64,8 +64,7 @@ export default function LoadVehicleFormOeprator({
   routes,
 }: Props) {
 
-
-
+  console.log("MAIN STORE---------------------------", factoryStock)
 
   const form = useForm<LoadVehicleFormType>({
     defaultValues: {
@@ -112,7 +111,7 @@ export default function LoadVehicleFormOeprator({
       locationType: "TRUCK",
       locationRef: vanId,
     });
-    console.log("product stock----------------------", result)
+    console.log("Vehicle Stock----------------------", result)
     setVanStock(result);
   };
 

@@ -2,7 +2,7 @@
 "use client";
 
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import {
   TableCell,
@@ -37,6 +37,7 @@ import toast from "react-hot-toast";
 import { updateWholesalePrice } from "@/app/(universal)/action/stock-finished/finshed-products/updateWholesalePrice";
 import { updateProductStockValues } from "@/app/(universal)/action/stock-finished/repair/updateProductStockValues";
 import Image from "next/image";
+import { updateProductSortOrder } from "@/app/(universal)/action/products/productStock/updateProductSortOrder";
 
 
 
@@ -52,7 +53,13 @@ function TableRows({
 
   const [stock, setStock] = useState(item.currentStock ?? 0);
   const [avgCost, setAvgCost] = useState(item.avgCost ?? 0);
+const [sortOrder, setSortOrder] = useState(
+  item.sortOrder ?? 0
+);
 
+useEffect(() => {
+  setSortOrder(item.sortOrder ?? 0);
+}, [item.sortOrder]);
   const formattedCostPrice =
     formatCurrencyNumber(
       Number(item.sellingPrice) ?? 0,
@@ -91,7 +98,32 @@ function TableRows({
 
     toast.success("Stock updated");
   }
+async function saveSortOrder() {
+  const value = Number(sortOrder);
 
+  if (!Number.isInteger(value) || value < 0) {
+    toast.error("Enter a valid sort order");
+    setSortOrder(item.sortOrder ?? 0);
+    return;
+  }
+
+  if (value === Number(item.sortOrder ?? 0)) {
+    return;
+  }
+
+  const result = await updateProductSortOrder({
+    id: item.id,
+    sortOrder: value,
+  });
+
+  if (!result.success) {
+    toast.error(result.message);
+    setSortOrder(item.sortOrder ?? 0);
+    return;
+  }
+
+  toast.success("Sort order updated");
+}
 
   return (
     <TableRow className="hover:bg-rose-50/40 transition-all border-b border-gray-100">
@@ -133,6 +165,27 @@ function TableRows({
           </div>
         </div>
       </TableCell>
+      {/* SORT ORDER */}
+<TableCell>
+  <input
+    type="number"
+    min="0"
+    step="1"
+    value={sortOrder}
+    onChange={(e) =>
+      setSortOrder(
+        e.target.value === "" ? 0 : Number(e.target.value)
+      )
+    }
+    onBlur={saveSortOrder}
+    onKeyDown={(e) => {
+      if (e.key === "Enter") {
+        e.currentTarget.blur();
+      }
+    }}
+    className="w-20 border border-gray-300 rounded-md px-2 py-1.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-blue-400"
+  />
+</TableCell>
       <TableCell>
         {item.image && (
           <Image

@@ -59,6 +59,23 @@ export default function ListView({
     useState<string | null>(null);
 
   // FILTER
+  // useEffect(() => {
+  //   let list = [...products];
+
+  //   if (search) {
+  //     const q = search.toLowerCase();
+
+  //     list = list.filter((item) =>
+  //       item.name
+  //         ?.toLowerCase()
+  //         .includes(q)
+  //     );
+  //   }
+
+  //   setFiltered(list);
+  // }, [search, products]);
+
+  // FILTER + SORT
   useEffect(() => {
     let list = [...products];
 
@@ -66,14 +83,24 @@ export default function ListView({
       const q = search.toLowerCase();
 
       list = list.filter((item) =>
-        item.name
-          ?.toLowerCase()
-          .includes(q)
+        item.name?.toLowerCase().includes(q)
       );
     }
 
+    // Sort ascending; missing/zero values appear last.
+    list.sort((a, b) => {
+      const orderA = Number(a.sortOrder ?? 0);
+      const orderB = Number(b.sortOrder ?? 0);
+
+      if (orderA === 0 && orderB !== 0) return 1;
+      if (orderB === 0 && orderA !== 0) return -1;
+
+      return orderA - orderB;
+    });
+
     setFiltered(list);
   }, [search, products]);
+
 
   // STATS
   const totalItems = useMemo(() => {
@@ -233,8 +260,11 @@ export default function ListView({
                 <TableHead className="py-4">
                   Item
                 </TableHead>
- <TableHead>
-                 Image
+                <TableHead className="w-28">
+                  Sort Order
+                </TableHead>
+                <TableHead>
+                  Image
                 </TableHead>
                 <TableHead>
                   W Sale Price
@@ -276,9 +306,9 @@ export default function ListView({
                   Category
                 </TableHead>
 
-                {/* <TableHead className="text-right pr-5">
+                <TableHead className="text-right pr-5">
                   Actions
-                </TableHead> */}
+                </TableHead>
               </TableRow>
             </TableHeader>
 
@@ -295,7 +325,7 @@ export default function ListView({
               ) : (
                 <TableRow>
                   <td
-                    colSpan={8}
+                    colSpan={10}
                     className="text-center py-16 text-gray-400"
                   >
                     No inventory items found
@@ -308,24 +338,24 @@ export default function ListView({
       </div>
 
       <Dialog
-  open={!!editingProductId}
-  onOpenChange={(open) => {
-    if (!open) setEditingProductId(null);
-  }}
->
-  <DialogContent className="max-w-lg bg-slate-200">
-    <DialogHeader>
-      <DialogTitle>Change Product Image</DialogTitle>
-    </DialogHeader>
+        open={!!editingProductId}
+        onOpenChange={(open) => {
+          if (!open) setEditingProductId(null);
+        }}
+      >
+        <DialogContent className="max-w-lg bg-slate-200">
+          <DialogHeader>
+            <DialogTitle>Change Product Image</DialogTitle>
+          </DialogHeader>
 
-    {editingProductId && (
-      <EditProduct
-        id={editingProductId}
-        onClose={() => setEditingProductId(null)}
-      />
-    )}
-  </DialogContent>
-</Dialog>
+          {editingProductId && (
+            <EditProduct
+              id={editingProductId}
+              onClose={() => setEditingProductId(null)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

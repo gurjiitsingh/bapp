@@ -2,7 +2,7 @@ import { StorageType } from "./StorageType";
 
 export type StockLocationType = {
   id: string; // `${productId}_${locationType}_${locationRef}`
-
+  sortOrder?: number;
   productId: string;
   productMode?: string;
   // Snapshot

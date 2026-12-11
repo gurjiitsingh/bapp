@@ -230,7 +230,7 @@ export async function loadVehicle({
       // =================================================
       // 2. DETERMINE TRIP
       // =================================================
-     
+
       let tripId: string;
       let isNewTrip = false;
 
@@ -477,32 +477,32 @@ export async function loadVehicle({
         // ADD TO VEHICLE STOCK
         // ---------------------------------------------
 
-     
-await addStockLocation({
-  tx,
 
-  existing: row.van,
+        await addStockLocation({
+          tx,
 
-  productId: row.factory.productId,
-  productName: row.factory.productName,
+          existing: row.van,
 
-  nameL1: row.factory.nameL1 ?? "",
-  nameL2: row.factory.nameL2 ?? "",
-  image: row.factory.image ?? "",
+          productId: row.factory.productId,
+          productName: row.factory.productName,
 
-  sellingPrice: row.factory.sellingPrice,
-  wholesalePrice: row.factory.wholesalePrice,
-  costPrice: row.factory.costPrice,
-  avgCost: row.factory.avgCost,
+          nameL1: row.factory.nameL1 ?? "",
+          nameL2: row.factory.nameL2 ?? "",
+          image: row.factory.image ?? "",
 
-  locationType: "TRUCK",
-  locationRef: vehicleId,
-  tripId,
-  tripNo,
+          sellingPrice: row.factory.sellingPrice,
+          wholesalePrice: row.factory.wholesalePrice,
+          costPrice: row.factory.costPrice,
+          avgCost: row.factory.avgCost,
+          sortOrder: row.factory.sortOrder ?? 0,
+          locationType: "TRUCK",
+          locationRef: vehicleId,
+          tripId,
+          tripNo,
 
-  
-  quantity,
-});
+
+          quantity,
+        });
 
 
         // =================================================
@@ -706,7 +706,7 @@ await addStockLocation({
 
         tx.set(tripRef, {
 
-          id:tripId,
+          id: tripId,
           tripNo,
           tripSrNo,
           // =============================================

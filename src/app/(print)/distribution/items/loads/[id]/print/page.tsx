@@ -102,61 +102,63 @@ export default async function Page({ params }: Props) {
         </div>
 
         {/* CONSOLIDATED PRODUCT TABLE */}
-        <table className="report-table">
+      {/* CONSOLIDATED PRODUCT TABLE */}
+{/* CONSOLIDATED PRODUCT TABLE - TWO COLUMNS */}
 
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Product</th>
-              <th className="text-right">Qty</th>
-              <th className="text-right">Avg. Unit Cost</th>
-              <th className="text-right">Value</th>
-            </tr>
-          </thead>
+<table className="report-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Product</th>
+      <th className="text-right">Qty</th>
 
-          <tbody>
-            {report.items.map((item, index) => (
-              <tr key={item.id}>
-                <td>{index + 1}</td>
+      <th>#</th>
+      <th>Product</th>
+      <th className="text-right">Qty</th>
+    </tr>
+  </thead>
 
-                <td>{item.productName}</td>
+  <tbody>
+    {Array.from({
+      length: Math.ceil(report.items.length / 2),
+    }).map((_, index) => {
+      const leftItem = report.items[index];
+      const rightItem = report.items[index + 15];
 
-                <td className="text-right">
-                  {item.quantity}
-                </td>
+      return (
+        <tr key={index}>
+          {/* LEFT: First 15 items */}
+          <td>{leftItem ? index + 1 : ""}</td>
+          <td>{leftItem?.productName || ""}</td>
+          <td className="text-right">
+            {leftItem?.quantity ?? ""}
+          </td>
 
-                <td className="text-right">
-                  ₹{Number(item.unitCost).toFixed(2)}
-                </td>
+          {/* RIGHT: Next 15 items */}
+          <td>{rightItem ? index + 16 : ""}</td>
+          <td>{rightItem?.productName || ""}</td>
+          <td className="text-right">
+            {rightItem?.quantity ?? ""}
+          </td>
+        </tr>
+      );
+    })}
+  </tbody>
 
-                <td className="text-right">
-                  ₹{Number(item.lineValue).toFixed(2)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
+  <tfoot>
+    <tr>
+      <td colSpan={2}>
+        <strong>Total</strong>
+      </td>
 
-          <tfoot>
-            <tr>
-              <td colSpan={2}>
-                <strong>Total</strong>
-              </td>
+      <td className="text-right">
+        <strong>{report.totalQuantity}</strong>
+      </td>
 
-              <td className="text-right">
-                <strong>{report.totalQuantity}</strong>
-              </td>
-
-              <td></td>
-
-              <td className="text-right">
-                <strong>
-                  ₹{Number(report.totalValue).toFixed(2)}
-                </strong>
-              </td>
-            </tr>
-          </tfoot>
-
-        </table>
+      <td colSpan={3}></td>
+    </tr>
+  </tfoot>
+</table>
 
         {/* REMARKS */}
         {report.remarks.length > 0 && (
