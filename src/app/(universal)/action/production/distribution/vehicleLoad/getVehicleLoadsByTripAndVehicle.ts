@@ -5,6 +5,7 @@ import { adminDb } from "@/lib/firebaseAdmin";
 
 export type ConsolidatedVehicleLoadItemType = {
   id: string;
+  sortOrder?: number;
   productId: string;
   productName: string;
   quantity: number;

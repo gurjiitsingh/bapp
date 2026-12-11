@@ -27,6 +27,27 @@ export default async function Page({ params }: Props) {
   const { id } = await params;
 
   const report = await getVehicleLoadsByTrip(id);
+
+const sortedItems = [...(report?.items ?? [])].sort((a, b) => {
+  const orderA = Number(a.sortOrder ?? 0);
+  const orderB = Number(b.sortOrder ?? 0);
+
+  // Products with sortOrder come first
+  if (orderA !== 0 && orderB === 0) return -1;
+  if (orderB !== 0 && orderA === 0) return 1;
+
+  // Both have sortOrder
+  if (orderA !== 0 && orderB !== 0) {
+    return orderA - orderB;
+  }
+
+  // Both have no sortOrder: alphabetical
+  return (a.productName ?? "").localeCompare(
+    b.productName ?? "",
+    undefined,
+    { sensitivity: "base" }
+  );
+});
  
 
   if (!report) {
