@@ -59,6 +59,8 @@ export async function getVehicleLoadsByTrip(
   // GET TRIP DETAILS
   // =========================================
 
+console.log("tripid-----------------------",tripId)
+
   const tripSnap = await adminDb
     .collection("distributionTrips")
     .doc(tripId)
@@ -135,7 +137,7 @@ export async function getVehicleLoadsByTrip(
       };
     })
   );
-
+console.log("loadResults--------------", loadResults)
   // =========================================
   // AGGREGATE PRODUCTS FROM ALL LOADS
   // =========================================

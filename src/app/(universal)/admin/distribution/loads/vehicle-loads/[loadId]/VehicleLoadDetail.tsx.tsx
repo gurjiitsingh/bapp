@@ -76,7 +76,7 @@ export default function VehicleLoadDetail({
   data,loadId
 }: Props) {
   const { load, items } = data;
-
+console.log("item-------------------------",items)
   const totalQuantity = items.reduce(
     (sum, item) => sum + item.quantity,
     0

@@ -111,7 +111,7 @@ export default function VehicleTripAccountsClient() {
   const [handoverAmount, setHandoverAmount] = useState("");
   const [closingExpenses, setClosingExpenses] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
-  const [showAllTrips, setShowAllTrips] = useState(false);
+  const [showAllTrips, setShowAllTrips] = useState(true);
 
   const loadAccounts = useCallback(async () => {
     if (!selectedDate) return;
@@ -518,7 +518,7 @@ export default function VehicleTripAccountsClient() {
               </TableHeader> */}
 
 
-{/* <TableHeader className="bg-gray-50">
+              {/* <TableHeader className="bg-gray-50">
   <TableRow className="border-b border-gray-200 hover:bg-transparent">
     <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
       Trip
@@ -613,79 +613,79 @@ export default function VehicleTripAccountsClient() {
                         </TableCell>
 
                         {/* OPENING STOCK */}
-                 
-{/* OPENING STOCK */}
-<TableCell className="bg-blue-50 px-3 py-3 text-right">
-  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-blue-600">
-    Opening Stock
-  </div>
-  <div className="text-sm font-semibold tabular-nums text-blue-800">
-    {Number(account.openingStockQuantity ?? 0).toFixed(2)}
-  </div>
-</TableCell>
 
-{/* LOADED STOCK */}
-<TableCell className="bg-red-50 px-3 py-3 text-right">
-  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-red-600">
-    Loaded Stock
-  </div>
-  <div className="text-sm font-semibold tabular-nums text-red-800">
-    {Number(account.totalLoadedQuantity ?? 0).toFixed(2)}
-  </div>
-</TableCell>
+                        {/* OPENING STOCK */}
+                        <TableCell className="bg-blue-50 px-3 py-3 text-right">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-blue-600">
+                            Opening Stock
+                          </div>
+                          <div className="text-sm font-semibold tabular-nums text-blue-800">
+                            {Number(account.openingStockQuantity ?? 0).toFixed(2)}
+                          </div>
+                        </TableCell>
 
-{/* TOTAL STOCK */}
-<TableCell className="bg-teal-50 px-3 py-3 text-right">
-  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-teal-600">
-    Total Stock
-  </div>
-  <div className="text-sm font-bold tabular-nums text-teal-800">
-    {(
-      Number(account.openingStockQuantity ?? 0) +
-      Number(account.totalLoadedQuantity ?? 0)
-    ).toFixed(2)}
-  </div>
-</TableCell>
+                        {/* LOADED STOCK */}
+                        <TableCell className="bg-red-50 px-3 py-3 text-right">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-red-600">
+                            Loaded Stock
+                          </div>
+                          <div className="text-sm font-semibold tabular-nums text-red-800">
+                            {Number(account.totalLoadedQuantity ?? 0).toFixed(2)}
+                          </div>
+                        </TableCell>
 
-{/* REMAINING QUANTITY */}
-<TableCell className="px-3 py-3 text-right">
-  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
-    Remaining Qty
-  </div>
-  <div className="text-sm font-semibold tabular-nums text-gray-800">
-    {Number(account.remainingStockQuantity ?? 0).toFixed(2)}
-  </div>
-</TableCell>
+                        {/* TOTAL STOCK */}
+                        <TableCell className="bg-teal-50 px-3 py-3 text-right">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-teal-600">
+                            Total Stock
+                          </div>
+                          <div className="text-sm font-bold tabular-nums text-teal-800">
+                            {(
+                              Number(account.openingStockQuantity ?? 0) +
+                              Number(account.totalLoadedQuantity ?? 0)
+                            ).toFixed(2)}
+                          </div>
+                        </TableCell>
 
-{/* SOLD QUANTITY */}
-<TableCell className="bg-amber-50 px-3 py-3 text-right">
-  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
-    Sold Qty
-  </div>
-  <div className="text-sm font-semibold tabular-nums text-gray-700">
-    {Number(account.totalSoldQuantity ?? 0).toFixed(2)}
-  </div>
-</TableCell>
+                        {/* REMAINING QUANTITY */}
+                        <TableCell className="px-3 py-3 text-right">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                            Remaining Qty
+                          </div>
+                          <div className="text-sm font-semibold tabular-nums text-gray-800">
+                            {Number(account.remainingStockQuantity ?? 0).toFixed(2)}
+                          </div>
+                        </TableCell>
 
-{/* REPLACED QUANTITY */}
-<TableCell className="bg-amber-50 px-3 py-3 text-right">
-  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
-    Replaced Qty
-  </div>
-  <div className="text-sm font-semibold tabular-nums text-gray-700">
-    {Number(account.replacedQty ?? 0).toFixed(2)}
-  </div>
-</TableCell>
+                        {/* SOLD QUANTITY */}
+                        <TableCell className="bg-amber-50 px-3 py-3 text-right">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+                            Sold Qty
+                          </div>
+                          <div className="text-sm font-semibold tabular-nums text-gray-700">
+                            {Number(account.totalSoldQuantity ?? 0).toFixed(2)}
+                          </div>
+                        </TableCell>
 
-{/* RETURN QUANTITY */}
-<TableCell className="bg-orange-50 px-3 py-3 text-right">
-  <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-orange-700">
-    Return Qty
-  </div>
-  <div className="text-sm font-semibold tabular-nums text-gray-700">
-    {Number(account.totalReturnQuantity ?? 0).toFixed(2)}
-  </div>
-</TableCell>
+                        {/* REPLACED QUANTITY */}
+                        <TableCell className="bg-amber-50 px-3 py-3 text-right">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+                            Replaced Qty
+                          </div>
+                          <div className="text-sm font-semibold tabular-nums text-gray-700">
+                            {Number(account.replacedQty ?? 0).toFixed(2)}
+                          </div>
+                        </TableCell>
+
+                        {/* RETURN QUANTITY */}
+                        <TableCell className="bg-orange-50 px-3 py-3 text-right">
+                          <div className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-orange-700">
+                            Return Qty
+                          </div>
+                          <div className="text-sm font-semibold tabular-nums text-gray-700">
+                            {Number(account.totalReturnQuantity ?? 0).toFixed(2)}
+                          </div>
+                        </TableCell>
 
 
 
@@ -696,7 +696,7 @@ export default function VehicleTripAccountsClient() {
                             <span>{formatDate(account.updatedAt)}</span>
 
                             {account.status === "COMPLETED" ? (
-                              <span className="inline-flex w-fit bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
+                              <span className="inline-flex w-fit rounded-md bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
                                 {account.status}
                               </span>
                             ) : (
@@ -809,27 +809,26 @@ export default function VehicleTripAccountsClient() {
                           </div>
                         </TableCell>
 
-                       <TableCell className="px-4 py-3 bg-amber-200">
-  <div className="text-xs text-gray-500">
-    {account.cashHandoverDifference > 0
-      ? "Cash Short"
-      : account.cashHandoverDifference < 0
-      ? "Cash Excess"
-      : "Balanced"}
-  </div>
+                        <TableCell className="px-4 py-3 bg-amber-200">
+                          <div className="text-xs text-gray-500">
+                            {account.cashHandoverDifference > 0
+                              ? "Cash Short"
+                              : account.cashHandoverDifference < 0
+                                ? "Cash Excess"
+                                : "Balanced"}
+                          </div>
 
-  <div
-    className={`p-1 text-sm font-semibold ${
-      account.cashHandoverDifference > 0
-        ? "text-red-600"
-        : account.cashHandoverDifference < 0
-        ? "text-green-700"
-        : "text-gray-800"
-    }`}
-  >
-    {formatCurrency(Math.abs(account.cashHandoverDifference || 0))}
-  </div>
-</TableCell>
+                          <div
+                            className={`p-1 text-sm font-semibold ${account.cashHandoverDifference > 0
+                                ? "text-red-600"
+                                : account.cashHandoverDifference < 0
+                                  ? "text-green-700"
+                                  : "text-gray-800"
+                              }`}
+                          >
+                            {formatCurrency(Math.abs(account.cashHandoverDifference || 0))}
+                          </div>
+                        </TableCell>
 
                         <TableCell />
                       </TableRow>
@@ -941,7 +940,7 @@ export default function VehicleTripAccountsClient() {
                   try {
                     setEndingTripId(selectedTrip.tripId);
 
-                   
+
                     const result = await endVehicleTrip({
                       vehicleId: selectedTrip.vehicleId,
                       actualCashHandedOver: Number(handoverAmount),

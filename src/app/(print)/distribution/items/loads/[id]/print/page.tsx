@@ -2,7 +2,7 @@
  
 
 import { getVehicleLoadsByTrip } from "@/app/(universal)/action/production/distribution/vehicleLoad/getVehicleLoadsByTripAndVehicle";
-import AutoPrint from "./AutoPrint";
+  import AutoPrint from "./AutoPrint";
 import "./print.css";
 
 type Props = {
@@ -27,7 +27,7 @@ export default async function Page({ params }: Props) {
   const { id } = await params;
 
   const report = await getVehicleLoadsByTrip(id);
-
+console.log("log--------------------------", report)
 const sortedItems = [...(report?.items ?? [])].sort((a, b) => {
   const orderA = Number(a.sortOrder ?? 0);
   const orderB = Number(b.sortOrder ?? 0);
@@ -126,60 +126,64 @@ const sortedItems = [...(report?.items ?? [])].sort((a, b) => {
       {/* CONSOLIDATED PRODUCT TABLE */}
 {/* CONSOLIDATED PRODUCT TABLE - TWO COLUMNS */}
 
-<table className="report-table">
-  <thead>
-    <tr>
-      <th>#</th>
-      <th>Product</th>
-      <th className="text-right">Qty</th>
+{(() => {
+  const half = Math.ceil(sortedItems.length / 2);
 
-      <th>#</th>
-      <th>Product</th>
-      <th className="text-right">Qty</th>
-    </tr>
-  </thead>
+  return (
+    <table className="report-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Product</th>
+          <th className="text-right">Qty</th>
 
-  <tbody>
-    {Array.from({
-      length: Math.ceil(report.items.length / 2),
-    }).map((_, index) => {
-      const leftItem = report.items[index];
-      const rightItem = report.items[index + 15];
-
-      return (
-        <tr key={index}>
-          {/* LEFT: First 15 items */}
-          <td>{leftItem ? index + 1 : ""}</td>
-          <td>{leftItem?.productName || ""}</td>
-          <td className="text-right">
-            {leftItem?.quantity ?? ""}
-          </td>
-
-          {/* RIGHT: Next 15 items */}
-          <td>{rightItem ? index + 16 : ""}</td>
-          <td>{rightItem?.productName || ""}</td>
-          <td className="text-right">
-            {rightItem?.quantity ?? ""}
-          </td>
+          <th>#</th>
+          <th>Product</th>
+          <th className="text-right">Qty</th>
         </tr>
-      );
-    })}
-  </tbody>
+      </thead>
 
-  <tfoot>
-    <tr>
-      <td colSpan={2}>
-        <strong>Total</strong>
-      </td>
+      <tbody>
+        {Array.from({ length: half }).map((_, index) => {
+          const leftItem = sortedItems[index];
+          const rightItem = sortedItems[index + half];
 
-      <td className="text-right">
-        <strong>{report.totalQuantity}</strong>
-      </td>
+          return (
+            <tr key={index}>
+              {/* Left column */}
+              <td>{leftItem ? index + 1 : ""}</td>
+              <td>{leftItem?.productName || ""}</td>
+              <td className="text-right">
+                {leftItem?.quantity ?? ""}
+              </td>
 
-      <td colSpan={3}></td>
-    </tr>
-  </tfoot>
-</table>
+              {/* Right column */}
+              <td>{rightItem ? index + half + 1 : ""}</td>
+              <td>{rightItem?.productName || ""}</td>
+              <td className="text-right">
+                {rightItem?.quantity ?? ""}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+
+      <tfoot>
+        <tr>
+          <td colSpan={2}>
+            <strong>Total</strong>
+          </td>
+
+          <td className="text-right">
+            <strong>{report.totalQuantity}</strong>
+          </td>
+
+          <td colSpan={3}></td>
+        </tr>
+      </tfoot>
+    </table>
+  );
+})()}
 
         {/* REMARKS */}
         {report.remarks.length > 0 && (
