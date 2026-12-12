@@ -80,7 +80,7 @@ export default function TruckDeliverySale({
   const [highlightIndex, setHighlightIndex] = useState(0);
   const [showDropdown, setShowDropdown] = useState(false);
   const [activeQtyIndex, setActiveQtyIndex] = useState<number | null>(null);
-
+const [keyboardFresh, setKeyboardFresh] = useState(false);
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!showDropdown) return;
 
@@ -451,7 +451,7 @@ const finalSaleItems = isReplacement
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)}>
-      <div className="min-h-screen  w-full">
+     <div className="min-h-screen w-full pb-40">
 
 
         <div className="w-full space-y-6">
@@ -761,11 +761,10 @@ const finalSaleItems = isReplacement
           inputMode="none"
           readOnly
           value={backQty}
-          onClick={() =>
-            setActiveQtyIndex((prev) =>
-              prev === index ? null : index
-            )
-          }
+         onClick={() => {
+  setActiveQtyIndex(index);
+  setKeyboardFresh(true);
+}}
           className="h-11 text-center text-lg font-bold cursor-pointer bg-white"
         />
       </td>
@@ -805,10 +804,10 @@ const finalSaleItems = isReplacement
 
                 <div className="space-y-1">
 
-                  <p>
+                  {/* <p>
                     Products in Vehicle :
                     <strong> {rows.length}</strong>
-                  </p>
+                  </p> */}
 
                   <p>
                     Total Vehicle Qty :
@@ -834,67 +833,118 @@ const finalSaleItems = isReplacement
 
         </div>
       </div>
-      {/* ================= Custom Quantity Keypad ================= */}
+    
+    
+{/* ================= FIXED BOTTOM NUMERIC KEYBOARD ================= */}
 
-      {activeQtyIndex !== null && (
-        <div className="fixed bottom-0 left-0 right-0 z-[100] w-full border-t border-gray-200 bg-white p-2 shadow-lg">
-          <div className="grid grid-cols-6 gap-1.5 max-w-3xl mx-auto">
-            {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, "←", "X"].map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  // Close keyboard
-                  if (key === "X") {
-                    setActiveQtyIndex(null);
-                    return;
-                  }
+<div className="fixed bottom-0 left-0 right-0 z-[99999] w-full border-t border-gray-300 bg-white p-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.12)]">
 
-                  const field =
-                    `items.${activeQtyIndex}.quantity` as const;
+  {/* Keyboard status */}
+  <div className="mb-2 flex items-center justify-between px-1">
+    <span className="text-sm font-semibold text-gray-700">
+      {activeQtyIndex !== null
+        ? `Entering Back Qty: ${rows[activeQtyIndex]?.productName || ""}`
+        : "Select a Back Qty field"}
+    </span>
 
-                  const current = String(form.getValues(field) || 0);
+    {activeQtyIndex !== null && (
+      <button
+        type="button"
+        onClick={() => {
+          setActiveQtyIndex(null);
+          setKeyboardFresh(false);
+        }}
+        className="text-sm font-semibold text-red-600"
+      >
+        Done
+      </button>
+    )}
+  </div>
 
-                  // Delete last digit
-                  if (key === "←") {
-                    const newValue =
-                      current.length > 1
-                        ? Number(current.slice(0, -1))
-                        : 0;
+  <div className="grid grid-cols-6 gap-1.5 max-w-3xl mx-auto">
 
-                    form.setValue(field, newValue, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    });
+    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Close"].map((key) => (
+      <button
+        key={key}
+        type="button"
+        disabled={activeQtyIndex === null}
+        onClick={() => {
+          if (activeQtyIndex === null) return;
 
-                    return;
-                  }
+          // Close keyboard selection
+          if (key === "Close") {
+            setActiveQtyIndex(null);
+            setKeyboardFresh(false);
+            return;
+          }
 
-           const maxQty =
-  rows[activeQtyIndex]?.quantity ?? 0;
+          const field =
+            `items.${activeQtyIndex}.quantity` as const;
 
-const value = Number(
-  `${current === "0" ? "" : current}${key}`
-);
+          const current = String(
+            form.getValues(field) || 0
+          );
 
-form.setValue(field, Math.min(value, maxQty), {
-  shouldDirty: true,
-  shouldValidate: true,
-});
-                }}
-                className={`h-9 rounded-md border border-gray-200 text-lg font-bold active:bg-blue-100 ${key === "X"
-                    ? "bg-red-50 text-red-600"
-                    : key === "←"
-                      ? "bg-orange-50 text-orange-700"
-                      : "bg-gray-50"
-                  }`}
-              >
-                {key}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+          const maxQty =
+            rows[activeQtyIndex]?.quantity ?? 0;
+
+          // Clear last digit
+          if (key === "←") {
+            const newValue = keyboardFresh
+              ? 0
+              : current.length > 1
+                ? Number(current.slice(0, -1))
+                : 0;
+
+            form.setValue(
+              field,
+              Math.min(newValue, maxQty),
+              {
+                shouldDirty: true,
+                shouldValidate: true,
+              }
+            );
+
+            setKeyboardFresh(false);
+            return;
+          }
+
+          // First digit replaces existing quantity.
+          // Following digits are appended.
+          const value = Number(
+            keyboardFresh
+              ? String(key)
+              : `${current === "0" ? "" : current}${key}`
+          );
+
+          form.setValue(
+            field,
+            Math.min(value, maxQty),
+            {
+              shouldDirty: true,
+              shouldValidate: true,
+            }
+          );
+
+          setKeyboardFresh(false);
+        }}
+        className={`h-12 rounded-md border border-gray-300 text-lg font-bold text-gray-900 disabled:cursor-not-allowed disabled:opacity-40 ${
+          key === "Close"
+            ? "bg-red-100 hover:bg-red-200"
+            : key === "←"
+              ? "bg-orange-100 hover:bg-orange-200"
+              : "bg-gray-100 hover:bg-gray-200"
+        }`}
+      >
+        {key === "Close" ? "✕" : key === "←" ? "⌫" : key}
+      </button>
+    ))}
+
+  </div>
+</div>
+
+
+
     </form>
   );
 } 

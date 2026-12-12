@@ -155,35 +155,35 @@ export default function LoadVehicleFormOeprator({
   // }));
 
 
-const vanMap = new Map(
-  vanStock.map((x) => [x.productId, x.quantity])
-);
-
-const rows = factoryData
-  .map((item) => ({
-    ...item,
-    vanQuantity: vanMap.get(item.productId) ?? 0,
-  }))
-  .sort((a, b) => {
-  const orderA = Number(a.sortOrder ?? 0);
-  const orderB = Number(b.sortOrder ?? 0);
-
-  // Products with sortOrder come first
-  if (orderA !== 0 && orderB === 0) return -1;
-  if (orderB !== 0 && orderA === 0) return 1;
-
-  // Both have sortOrder: ascending numeric order
-  if (orderA !== 0 && orderB !== 0) {
-    return orderA - orderB;
-  }
-
-  // Both missing sortOrder: alphabetical order
-  return (a.productName ?? "").localeCompare(
-    b.productName ?? "",
-    undefined,
-    { sensitivity: "base" }
+  const vanMap = new Map(
+    vanStock.map((x) => [x.productId, x.quantity])
   );
-});
+
+  const rows = factoryData
+    .map((item) => ({
+      ...item,
+      vanQuantity: vanMap.get(item.productId) ?? 0,
+    }))
+    .sort((a, b) => {
+      const orderA = Number(a.sortOrder ?? 0);
+      const orderB = Number(b.sortOrder ?? 0);
+
+      // Products with sortOrder come first
+      if (orderA !== 0 && orderB === 0) return -1;
+      if (orderB !== 0 && orderA === 0) return 1;
+
+      // Both have sortOrder: ascending numeric order
+      if (orderA !== 0 && orderB !== 0) {
+        return orderA - orderB;
+      }
+
+      // Both missing sortOrder: alphabetical order
+      return (a.productName ?? "").localeCompare(
+        b.productName ?? "",
+        undefined,
+        { sensitivity: "base" }
+      );
+    });
 
 
 
@@ -203,10 +203,10 @@ const rows = factoryData
       return;
     }
 
- if (!data.vehicleId) {
-  toast.error("Please select a vehicle before adding stock.");
-  return;
-}
+    if (!data.vehicleId) {
+      toast.error("Please select a vehicle before adding stock.");
+      return;
+    }
 
     if (!selectedVehicle?.name) {
       toast.error("Selected vehicle not found.");
@@ -259,11 +259,11 @@ const rows = factoryData
         // driverId:
         //   selectedRoute.salesmanId || "",
 
-      
+
 
         driverId: data.salesmanId || "",
-driverName: selectedRoute.salesmanName || "",
-responsiblePerson: selectedRoute.salesmanName || "",
+        driverName: selectedRoute.salesmanName || "",
+        responsiblePerson: selectedRoute.salesmanName || "",
 
         // ==========================
         // OTHER
@@ -286,20 +286,20 @@ responsiblePerson: selectedRoute.salesmanName || "",
       // Update Factory Stock
       // ==========================
 
-const updatedFactoryData = factoryData.map((stock) => {
-  const loaded = items.find(
-    (i) => i.productId === stock.productId
-  );
+      const updatedFactoryData = factoryData.map((stock) => {
+        const loaded = items.find(
+          (i) => i.productId === stock.productId
+        );
 
-  if (!loaded) return stock;
+        if (!loaded) return stock;
 
-  return {
-    ...stock,
-    quantity: stock.quantity - loaded.quantity,
-  };
-});
+        return {
+          ...stock,
+          quantity: stock.quantity - loaded.quantity,
+        };
+      });
 
-setFactoryData(updatedFactoryData);
+      setFactoryData(updatedFactoryData);
 
       // ==========================
       // Update Van Stock
@@ -355,7 +355,7 @@ setFactoryData(updatedFactoryData);
 
         remarks: "",
 
-    items: updatedFactoryData.map((item) => ({
+        items: updatedFactoryData.map((item) => ({
           productId: item.productId,
           quantity: 0,
           wholesalePrice: item.wholesalePrice,
@@ -370,21 +370,19 @@ setFactoryData(updatedFactoryData);
     }
   };
 
-  const selectedItems = form.watch("items");
-
-  const totalProducts = selectedItems.filter(
-    (item) => item.quantity > 0
+  // Already loaded stock in the selected vehicle
+  const totalProducts = vanStock.filter(
+    (item) => Number(item.quantity || 0) > 0
   ).length;
 
-  const totalQuantity = selectedItems.reduce(
-    (sum, item) =>
-      sum + (item.quantity || 0),
+  const totalQuantity = vanStock.reduce(
+    (sum, item) => sum + Number(item.quantity || 0),
     0
   );
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)}>
-    <div className="min-h-screen w-full pb-24">
+      <div className="min-h-screen w-full pb-34">
 
         <div className="w-full space-y-6">
 
@@ -530,7 +528,7 @@ setFactoryData(updatedFactoryData);
                         Truck Stock
                       </th>
 
-                     <th className="text-right p-3">Load Qty</th>
+                      <th className="text-right p-3">Load Qty</th>
 
                       {/* <th className="w-16"></th> */}
 
@@ -539,67 +537,67 @@ setFactoryData(updatedFactoryData);
                   </thead>
 
                   <tbody>
-             {rows.map((item) => {
-  // Match the displayed product to its original form index.
-  const formIndex = factoryData.findIndex(
-    (stock) => stock.productId === item.productId
-  );
+                    {rows.map((item) => {
+                      // Match the displayed product to its original form index.
+                      const formIndex = factoryData.findIndex(
+                        (stock) => stock.productId === item.productId
+                      );
 
-  if (formIndex === -1) return null;
+                      if (formIndex === -1) return null;
 
-  return (
-    <tr
-      key={item.id}
-      className="
+                      return (
+                        <tr
+                          key={item.id}
+                          className="
         border-b border-zinc-200
         odd:bg-zinc-50
         even:bg-zinc-100
         hover:bg-blue-50
         transition-colors
       "
-    >
-      <td className="p-1 py-1 font-medium">
-        <div>{item.productName}</div>
-        <div>{item.nameL2}</div>
-      </td>
+                        >
+                          <td className="p-1 py-1 font-medium">
+                            <div>{item.productName}</div>
+                            <div>{item.nameL2}</div>
+                          </td>
 
-      <td className="text-center p-1 font-medium">
-        {item.image && (
-          <Image
-            className="h-15 w-15 object-cover rounded-md shadow-sm"
-            src={item.image}
-            width={100}
-            height={100}
-            alt={item.productName}
-          />
-        )}
-      </td>
+                          <td className="text-center p-1 font-medium">
+                            {item.image && (
+                              <Image
+                                className="h-15 w-15 object-cover rounded-md shadow-sm"
+                                src={item.image}
+                                width={100}
+                                height={100}
+                                alt={item.productName}
+                              />
+                            )}
+                          </td>
 
-      <td className="text-center font-semibold">
-        {item.quantity}
-      </td>
+                          <td className="text-center font-semibold">
+                            {item.quantity}
+                          </td>
 
-      <td className="text-center font-semibold">
-        {item.vanQuantity}
-      </td>
+                          <td className="text-center font-semibold">
+                            {item.vanQuantity}
+                          </td>
 
-    
-       <td className="p-2">
-  <Input
-    type="text"
-    inputMode="none"
-    readOnly
-    value={form.watch(`items.${formIndex}.quantity`) || 0}
-    onClick={() => setActiveQtyIndex(formIndex)}
-    placeholder="0"
-    className="ml-auto h-12 w-25 text-left text-lg font-bold cursor-pointer bg-white"
-  />
-      </td>
-    </tr>
-  );
-})}
 
-                  {factoryData.length === 0 && (
+                          <td className="p-2">
+                            <Input
+                              type="text"
+                              inputMode="none"
+                              readOnly
+                              value={form.watch(`items.${formIndex}.quantity`) || 0}
+                              onClick={() => setActiveQtyIndex(formIndex)}
+                              placeholder="0"
+                              className="ml-auto h-12 w-25 text-left text-lg font-bold cursor-pointer bg-white"
+                            />
+                          </td>
+                        </tr>
+                      );
+                    })}
+
+                    {factoryData.length === 0 && (
                       <tr>
                         <td
                           colSpan={5}
@@ -619,40 +617,31 @@ setFactoryData(updatedFactoryData);
 
           </Card>
 
-          {/* Summary */}
+          {/* Vehicle Stock Summary */}
+          <div className="px-1">
+            <div className="grid grid-cols-2 gap-4">
 
-          <Card className="rounded-3xl border border-gray-100 shadow-sm bg-white">
+              <div className="rounded-lg bg-blue-50 p-3">
+                <p className="text-sm font-medium text-gray-600">
+                  Loaded Products
+                </p>
+                <p className="text-2xl font-bold text-blue-700">
+                  {totalProducts}
+                </p>
+              </div>
 
-            <div className="p-6">
-
-              <div className="flex justify-between items-center">
-
-                <div className="space-y-1">
-
-                  <p>
-                    Total Products :
-                    <strong> {totalProducts}</strong>
-                  </p>
-
-                  <p>
-                    Total Quantity :
-                    <strong> {totalQuantity} Kg</strong>
-                  </p>
-
-                </div>
-
-
-
-                {/* <Button className="bg-slate-400" type="submit" size="lg">
-                  <Truck className="mr-2 h-5 w-5 " />
-                  Load Vehicle
-                </Button> */}
-
+              <div className="rounded-lg bg-green-50 p-3">
+                <p className="text-sm font-medium text-gray-600">
+                  Vehicle Stock
+                </p>
+                <p className="text-2xl font-bold text-green-700">
+                  {totalQuantity} Kg
+                </p>
               </div>
 
             </div>
+          </div>
 
-          </Card>
 
         </div>
 
@@ -661,97 +650,95 @@ setFactoryData(updatedFactoryData);
       </div>
 
 
- 
-{/* FIXED BOTTOM NUMERIC KEYBOARD */}
-<div className="fixed bottom-0 left-0 right-0 z-[99999] w-full border-t border-gray-300 bg-white p-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.12)]">
 
-  {/* Keyboard status */}
-  <div className="mb-2 flex items-center justify-between px-1">
-    <span className="text-sm font-semibold text-gray-700">
-      {activeQtyIndex !== null
-        ? `Entering quantity: ${
-            factoryData[activeQtyIndex]?.productName || ""
-          }`
-        : "Select a Load Qty field"}
-    </span>
+      {/* FIXED BOTTOM NUMERIC KEYBOARD */}
+      <div className="fixed bottom-0 left-0 right-0 z-[99999] w-full border-t border-gray-300 bg-white p-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.12)]">
 
-    {activeQtyIndex !== null && (
-      <button
-        type="button"
-        onClick={() => setActiveQtyIndex(null)}
-        className="text-sm font-semibold text-red-600"
-      >
-        Done
-      </button>
-    )}
-  </div>
+        {/* Keyboard status */}
+        <div className="mb-2 flex items-center justify-between px-1">
+          <span className="text-sm font-semibold text-gray-700">
+            {activeQtyIndex !== null
+              ? `Entering quantity: ${factoryData[activeQtyIndex]?.productName || ""
+              }`
+              : "Select a Load Qty field"}
+          </span>
 
-  <div className="grid grid-cols-6 gap-1.5">
-    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Clear"].map((key) => (
-      <button
-        key={key}
-        type="button"
-        disabled={activeQtyIndex === null}
-        onClick={() => {
-          if (activeQtyIndex === null) return;
+          {activeQtyIndex !== null && (
+            <button
+              type="button"
+              onClick={() => setActiveQtyIndex(null)}
+              className="text-sm font-semibold text-red-600"
+            >
+              Done
+            </button>
+          )}
+        </div>
 
-          const field =
-            `items.${activeQtyIndex}.quantity` as const;
+        <div className="grid grid-cols-6 gap-1.5">
+          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Clear"].map((key) => (
+            <button
+              key={key}
+              type="button"
+              disabled={activeQtyIndex === null}
+              onClick={() => {
+                if (activeQtyIndex === null) return;
 
-          const current = String(form.getValues(field) || 0);
+                const field =
+                  `items.${activeQtyIndex}.quantity` as const;
 
-          const maxQty =
-            factoryData[activeQtyIndex]?.quantity ?? 0;
+                const current = String(form.getValues(field) || 0);
 
-          // Clear quantity
-          if (key === "Clear") {
-            form.setValue(field, 0, {
-              shouldDirty: true,
-              shouldValidate: true,
-            });
-            return;
-          }
+                const maxQty =
+                  factoryData[activeQtyIndex]?.quantity ?? 0;
 
-          // Backspace
-          if (key === "←") {
-            const newValue =
-              current.length > 1
-                ? Number(current.slice(0, -1))
-                : 0;
+                // Clear quantity
+                if (key === "Clear") {
+                  form.setValue(field, 0, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
+                  return;
+                }
 
-            form.setValue(field, Math.min(newValue, maxQty), {
-              shouldDirty: true,
-              shouldValidate: true,
-            });
+                // Backspace
+                if (key === "←") {
+                  const newValue =
+                    current.length > 1
+                      ? Number(current.slice(0, -1))
+                      : 0;
 
-            return;
-          }
+                  form.setValue(field, Math.min(newValue, maxQty), {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  });
 
-          // Enter digit
-          const value = Number(
-            `${current === "0" ? "" : current}${key}`
-          );
+                  return;
+                }
 
-          form.setValue(field, Math.min(value, maxQty), {
-            shouldDirty: true,
-            shouldValidate: true,
-          });
-        }}
-        className={`h-11 rounded-md border border-gray-200 text-lg font-bold
-          ${
-            key === "Clear"
-              ? "bg-red-50 text-red-600"
-              : key === "←"
-                ? "bg-orange-50 text-orange-700"
-                : "bg-gray-50 text-gray-900"
-          }
+                // Enter digit
+                const value = Number(
+                  `${current === "0" ? "" : current}${key}`
+                );
+
+                form.setValue(field, Math.min(value, maxQty), {
+                  shouldDirty: true,
+                  shouldValidate: true,
+                });
+              }}
+              className={`h-11 rounded-md border border-gray-200 text-lg font-bold
+          ${key === "Clear"
+                  ? "bg-red-50 text-red-600"
+                  : key === "←"
+                    ? "bg-orange-50 text-orange-700"
+                    : "bg-gray-50 text-gray-900"
+                }
           disabled:opacity-40`}
-      >
-        {key === "←" ? "⌫" : key}
-      </button>
-    ))}
-  </div>
-</div>
+            >
+              {key === "←" ? "⌫" : key}
+            </button>
+          ))}
+        </div>
+      </div>
 
     </form>
   );

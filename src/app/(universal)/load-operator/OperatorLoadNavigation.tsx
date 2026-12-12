@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Truck, ClipboardCheck } from "lucide-react";
+import { Truck, ClipboardCheck, Upload, Undo2 } from "lucide-react";
 
 const tabs = [
   {
@@ -19,7 +19,7 @@ const tabs = [
    {
     href: "/load-operator/back",
     label: "Return",
-    icon: ClipboardCheck,
+   icon: Undo2,
   },
 ];
 
@@ -32,9 +32,7 @@ export default function OperatorLoadNavigation() {
         <div className="flex h-16 items-center justify-between gap-1">
 
           <div className="flex shrink-0 items-center gap-1">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
-              <Truck size={23} />
-            </div>
+           
 
             <div>
               <h1 className="text-lg font-bold tracking-tight text-slate-900 md:text-xl">
