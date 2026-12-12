@@ -7,6 +7,7 @@ import { fetchCustomer } from "@/app/(universal)/action/stock-finished/customer/
 
 import DriverTopBar from "./DriverTopBar";
 import DriverFlow from "./DriverFlow";
+import OperatorLoadNavigation from "../OperatorLoadNavigation";
 
 export default async function DriverPage() {
   const session = await auth();
@@ -28,7 +29,7 @@ export default async function DriverPage() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
 
       {/* Mobile App Top Bar */}
-      <DriverTopBar />
+      <OperatorLoadNavigation />
 
       {/* Opening Page + Sales Page */}
       <DriverFlow

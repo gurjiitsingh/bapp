@@ -502,7 +502,7 @@ setFactoryData(updatedFactoryData);
 
 
 
-            <div className="">
+            <div className="px-1">
 
               <div className="rounded-xl overflow-hidden border border-gray-200 bg-white">
 
@@ -530,9 +530,7 @@ setFactoryData(updatedFactoryData);
                         Truck Stock
                       </th>
 
-                      <th className="  p-3">
-                        Load Qty
-                      </th>
+                     <th className="text-right p-3">Load Qty</th>
 
                       {/* <th className="w-16"></th> */}
 
@@ -585,16 +583,17 @@ setFactoryData(updatedFactoryData);
         {item.vanQuantity}
       </td>
 
-      <td className="p-2">
-        <Input
-          type="text"
-          inputMode="none"
-          readOnly
-          value={form.watch(`items.${formIndex}.quantity`) || 0}
-          onClick={() => setActiveQtyIndex(formIndex)}
-          placeholder="0"
-          className="h-12 text-center text-lg font-bold cursor-pointer bg-white"
-        />
+    
+       <td className="p-2">
+  <Input
+    type="text"
+    inputMode="none"
+    readOnly
+    value={form.watch(`items.${formIndex}.quantity`) || 0}
+    onClick={() => setActiveQtyIndex(formIndex)}
+    placeholder="0"
+    className="ml-auto h-12 w-25 text-left text-lg font-bold cursor-pointer bg-white"
+  />
       </td>
     </tr>
   );
@@ -662,64 +661,98 @@ setFactoryData(updatedFactoryData);
       </div>
 
 
-      {activeQtyIndex !== null && (
-      <div className="fixed bottom-0 left-0 right-0 z-[9999] w-full border-t border-gray-200 bg-white p-2 pb-[env(safe-area-inset-bottom)] shadow-lg">
-          <div className="grid grid-cols-6 gap-1.5">
-            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Close"].map((key) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => {
-                  if (key === "Close") {
-                    setActiveQtyIndex(null);
-                    return;
-                  }
+ 
+{/* FIXED BOTTOM NUMERIC KEYBOARD */}
+<div className="fixed bottom-0 left-0 right-0 z-[99999] w-full border-t border-gray-300 bg-white p-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.12)]">
 
-                  const field =
-                    `items.${activeQtyIndex}.quantity` as const;
+  {/* Keyboard status */}
+  <div className="mb-2 flex items-center justify-between px-1">
+    <span className="text-sm font-semibold text-gray-700">
+      {activeQtyIndex !== null
+        ? `Entering quantity: ${
+            factoryData[activeQtyIndex]?.productName || ""
+          }`
+        : "Select a Load Qty field"}
+    </span>
 
-                  const current = String(form.getValues(field) || 0);
+    {activeQtyIndex !== null && (
+      <button
+        type="button"
+        onClick={() => setActiveQtyIndex(null)}
+        className="text-sm font-semibold text-red-600"
+      >
+        Done
+      </button>
+    )}
+  </div>
 
-                  // Delete last digit
-                  if (key === "←") {
-                    const newValue =
-                      current.length > 1
-                        ? Number(current.slice(0, -1))
-                        : 0;
+  <div className="grid grid-cols-6 gap-1.5">
+    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Clear"].map((key) => (
+      <button
+        key={key}
+        type="button"
+        disabled={activeQtyIndex === null}
+        onClick={() => {
+          if (activeQtyIndex === null) return;
 
-                    form.setValue(field, newValue, {
-                      shouldDirty: true,
-                      shouldValidate: true,
-                    });
+          const field =
+            `items.${activeQtyIndex}.quantity` as const;
 
-                    return;
-                  }
+          const current = String(form.getValues(field) || 0);
 
-                  const maxQty =
-                    factoryData[activeQtyIndex]?.quantity ?? 0;
+          const maxQty =
+            factoryData[activeQtyIndex]?.quantity ?? 0;
 
-                  const value = Number(
-                    `${current === "0" ? "" : current}${key}`
-                  );
+          // Clear quantity
+          if (key === "Clear") {
+            form.setValue(field, 0, {
+              shouldDirty: true,
+              shouldValidate: true,
+            });
+            return;
+          }
 
-                  form.setValue(field, Math.min(value, maxQty), {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-                }}
-                className={`h-10 rounded-md border border-gray-200 text-lg font-bold active:bg-blue-100 ${key === "Close"
-                    ? "bg-red-50 text-red-600"
-                    : key === "←"
-                      ? "bg-orange-50 text-orange-700"
-                      : "bg-gray-50"
-                  }`}
-              >
-                {key === "Close" ? "✕" : key}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
+          // Backspace
+          if (key === "←") {
+            const newValue =
+              current.length > 1
+                ? Number(current.slice(0, -1))
+                : 0;
+
+            form.setValue(field, Math.min(newValue, maxQty), {
+              shouldDirty: true,
+              shouldValidate: true,
+            });
+
+            return;
+          }
+
+          // Enter digit
+          const value = Number(
+            `${current === "0" ? "" : current}${key}`
+          );
+
+          form.setValue(field, Math.min(value, maxQty), {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+        }}
+        className={`h-11 rounded-md border border-gray-200 text-lg font-bold
+          ${
+            key === "Clear"
+              ? "bg-red-50 text-red-600"
+              : key === "←"
+                ? "bg-orange-50 text-orange-700"
+                : "bg-gray-50 text-gray-900"
+          }
+          disabled:opacity-40`}
+      >
+        {key === "←" ? "⌫" : key}
+      </button>
+    ))}
+  </div>
+</div>
+
     </form>
   );
 }

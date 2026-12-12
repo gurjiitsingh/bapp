@@ -327,7 +327,7 @@ const handleCheck = async (
       // =================================
 
       result = await unloadVehicleMob({
-        loadId:"",
+        
         vehicleId,
         vehicleName: selectedVehicle.name,
         locationCode: selectedVehicle.locationCode || "",
@@ -692,24 +692,7 @@ const handleCheck = async (
       className="h-11 w-40 text-sm"
     /> */}
 
-                {/* Add Button */}
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="h-11 bg-blue-600 hover:bg-blue-700 text-white px-5 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                      Loading...
-                    </>
-                  ) : (
-                    <>
-                      {/* <Plus className="mr-2 h-4 w-4" /> */}
-                      Add
-                    </>
-                  )}
-                </Button>
+                
 
               </div>
             </div>
@@ -729,7 +712,7 @@ const handleCheck = async (
 
 
 
-            <div className="">
+            <div className="px-1">
 
               <div className="rounded-xl overflow-hidden border border-gray-200 bg-white">
 
@@ -823,7 +806,7 @@ const handleCheck = async (
       [item.productId]: "",
     }));
   }}
-  className="h-10 w-20 text-center font-bold bg-white cursor-pointer"
+  className="h-10 w-25 text-center font-bold bg-white cursor-pointer"
 />
 
 
