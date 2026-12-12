@@ -16,6 +16,11 @@ const tabs = [
     label: "Verify",
     icon: ClipboardCheck,
   },
+   {
+    href: "/load-operator/back",
+    label: "Return",
+    icon: ClipboardCheck,
+  },
 ];
 
 export default function OperatorLoadNavigation() {
@@ -23,25 +28,25 @@ export default function OperatorLoadNavigation() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white shadow-sm">
-      <div className="mx-auto w-full max-w-[1600px] px-4 md:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-3">
+      <div className="mx-auto w-full max-w-[1600px] px-2 md:px-4 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-1">
 
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
               <Truck size={23} />
             </div>
 
             <div>
               <h1 className="text-lg font-bold tracking-tight text-slate-900 md:text-xl">
-                Vehicle Operations
+             Load
               </h1>
               <p className="text-xs text-slate-500">
-                Manage vehicle stock activities
+              Operations
               </p>
             </div>
           </div>
 
-          <nav className="flex gap-2">
+          <nav className="flex gap-1">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const active =
@@ -54,8 +59,8 @@ export default function OperatorLoadNavigation() {
                   key={tab.href}
                   href={tab.href}
                   className={`
-                    flex shrink-0 items-center gap-2
-                    rounded-lg px-4 py-2.5
+                    flex shrink-0 items-center gap-3
+                    rounded-lg px-2.5 py-2.5 
                     text-sm font-semibold transition-colors
                     ${
                       active
@@ -64,7 +69,7 @@ export default function OperatorLoadNavigation() {
                     }
                   `}
                 >
-                  <Icon size={17} />
+                  <Icon size={15} />
                   {tab.label}
                 </Link>
               );
