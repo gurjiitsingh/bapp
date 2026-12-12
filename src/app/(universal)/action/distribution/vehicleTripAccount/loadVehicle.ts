@@ -710,7 +710,7 @@ export async function loadVehicle({
           tripNo,
           tripSrNo,
           // =============================================
-          // ROUTE
+          // ROUTE 
           // =============================================
 
           routeId,

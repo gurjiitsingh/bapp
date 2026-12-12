@@ -23,6 +23,7 @@ import { getStockLocationsAll } from "@/app/(universal)/action/distribution/getS
 import toast from "react-hot-toast";
 import Image from "next/image";
 import { unloadVehicle } from "../../action/distribution/unloadVehicle";
+import { unloadVehicleMob } from "../../action/distribution/vehicleTripAccount/unloadVehicleMob";
 
 
 type RouteType = {
@@ -64,6 +65,10 @@ export default function VehicleLoadVerification({
   vehicles,
   routes,
 }: Props) {
+
+  console.log("datat-----------------",  factoryStock,
+  vehicles,
+  routes)
 
 
   const [activeQtyIndex, setActiveQtyIndex] = useState<number | null>(null);
@@ -133,7 +138,7 @@ const [verifiedProducts, setVerifiedProducts] = useState<
       locationType: "TRUCK",
       locationRef: vanId,
     });
-    console.log("product stock----------------------", result)
+    console.log("vehicle  stock----------------------", result)
     setVanStock(result);
   };
 
@@ -321,7 +326,8 @@ const handleCheck = async (
       // DECREASE TRUCK STOCK
       // =================================
 
-      result = await unloadVehicle({
+      result = await unloadVehicleMob({
+        loadId:"",
         vehicleId,
         vehicleName: selectedVehicle.name,
         locationCode: selectedVehicle.locationCode || "",
