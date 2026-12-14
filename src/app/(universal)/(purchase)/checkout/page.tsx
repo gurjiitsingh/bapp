@@ -17,20 +17,20 @@ export default async function Page() {
   }
 
   return (
-<div className="max-w-7xl m-auto grid grid-cols-1 md:grid-cols-2 gap-4">
-  {/* Left column */}
-  <div className="flex flex-col gap-3 min-w-0">
-    <SetDeliveryType />
-    <Scheduler weeklySchedule={weeklySchedule} />
-   <CheckoutAddressSection>
-  <AddressWrapper />
-</CheckoutAddressSection>
-  </div>
+    <div className="max-w-7xl z-1 px-1 md:m-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+      {/* Left column */}
+      <div className="flex flex-col gap-3 min-w-0">
+        <SetDeliveryType />
+        <Scheduler weeklySchedule={weeklySchedule} />
+        <CheckoutAddressSection>
+          <AddressWrapper />
+        </CheckoutAddressSection>
+      </div>
 
-  {/* Right column */}
-  <div className="min-w-0">
-    <CheckoutClient weeklySchedule={weeklySchedule} />
-  </div>
-</div>
+      {/* Right column */}
+      <div className="min-w-0">
+        <CheckoutClient weeklySchedule={weeklySchedule} />
+      </div>
+    </div>
   );
 }

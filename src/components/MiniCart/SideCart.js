@@ -76,6 +76,7 @@ export const SideCart = () => {
 
   return (
     <div translate="no" className="z-50">
+      
       {
         !openEmailForm && (
           <AnimatePresence mode="wait" initial={false}>

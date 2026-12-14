@@ -11,8 +11,11 @@ import Image from "next/image";
 import { useState } from "react";
 import type { TnewModifierItemSchema } from "@/lib/types/modifierItemType";
 import { IoClose } from "react-icons/io5";
-import CartButtonAdd from "@/components/AddToCart/CartButtonAdd";
-export default function Card({
+
+import CartButtonAddINDE from "@/custom/CartBottom/CartButtonAddINDE";
+import CompositCatButton from "@/custom/CartBottom/CompositCatButton";
+import CartButtonAdd from "@/custom/CartBottom/CartButtonAdd";
+export default function ProductCardHorizontical({
   product,
   variants,
   allAddOns,
@@ -172,229 +175,463 @@ export default function Card({
   });
 
   // ---------------- UI ----------------
-  return (<>
-    <div className="flex flex-col gap-2 bg-white w-full md:w-[49%] rounded-2xl shadow-sm p-3">
-      {/* PRODUCT HEADER */}
-      <div className="flex gap-4">
-        <div className="w-20 h-20 rounded-xl overflow-hidden bg-gray-100">
-          {product.image && (
-            <Image
-              src={product.image}
-              alt={product.name}
-              width={80}
-              height={80}
-              className="object-cover"
-            />
-          )}
-        </div>
-
-        <div className="flex-1">
-          <h3 className="font-semibold">{product.name}</h3>
-          <p className="text-sm text-gray-500">{product.productDesc}</p>
-          {shouldOpenPopup ? (
-            <div className="flex justify-between mt-2">
-              <div>
-                {priceDiscounted ? (
-                  <>
-                    <span className="font-bold">{priceDiscounted}</span>
-                    <span className="line-through ml-2 text-sm">
-                      {priceRegular}
-                    </span>
-                  </>
-                ) : (
-                  <span>{priceRegular}</span>
-                )}
-              </div>
-
-              <div className="bg-[#F3F2F0] px-[3px] pt-[1px] pb-[3px]  rounded-lg">
-                <button
-                  onClick={() => setIsOpen(true)}
-                  className=" w-[70px] px-1 py-1 rounded-lg bg-white font-bold text-gray-400  flex items-center justify-center"
-                >
-                  Add
-                </button>
-              </div>
 
 
-            </div>
-          ) : (
-            <div className="flex justify-between mt-2">
-              <div>
-                {priceDiscounted ? (
-                  <>
-                    <span className="font-bold">{priceDiscounted}</span>
-                    <span className="line-through ml-2 text-sm">
-                      {priceRegular}
-                    </span>
-                  </>
-                ) : (
-                  <span>{priceRegular}</span>
-                )}
-              </div>
-             <div className="flex items-center gap-2">
 
-  {/* Note - secondary */}
-  <button
-    onClick={() => {
-      setQuickNote("");
-      setSimpleNoteOpen(true);
-    }}
-    className="text-gray-500 text-xs hover:text-gray-700 transition"
-  >
-    + Note
-  </button>
+return (
+  <>
+    {/* =====================================================
+        CHHAPPAN BHOG - VERTICAL PREMIUM SWEET CARD
+    ===================================================== */}
 
-  {/* Add - primary */}
-  <CartButtonAdd
-    cartProduct={{
-      ...cartProduct,
-      note: "",
-      uniqueKey: product.id.toString(),
-    }}
-  />
-</div>
-            </div>
+    <div 
+   className="group relative flex w-full flex-col overflow-hidden
+rounded-2xl border border-[#C6A15B]
+ring-1 ring-[#D8BD82]/60
+bg-[#FFF9EF]
+shadow-[0_5px_20px_rgba(91,65,42,0.10)]
+transition-all duration-300
+hover:shadow-[0_10px_28px_rgba(91,65,42,0.17)]
+sm:w-[48%] lg:w-[31.5%]"    >
 
-          )}
+      {/* =================================================
+          PRODUCT IMAGE
+      ================================================= */}
 
-        </div>
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F5EDE4]">
+
+        {product.image ? (
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 48vw, 32vw"
+            className="object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-sm text-[#A58C82]">
+            No Image Available
+          </div>
+        )}
+
+        {/* IMAGE GRADIENT */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#493322]/35 to-transparent" />
+
+        {/* DISCOUNT BADGE */}
+        {priceDiscounted && (
+          <div className="absolute left-3 top-3 rounded-full border border-white/60 bg-[#800020] px-3 py-1.5 text-[11px] font-bold tracking-wide text-white shadow-md">
+            SPECIAL PRICE
+          </div>
+        )}
+
+        {/* PRICE LABEL */}
+        {shouldOpenPopup && (
+          <div className="absolute bottom-3 right-3 rounded-full border border-white/70 bg-white/90 px-3 py-1.5 text-[10px] font-bold text-[#800020] shadow-sm backdrop-blur-md">
+            CUSTOMIZE
+          </div>
+        )}
+
       </div>
+
+
+      {/* =================================================
+          PRODUCT DETAILS
+      ================================================= */}
+
+    <div className="flex flex-1 flex-col bg-[#F1E4D0] p-3.5 sm:p-4">
+
+        {/* PRODUCT NAME */}
+      <div className="flex flex-1 flex-col">
+
+          <h3  className="line-clamp-2 font-serif text-lg font-bold leading-snug text-[#3B0A12] sm:text-xl">
+            {product.name}
+          </h3>
+
+          {product.productDesc && (
+            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#88736D] sm:text-sm">
+              {product.productDesc}
+            </p>
+          )}
+
+        </div>
+
+
+        {/* DECORATIVE GOLD DIVIDER */}
+        <div className="my-3 flex items-center gap-2">
+          <div className="h-px flex-1 bg-gradient-to-r from-transparent via-[#C9A76A]/70 to-[#C9A76A]/70" />
+
+          <span className="text-[11px] text-[#B18A4A]">✦</span>
+
+          <div className="h-px flex-1 bg-gradient-to-l from-transparent via-[#C9A76A]/70 to-[#C9A76A]/70" />
+        </div>
+
+
+        {/* PRICE */}
+        <div className="mb-3 flex min-h-[32px] flex-wrap items-center justify-between gap-2">
+
+          <div className="flex flex-wrap items-baseline gap-x-2">
+
+            {priceDiscounted ? (
+              <>
+                <span className="text-xl font-extrabold text-[#800020]">
+                  {priceDiscounted}
+                </span>
+
+                <span className="text-xs text-[#A89890] line-through">
+                  {priceRegular}
+                </span>
+              </>
+            ) : (
+              <span className="text-xl font-extrabold text-[#800020]">
+                {priceRegular}
+              </span>
+            )}
+
+          </div>
+
+          {priceDiscounted && (
+            <span className="rounded-full bg-[#F8E8E8] px-2.5 py-1 text-[10px] font-bold text-[#800020]">
+              OFFER
+            </span>
+          )}
+
+        </div>
+
+
+        {/* =================================================
+            ACTIONS
+        ================================================= */}
+
+        <div className="mt-auto flex items-center gap-2">
+
+          {shouldOpenPopup ? (
+
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#800020] px-3 py-2.5 text-sm font-bold text-white shadow-[0_4px_10px_rgba(128,0,32,0.18)] transition-all duration-200 hover:bg-[#650019] active:scale-[0.98] touch-manipulation"
+            >
+              <span className="text-lg leading-none">+</span>
+              Choose Options
+            </button>
+
+          ) : (
+
+            <>
+              <div className="min-w-0 flex-1">
+
+                <CartButtonAdd
+                  cartProduct={{
+                    ...cartProduct,
+                    note: "",
+                    uniqueKey: product.id.toString(),
+                  }}
+                />
+
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setQuickNote("");
+                  setSimpleNoteOpen(true);
+                }}
+                title="Add special instructions"
+                aria-label="Add special instructions"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#800020]/20 bg-[#FFF9F3] text-[#800020] transition hover:bg-[#800020] hover:text-white touch-manipulation"
+              >
+                <span className="text-lg">✎</span>
+              </button>
+            </>
+
+          )}
+
+        </div>
+
+      </div>
+
     </div>
 
+
+    {/* =====================================================
+        VARIANT AND MODIFIER POPUP
+    ===================================================== */}
+
     {isOpen && (
-      <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50 p-0 rounded-xl">
+      <div
+        className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#21080F]/65 p-3 backdrop-blur-sm sm:p-4"
+        onClick={() => setIsOpen(false)}
+      >
 
-        <div className="bg-white w-[400px] max-full ">
+        <div
+          className="flex max-h-[88dvh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[#C9A76A]/35 bg-[#FFFEFC] shadow-[0_20px_70px_rgba(35,8,15,0.30)]"
+          onClick={(e) => e.stopPropagation()}
+        >
 
-          <div className="bg-white w-[400px] max-h-[75vh] overflow-y-auto rounded-xl p-4 pb-2">
-            <h2 className="text-lg font-bold mb-3">{product.name}</h2>
+          {/* HEADER */}
+          <div className="flex shrink-0 items-center justify-between border-b border-[#800020]/10 bg-[#FFF8F0] px-4 py-3.5">
+
+            <div className="min-w-0 pr-3">
+
+              <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#B18A4A]">
+                CHHAPPAN BHOG
+              </p>
+
+              <h2 className="truncate font-serif text-lg font-bold text-[#3B1019]">
+                {product.name}
+              </h2>
+
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close customization"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#800020]/10 bg-white text-[#800020] hover:bg-[#800020] hover:text-white"
+            >
+              <IoClose size={21} />
+            </button>
+
+          </div>
+
+
+          {/* SCROLLABLE CONTENT */}
+          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4">
 
             {/* VARIANTS */}
-            {productVariants.map((variant) => (
-              <label
-                key={variant.id}
-                onClick={() => setSelectedVariant(variant)}
-                className={`flex justify-between items-center p-2 rounded cursor-pointer ${selectedVariant?.id === variant.id ? "bg-gray-100" : ""
-                  }`}
-              >
+            {productVariants.length > 0 && (
 
-                <div className="flex gap-2">
-                  <input
-                    type="radio"
-                    name="size"
-                    checked={selectedVariant?.id === variant.id}
-                    onChange={() => setSelectedVariant(variant)}
-                  />
+              <div>
 
-                  <span>{variant.name}</span>
-                </div>
+                <p className="font-serif text-base font-bold text-[#3B1019]">
+                  Choose Your Pack
+                </p>
 
-                <span className="text-sm text-gray-600">
-                  {formatCurrencyNumber(
-                    variant.price ?? 0,
-                    //  settings.currency,
-                    //  settings.locale
-                  )}
-                </span>
-              </label>
-            ))}
+                <p className="mb-3 mt-1 text-xs text-[#917E76]">
+                  Select your preferred size or quantity.
+                </p>
 
-            {/* ✅ MODIFIERS HERE (INSIDE POPUP) */}
+                {productVariants.map((variant) => (
+
+                  <label
+                    key={variant.id}
+                    onClick={() => setSelectedVariant(variant)}
+                    className={`mb-2 flex cursor-pointer items-center justify-between gap-3 rounded-xl border px-3 py-3 transition ${
+                      selectedVariant?.id === variant.id
+                        ? "border-[#800020]/40 bg-[#800020]/[0.05]"
+                        : "border-[#EDE4DC] bg-white hover:border-[#C9A76A]"
+                    }`}
+                  >
+
+                    <div className="flex min-w-0 items-center gap-2.5">
+
+                      <input
+                        type="radio"
+                        name={`size-${product.id}`}
+                        checked={selectedVariant?.id === variant.id}
+                        onChange={() => setSelectedVariant(variant)}
+                        className="h-4 w-4 accent-[#800020]"
+                      />
+
+                      <span className="text-sm font-semibold text-[#4B252A]">
+                        {variant.name}
+                      </span>
+
+                    </div>
+
+                    <span className="shrink-0 text-sm font-bold text-[#800020]">
+                      {formatCurrencyNumber(variant.price ?? 0)}
+                    </span>
+
+                  </label>
+
+                ))}
+
+              </div>
+
+            )}
+
+
+            {/* MODIFIERS */}
             {productModifierGroups.length > 0 && (
-              <div className="mb-4">
-                {productModifierGroups.map((groupData) => (
-                  <div key={groupData.group.id} className="mb-3">
 
-                    <p className="font-semibold">
+              <div className="mt-4">
+
+                {productModifierGroups.map((groupData) => (
+
+                  <div
+                    key={groupData.group.id}
+                    className="mb-4 border-b border-[#EDE4DC] pb-4 last:border-0"
+                  >
+
+                    <p className="font-serif text-base font-bold text-[#3B1019]">
                       {groupData.group.name}
                     </p>
 
-                    <p className="text-xs text-gray-500">
-                      Min: {groupData.group.minSelection} | Max: {groupData.group.maxSelection}
+                    <p className="mb-2 mt-1 text-xs text-[#917E76]">
+                      Min: {groupData.group.minSelection} | Max:{" "}
+                      {groupData.group.maxSelection}
                     </p>
 
-                  {groupData.items.map((item: ModifierItem) => {
-                      const selectedItems = selectedModifiers[groupData.group.id] || [];
 
-                      const isChecked = selectedItems.some((i) => i.id === item.id);
+                    {groupData.items.map((item: ModifierItem) => {
+
+                      const selectedItems =
+                        selectedModifiers[groupData.group.id] || [];
+
+                      const isChecked = selectedItems.some(
+                        (i) => i.id === item.id
+                      );
 
                       const handleChange = () => {
+
                         setSelectedModifiers((prev) => {
-                          const prevItems = prev[groupData.group.id] || [];
+
+                          const prevItems =
+                            prev[groupData.group.id] || [];
+
                           let updated = [...prevItems];
 
                           if (groupData.group.maxSelection === 1) {
-                            updated = [item];
+
+                            updated = isChecked ? [] : [item];
+
                           } else {
-                            const exists = prevItems.some((i) => i.id === item.id);
+
+                            const exists = prevItems.some(
+                              (i) => i.id === item.id
+                            );
 
                             if (exists) {
-                              updated = prevItems.filter((i) => i.id !== item.id);
-                            } else if (prevItems.length < groupData.group.maxSelection) {
+
+                              updated = prevItems.filter(
+                                (i) => i.id !== item.id
+                              );
+
+                            } else if (
+                              prevItems.length <
+                              groupData.group.maxSelection
+                            ) {
+
                               updated.push(item);
+
                             }
+
                           }
 
                           return {
                             ...prev,
                             [groupData.group.id]: updated,
                           };
+
                         });
+
                       };
 
-                      return (
-                        <label key={item.id} className="flex justify-between items-center py-1">
-                          <span>{item.name}</span>
 
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm">+{item.price}</span>
+                      return (
+
+                        <label
+                          key={item.id}
+                          className={`mt-1 flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 ${
+                            isChecked
+                              ? "bg-[#800020]/[0.06]"
+                              : "hover:bg-[#F9F3ED]"
+                          }`}
+                        >
+
+                          <span className="min-w-0 flex-1 text-sm font-medium text-[#594044]">
+                            {item.name}
+                          </span>
+
+                          <div className="flex shrink-0 items-center gap-2.5">
+
+                            <span className="text-sm font-bold text-[#800020]">
+                              +{formatCurrencyNumber(item.price ?? 0)}
+                            </span>
 
                             <input
-                              type={groupData.group.maxSelection === 1 ? "radio" : "checkbox"}
+                              type={
+                                groupData.group.maxSelection === 1
+                                  ? "radio"
+                                  : "checkbox"
+                              }
+                              name={`modifier-${groupData.group.id}`}
                               checked={isChecked}
                               onChange={handleChange}
+                              className="h-4 w-4 accent-[#800020]"
                             />
-                          </div>
-                        </label>
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            )}
 
+                          </div>
+
+                        </label>
+
+                      );
+
+                    })}
+
+                  </div>
+
+                ))}
+
+              </div>
+
+            )}
 
           </div>
 
-          <div className="p-4">
 
-            {/* 📝 NOTE INPUT */}
-            <div className="p-0">
-              <label className="text-sm font-medium text-gray-700 my-1">
-                Add Note (optional)
-              </label>
+          {/* FIXED FOOTER */}
+          <div className="shrink-0 border-t border-[#800020]/10 bg-[#FFFCF8] px-4 pb-3 pt-3">
+          
 
-              <textarea
-                value={popupNote}
-                onChange={(e) => setPopupNote(e.target.value)}
-                placeholder="e.g. less spicy, no onion..."
-                className="w-full mt-1 p-2 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-black resize-none"
-                rows={2}
-              />
+            <label className="mb-1.5 block text-sm font-semibold text-[#4B252A]">
+              Special Instructions{" "}
+              <span className="font-normal text-[#A18D85]">
+                (optional)
+              </span>
+            </label>
+
+            <textarea
+              value={popupNote}
+              onChange={(e) => setPopupNote(e.target.value)}
+              placeholder="Any special request for your order..."
+              className="w-full resize-none rounded-xl border border-[#E8DCD2] bg-white p-2.5 text-sm text-[#4B252A] placeholder:text-[#B5A6A0] focus:border-[#800020]/50 focus:outline-none focus:ring-2 focus:ring-[#800020]/10"
+              rows={2}
+            />
+
+
+            {/* TOTAL */}
+            <div className="mt-3 flex items-center justify-between rounded-xl border border-[#C9A76A]/30 bg-[#FFF7ED] px-3.5 py-3">
+
+              <span className="text-sm font-semibold text-[#59383B]">
+                Total Amount
+              </span>
+
+              <span className="text-lg font-extrabold text-[#800020]">
+                {formatCurrencyNumber(finalPrice)}
+              </span>
+
             </div>
-            <p className="font-semibold text-right">
-              Total: {formatCurrencyNumber(finalPrice)}
-            </p>
 
-            <div className="flex items-center justify-between my-2 gap-3">
-               <button 
-    onClick={() => setIsOpen(false)}
-    className="p-2 rounded-lg bg-gray-200 hover:bg-gray-100"
-  >
-    <IoClose size={20} />
-  </button>
 
-              <div className="">
+            {/* ACTIONS */}
+            <div className="mt-3 flex items-center justify-between gap-3">
+
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Close popup"
+             className="rounded-xl border border-[#B58B4D] bg-[#765239]
+px-4 py-3 font-semibold text-[#FFF9EF]
+shadow-sm transition-all duration-200
+hover:bg-[#5F402C] hover:shadow-md"
+              >
+                <IoClose size={21} />
+              </button>
+
+              <div className="min-w-0 flex-1">
+
                 <CartButtonAdd
                   cartProduct={{
                     id: selectedVariant?.id ?? product.id,
@@ -402,9 +639,10 @@ export default function Card({
                     price: finalPrice,
                     basePrice: selectedVariant?.price ?? product.price ?? 0,
                     name: selectedVariant?.name ?? product.name,
-
                     quantity: 1,
-                    currentStock: selectedVariant?.currentStock?? product.currentStock!,
+
+                    currentStock:
+                      selectedVariant?.currentStock ?? product.currentStock!,
 
                     image: product.image,
                     categoryId: product.categoryId,
@@ -420,68 +658,93 @@ export default function Card({
                     note: popupNote,
                   }}
                 />
-              </div>
 
+              </div>
 
             </div>
 
-
           </div>
+
         </div>
-      </div >
-    )
-    }
 
-    {
-      simpleNoteOpen && (
-        <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50 p-4">
-          <div className="bg-white w-[350px] rounded-xl p-5 shadow-lg">
+      </div>
+    )}
 
-            {/* Title */}
-            <h2 className="font-semibold text-lg mb-3 text-gray-800">
-              {product.name}
-            </h2>
 
-            {/* Textarea */}
-            <textarea
-              value={quickNote}
-              onChange={(e) => setQuickNote(e.target.value)}
-              placeholder="e.g. no onion, less spicy..."
-              className="w-full border border-gray-300 rounded-lg p-2 h-24 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
-            />
+    {/* =====================================================
+        QUICK NOTE POPUP
+    ===================================================== */}
 
-            {/* Buttons */}
+    {simpleNoteOpen && (
 
-            <div className="flex justify-between items-center mt-5 gap-3">
-              {/* Cancel */}
-              <button
-                onClick={() => { setSimpleNoteOpen(false); setQuickNote(""); }}
-                className=" border border-gray-300 hover:bg-gray-100 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium transition"
-              >
-                <IoClose />
-              </button>
+      <div
+        className="fixed inset-0 z-[10000] flex items-center justify-center bg-[#21080F]/60 p-4 backdrop-blur-sm"
+        onClick={() => setSimpleNoteOpen(false)}
+      >
 
-              {/* Add to cart */}
-              <div className="">
-                <CartButtonAdd
-                  cartProduct={{
-                    ...cartProduct,
-                    note: quickNote,
-                    uniqueKey: product.id.toString() + "_" + quickNote,
-                  }}
-                />
-              </div>
+        <div
+          className="w-full max-w-[350px] rounded-2xl border border-[#C9A76A]/35 bg-[#FFFEFC] p-5 shadow-[0_20px_60px_rgba(35,8,15,0.30)]"
+          onClick={(e) => e.stopPropagation()}
+        >
 
+          <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#B18A4A]">
+            CHHAPPAN BHOG
+          </p>
+
+          <h2 className="mb-1 break-words font-serif text-lg font-bold text-[#3B1019]">
+            {product.name}
+          </h2>
+
+          <p className="mb-4 text-xs text-[#917E76]">
+            Add any special instructions for your order.
+          </p>
+
+
+          <textarea
+            value={quickNote}
+            onChange={(e) => setQuickNote(e.target.value)}
+            placeholder="Enter your special request..."
+            className="h-24 w-full resize-none rounded-xl border border-[#E8DCD2] bg-white p-3 text-sm text-[#4B252A] placeholder:text-[#B5A6A0] focus:border-[#800020]/50 focus:outline-none focus:ring-2 focus:ring-[#800020]/10"
+          />
+
+
+          <div className="mt-5 flex items-center justify-between gap-3">
+
+            <button
+              type="button"
+              onClick={() => {
+                setSimpleNoteOpen(false);
+                setQuickNote("");
+              }}
+              aria-label="Cancel note"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#800020]/15 bg-white text-[#800020] hover:bg-[#800020]/5"
+            >
+              <IoClose size={20} />
+            </button>
+
+            <div className="min-w-0 flex-1">
+
+              <CartButtonAdd
+                cartProduct={{
+                  ...cartProduct,
+                  note: quickNote,
+                  uniqueKey: product.id.toString() + "_" + quickNote,
+                }}
+              />
 
             </div>
+
           </div>
+
         </div>
-      )
-    }
 
+      </div>
 
-
+    )}
 
   </>
-  );
+);
+
+
+
 }

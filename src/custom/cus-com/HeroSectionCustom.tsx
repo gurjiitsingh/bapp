@@ -1,88 +1,123 @@
+
 "use client";
 
 import Image from "next/image";
-import { FaFire, FaStar } from "react-icons/fa";
-import { Chicle } from "next/font/google";
+import {
+  FaStar,
+  FaArrowRight,
+  FaFire,
+} from "react-icons/fa";
+import { Bree_Serif } from "next/font/google";
 import Link from "next/link";
 
-const chicle = Chicle({
+const breeSerif = Bree_Serif({
   subsets: ["latin"],
   weight: "400",
 });
 
 export default function HeroSectionCustom() {
   return (
-    <section className="relative isolate min-h-[95vh] w-full overflow-hidden">
-      {/* Background image: never intercept taps */}
+    <section className="relative isolate min-h-[60vh] w-full overflow-hidden bg-[#24170f]">
+{/*    <section className="relative isolate min-h-[50vh] w-full  mt-30 ">  */}
+      {/* Background */}
       <Image
-        src="/images/hero-15.jpg"
-        alt="Food background"
+        src="/images/hero-101.webp"
+        alt="Traditional Indian sweets and mithai"
         fill
         priority
         sizes="100vw"
-        className="pointer-events-none z-0 scale-110 object-cover"
+        className="pointer-events-none z-0 scale-105 object-cover object-center"
       />
 
-      {/* Decorative overlays: never intercept taps */}
-      <div className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(circle_at_30%_40%,rgba(0,0,0,0.2),rgba(0,0,0,0.85))]" />
+      {/* Soft edge shading - bright centre */}
+      <div className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-black/45 via-transparent to-black/10" />
 
-      <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+      <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-black/45 via-transparent to-transparent" />
 
-      <div className="pointer-events-none absolute inset-0 z-[3] bg-gradient-to-r from-black/70 via-transparent to-black/40" />
+      {/* Warm golden glow */}
+      <div className="pointer-events-none absolute -left-24 top-20 z-[3] h-80 w-80 rounded-full bg-[#ea9244]/20 blur-[100px]" />
 
-      {/* Glow accent */}
-      <div className="pointer-events-none absolute left-10 top-32 z-[4] h-72 w-72 rounded-full bg-[#ea9244]/30 blur-3xl" />
+      {/* Main Content */}
+      <div className="relative z-10 mx-auto flex min-h-[90vh] max-w-7xl items-center px-6 py-24 md:px-12">
 
-      {/* Main content */}
-      <div className="relative z-20 mx-auto flex min-h-[95vh] max-w-7xl items-center px-6 py-20 md:px-12">
         <div className="max-w-2xl text-white">
-          {/* Tag */}
-          <div className="mb-4 flex items-center gap-2 text-sm text-[#ea9244]">
-            <FaFire aria-hidden="true" />
-            <span>Trending Now</span>
-          </div>
 
-          {/* Title */}
-          <h1
-            className={`${chicle.className} mb-6 text-5xl leading-tight md:text-7xl`}
+          {/* Top Label */}
+          {/* <div className="mb-6 mt-14 inline-flex items-center gap-2 rounded-full border border-white/25 bg-black/20 px-4 py-2 text-sm font-medium tracking-wide text-[#ffbd78] backdrop-blur-sm">
+            <FaFire className="text-[#ea9244]" />
+            <span>TRADITIONAL INDIAN SWEETS</span>
+          </div> */}
+
+          {/* Main Heading */}
+          {/* <h1
+            className={`${breeSerif.className} mb-5 text-6xl leading-[1.05] tracking-wide drop-shadow-lg md:text-8xl`}
           >
-            Food App
-          </h1>
+            Chhappan
+            <span className="block text-[#ffad5c]">
+              Bhog
+            </span>
+          </h1> */}
 
-          {/* Subtitle */}
-          <p className="mb-8 max-w-lg text-sm text-white/80 md:text-base">
-            From rich curries to sizzling delights — experience food
-            that excites every bite.
-          </p>
+          {/* Decorative Line */}
+          {/* <div className="mb-6 flex items-center gap-3">
+            <div className="h-[3px] w-16 rounded-full bg-[#ea9244]" />
+            <div className="h-[3px] w-5 rounded-full bg-white/70" />
+          </div> */}
 
-          {/* Buttons: explicitly above every decorative layer */}
-          <div className="relative z-30 flex flex-wrap gap-4">
+          {/* Description */}
+          {/* <p className="mb-40  max-w-lg text-base leading-8 text-white/90 drop-shadow-md md:text-md">
+            Discover the authentic taste of India with our
+            traditional Indian mithai
+            , lovingly prepared
+            to bring sweetness to every celebration and
+            special moment.
+          </p> */}
+
+          {/* Buttons */}
+          {/* <div className="flex flex-wrap items-center gap-4">
+
             <Link
               href="/#order_now"
-              className="relative z-30 inline-flex min-h-12 touch-manipulation items-center justify-center rounded-full bg-[#ea9244] px-7 py-3 text-sm font-semibold text-white shadow-xl transition-colors hover:bg-[#ff7b00] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#ea9244]"
+              className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#ea9244] px-8 py-4 text-sm font-bold text-white shadow-xl shadow-black/20 transition-all duration-300 hover:-translate-y-1 hover:bg-[#ff7b00] hover:shadow-2xl"
             >
-              🍴 Order Now
+                Order Sweets
+              <FaArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
             </Link>
 
             <Link
               href="/menu"
-              className="relative z-30 inline-flex min-h-12 touch-manipulation items-center justify-center rounded-full border border-white/40 px-7 py-3 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full border border-white/60 bg-white/10 px-8 py-4 text-sm font-semibold text-white backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-white hover:bg-white hover:text-[#24170f]"
             >
-              Explore Menu
+              Explore Our Mithai
             </Link>
-          </div>
+
+          </div> */}
+
+          {/* Brand Tagline */}
+          {/* <div className="mt-10 flex items-center gap-3 text-sm text-white/90">
+            <div className="flex -space-x-2">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#ea9244] text-sm">
+                🍬
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#a85d32] text-sm">
+                🍯
+              </span>
+              <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#d18b42] text-sm">
+                🪔
+              </span>
+            </div>
+
+            <span>
+              Bringing India's Sweet Traditions to the UK.
+            </span>
+          </div> */}
+
         </div>
       </div>
 
-      {/* Floating card: decorative, so it must not capture touches */}
-      <div className="pointer-events-none absolute bottom-6 right-4 z-10 flex items-center gap-3 rounded-2xl bg-white/90 px-5 py-3 shadow-2xl backdrop-blur-md md:bottom-10 md:right-16">
-        <FaStar aria-hidden="true" className="shrink-0 text-yellow-500" />
+      
+    
 
-        <div className="text-sm">
-          <p className="font-semibold text-black">Top Rated Dish</p>
-          <p className="text-xs text-gray-600">Loved by customers</p>
-        </div>
-      </div>
     </section>
   );
 }

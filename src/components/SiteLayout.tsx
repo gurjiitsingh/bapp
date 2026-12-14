@@ -20,7 +20,10 @@ export default function SiteLayout({
     <Providers>
       {/* Global UI Components */}
       <BargerMenu />
-      <SideCart />
+    
+     <div className="z-80">
+       <SideCart />
+      </div> 
 
       {/* Header */}
      

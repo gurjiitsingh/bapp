@@ -1,41 +1,51 @@
+
 "use client";
+
 import Link from "next/link";
 import React from "react";
 import { useLanguage } from "@/store/LanguageContext";
 import { Cinzel, Lato, Roboto, Abel } from "next/font/google";
-// import { Montserrat, Oswald, Bebas_Neue, Anton, Poppins } from "next/font/google";
-// import { Great_Vibes, Pacifico, Dancing_Script } from "next/font/google";
 
-const cinzel = Cinzel({ subsets: ["latin"], weight: ["400", "600", "700"] });
-const lato = Lato({ subsets: ["latin"], weight: ["400", "700"] });
-const roboto = Roboto({ subsets: ["latin"], weight: ["400", "500", "700"] });
-const abel = Abel({ subsets: ["latin"], weight: "400" });
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+});
+
+const lato = Lato({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+});
+
+const roboto = Roboto({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+});
+
+const abel = Abel({
+  subsets: ["latin"],
+  weight: "400",
+});
+
 const fonts = {
   Cinzel: cinzel,
   Abel: abel,
-  // Playfair: playfair,
-  // Cormorant: cormorant,
-  // Lora: lora,
-  // Montserrat: montserrat,
-  // Oswald: oswald,
-  // Bebas: bebas,
-  // Anton: anton,
-  // GreatVibes: vibes,
-  // Pacifico: pacifico,
-  // Dancing: dancing,
   Lato: lato,
   Roboto: roboto,
-  //Poppins: poppins,
 };
 
 const fontTitle =
   fonts[process.env.NEXT_PUBLIC_FONT_TITLE as keyof typeof fonts] || cinzel;
+
 const fontDescription =
   fonts[process.env.NEXT_PUBLIC_FONT_DESCRIPTION as keyof typeof fonts] || lato;
+
 const fontPrice =
   fonts[process.env.NEXT_PUBLIC_FONT_PRICE as keyof typeof fonts] || roboto;
 
-type FooterLink = { href: string; name: string };
+type FooterLink = {
+  href: string;
+  name: string;
+};
 
 type Props = {
   outlet?: any;
@@ -44,31 +54,34 @@ type Props = {
 export default function Footer({ outlet }: Props) {
   const { TEXT, BRANDING } = useLanguage();
 
-  // Fallbacks
-const fallbackBrand = {
-  brand_name: outlet?.outletName || BRANDING?.brand_name || "",
-  poweredBy: BRANDING?.poweredBy || "Powered by",
-  poweredByUrl:
-    BRANDING?.poweredByUrl || "https://www.gstadeveloper.com",
+  // Branding fallbacks
+  const fallbackBrand = {
+    brand_name:
+      outlet?.outletName || BRANDING?.brand_name || "Chhappan Bhog",
 
-  copyright: {
-    prefix: BRANDING?.copyright?.prefix || "Copyright ©",
-    suffix:
-      BRANDING?.copyright?.suffix || "All Rights Reserved by",
+    poweredBy: BRANDING?.poweredBy || "Powered by",
 
-    // ✅ dynamic company
-    company:
-      outlet?.outletName ||
-      BRANDING?.copyright?.company ||
-      "",
-  },
-};
+    poweredByUrl:
+      BRANDING?.poweredByUrl || "https://www.gstadeveloper.com",
+
+    copyright: {
+      prefix: BRANDING?.copyright?.prefix || "Copyright ©",
+      suffix:
+        BRANDING?.copyright?.suffix || "All Rights Reserved by",
+
+      company:
+        outlet?.outletName ||
+        BRANDING?.copyright?.company ||
+        "",
+    },
+  };
 
   const fallbackText = {
-    logo_alt: TEXT?.logo_alt || "Restaurant Logo",
+    logo_alt: TEXT?.logo_alt || "Chhappan Bhog Logo",
+
     sections: {
       links: {
-        title: BRANDING?.sections?.links?.title || "Links",
+        title: BRANDING?.sections?.links?.title || "Explore",
         items: BRANDING?.sections?.links?.items || [
           { name: "Home", href: "/" },
           { name: "Menu", href: "/menu" },
@@ -78,128 +91,217 @@ const fallbackBrand = {
           { name: "Allergens", href: "/allergene" },
         ],
       },
+
       company: {
-        title: BRANDING?.sections?.company?.title || "Company",
+        title: BRANDING?.sections?.company?.title || "Information",
         items: BRANDING?.sections?.company?.items || [
           { name: "Privacy Policy", href: "/privacy" },
           { name: "Terms of Service", href: "#" },
         ],
       },
+
       social: {
-        title: BRANDING?.sections?.social?.title || "Social Media",
+        title: BRANDING?.sections?.social?.title || "Follow Us",
       },
     },
   };
-// 2B2E4A     navi dark color   d24a0f  orange
 
-const companyName =
-  outlet?.web
-    ? new URL(
-        outlet.web.startsWith("http")
-          ? outlet.web
-          : `https://${outlet.web}`
-      ).hostname
-    : outlet?.outletName || fallbackBrand.brand_name;
-    
+  // Safely get website hostname
+  const getHostname = (url?: string) => {
+    if (!url) return "";
+
+    try {
+      return new URL(
+        url.startsWith("http") ? url : `https://${url}`
+      ).hostname;
+    } catch {
+      return url;
+    }
+  };
+
+  const companyName =
+    getHostname(outlet?.web) ||
+    outlet?.outletName ||
+    fallbackBrand.brand_name;
+
+  const poweredByHostname = getHostname(fallbackBrand.poweredByUrl);
+
   return (
-    <footer className="relative pt-12 -mb-20 bg-[#ea9244] text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
-        <div className="flex flex-col md:flex-row justify-between gap-8 md:gap-1">
-          {/* Logo + Brand */}
-          <div className="w-full">
-            <div className="flex flex-col items-start  md:w-[70%] gap-1  h-fit footer-border p-2 mx-1 rounded-2xl ">
-              <div className="flex items-center justify-start rounded-full">
-                <Link href="/">
-                 <img
-  className="h-24 md:h-24"
-  src={outlet?.logo || "/logo.png"}
-  alt={fallbackText.logo_alt}
-/>
-                </Link>
-              </div>
-              <div className="flex items-center h-fit">
-                <span className={` ${fontPrice.className} self-center text-md footer-text`}>
-                  {fallbackBrand.brand_name}
-                </span>
-              </div>
+    <footer className="relative -mb-20 overflow-hidden bg-gradient-to-br from-[#260009] via-[#3B0B18] to-[#17070B] pt-16 text-[#FFF3E5] sm:pt-20">
+
+      {/* Decorative background glows */}
+      <div className="pointer-events-none absolute -left-40 -top-40 h-[400px] w-[400px] rounded-full bg-[#800020]/30 blur-[120px]" />
+      <div className="pointer-events-none absolute -bottom-40 -right-40 h-[400px] w-[400px] rounded-full bg-[#D6AD70]/10 blur-[120px]" />
+
+      <div className="relative z-10 mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
+
+        {/* Main footer content */}
+        <div className="grid grid-cols-1 gap-12 border-b border-[#D6AD70]/20 pb-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10 lg:pb-16">
+
+          {/* Brand section */}
+          <div className="lg:pr-8">
+
+            {/* Logo */}
+            <Link
+              href="/"
+              className="inline-flex items-center rounded-xl bg-white/95 px-4 py-2 transition-transform duration-300 hover:scale-[1.02]"
+            >
+              <img
+                className="h-20 w-auto max-w-[220px] object-contain"
+                src={outlet?.logo || "/logo.jpg"}
+                alt={fallbackText.logo_alt}
+              />
+            </Link>
+
+            {/* Brand name */}
+            <h3
+              className={`${fontPrice.className} mt-5 text-lg font-bold tracking-wide text-[#F1D4A5]`}
+            >
+              {fallbackBrand.brand_name}
+            </h3>
+
+            {/* Description */}
+            <p className="mt-4 max-w-sm text-sm leading-7 text-[#D6C2B9]">
+              Bringing the timeless flavours of traditional Indian sweets
+              to life's sweetest moments. Discover the joy of sharing
+              authentic mithai with the people you love.
+            </p>
+
+            {/* Decorative ornament */}
+            <div className="mt-6 flex items-center gap-3 text-[#D6AD70]">
+              <span className="h-px w-10 bg-[#D6AD70]/50" />
+              <span className="text-sm">✦</span>
+              <span className="h-px w-10 bg-[#D6AD70]/50" />
             </div>
           </div>
-          {/* Links Section */}
-          <div className="flex flex-col gap-2 w-full px-4">
-            <h3 className={`${fontTitle.className} tracking-wide text-xl font-bold uppercase pb-3`}>
+
+          {/* Explore links */}
+          <div>
+            <h3
+              className={`${fontTitle.className} mb-6 text-lg font-semibold tracking-wider text-[#F1D4A5]`}
+            >
               {fallbackText.sections.links.title}
             </h3>
-            <ul className="flex flex-col gap-1">
+
+            <ul className="space-y-3">
               {fallbackText.sections.links.items.map(
                 (item: FooterLink, idx: number) => (
-                  <li
-                    key={idx}
-                    className={`pb-1 ${
-                      idx < fallbackText.sections.links.items.length - 1
-                        ? "footer-item-border"
-                        : ""
-                    }`}
-                  >
-                    <Link href={item.href} className={`${fontDescription.className}`}>{item.name}</Link>
+                  <li key={`${item.href}-${idx}`}>
+                    <Link
+                      href={item.href}
+                      className={`${fontDescription.className} group inline-flex items-center gap-2 text-sm text-[#D6C2B9] transition-all duration-300 hover:translate-x-1 hover:text-[#F1D4A5]`}
+                    >
+                      <span className="text-[10px] text-[#D6AD70] opacity-0 transition-opacity group-hover:opacity-100">
+                        ✦
+                      </span>
+                      {item.name}
+                    </Link>
                   </li>
                 )
               )}
             </ul>
           </div>
 
-          {/* Company Section */}
-          <div className="flex flex-col gap-2 w-full px-4">
-            <h3 className={`${fontTitle.className} tracking-wide text-xl font-bold uppercase pb-3`}>
+          {/* Company links */}
+          <div>
+            <h3
+              className={`${fontTitle.className} mb-6 text-lg font-semibold tracking-wider text-[#F1D4A5]`}
+            >
               {fallbackText.sections.company.title}
             </h3>
-            <ul className="space-y-1">
+
+            <ul className="space-y-3">
               {fallbackText.sections.company.items.map(
                 (item: FooterLink, idx: number) => (
-                  <li
-                    key={idx}
-                    className={idx === 0 ? "footer-item-border pb-1" : ""}
-                  >
-                    <a rel="noopener noreferrer" className={`${fontDescription.className}`} href={item.href}>
+                  <li key={`${item.href}-${idx}`}>
+                    <Link
+                      href={item.href}
+                      className={`${fontDescription.className} group inline-flex items-center gap-2 text-sm text-[#D6C2B9] transition-all duration-300 hover:translate-x-1 hover:text-[#F1D4A5]`}
+                    >
+                      <span className="text-[10px] text-[#D6AD70] opacity-0 transition-opacity group-hover:opacity-100">
+                        ✦
+                      </span>
                       {item.name}
-                    </a>
+                    </Link>
                   </li>
                 )
               )}
             </ul>
           </div>
 
-          {/* Social Media */}
-          <div className="flex flex-col gap-2 w-full px-4">
-            <div className={`${fontTitle.className} tracking-wide text-xl font-bold uppercase pb-3`}>
+          {/* Social media */}
+          <div>
+            <h3
+              className={`${fontTitle.className} mb-6 text-lg font-semibold tracking-wider text-[#F1D4A5]`}
+            >
               {fallbackText.sections.social.title}
-            </div>
-            <div className="flex justify-start space-x-3">
-              {/* Add social media icons here */}
+            </h3>
+
+            <p className="max-w-xs text-sm leading-7 text-[#D6C2B9]">
+              Stay connected with us for sweet updates, festive
+              inspiration and delicious treats.
+            </p>
+
+            {/* Add your social media links/icons here */}
+            <div className="mt-6 flex items-center gap-3">
+              {/* Example:
+              <a
+                href="YOUR_INSTAGRAM_URL"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D6AD70]/30 bg-white/[0.06] text-[#F1D4A5] transition-all hover:border-[#D6AD70] hover:bg-[#800020]"
+              >
+                <FaInstagram />
+              </a>
+              */}
             </div>
           </div>
+
+        </div>
+
+        {/* Sweet closing message */}
+        <div className="py-8 text-center">
+          <p className="font-serif text-lg italic tracking-wide text-[#F1D4A5] sm:text-xl">
+            Sweetness in Every Celebration
+          </p>
+          <p className="mt-2 text-[10px] font-medium uppercase tracking-[0.25em] text-[#C9A99A]">
+            Made to be shared • Loved by everyone
+          </p>
+        </div>
+
+      </div>
+
+      {/* Footer bottom */}
+      <div className="relative border-t border-[#D6AD70]/20 bg-[#17050A]/70 px-5 py-5 sm:px-8">
+
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 text-center sm:flex-row sm:text-left">
+
+          {/* Powered by */}
+          <p className="text-xs text-[#C9B3A9]">
+            {fallbackBrand.poweredBy}{" "}
+            <a
+              href={fallbackBrand.poweredByUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#E8C995] transition-colors hover:text-white"
+            >
+              {poweredByHostname}
+            </a>
+          </p>
+
+          {/* Copyright */}
+          <p className="text-xs leading-6 text-[#C9B3A9]">
+            {fallbackBrand.copyright.prefix} {new Date().getFullYear()}{" "}
+            {fallbackBrand.copyright.suffix}{" "}
+            <span className="font-semibold text-[#E8C995]">
+              {companyName}
+            </span>
+          </p>
+
         </div>
       </div>
 
-      {/* Footer Bottom */}
-      <div className="footer-bg-bottom mt-12 pt-3 pb-6">
-        <div className="container mx-auto flex flex-col items-center">
-          <p className="text-md footer-text-light">
-            {fallbackBrand.poweredBy}{" "}
-          <a
-  href={fallbackBrand.poweredByUrl}
-  target="_blank"
-  rel="noopener noreferrer"
->
-              {new URL(fallbackBrand.poweredByUrl).hostname}
-            </a>
-          </p>
-          <p className="text-md footer-text-light">
-            {fallbackBrand.copyright.prefix} {new Date().getFullYear()}{" "}
-            {fallbackBrand.copyright.suffix}{" "}
-            <b>{companyName}</b>
-          </p>
-        </div>
-      </div>
     </footer>
   );
 }

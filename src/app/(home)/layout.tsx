@@ -19,6 +19,7 @@ import { getDynamicSEO } from "@/lib/seo/getSeo";
 
 
 import FooterWrapper from "@/components/FooterWrapper";
+import TopMargin from "@/custom/cus-com/TopMargin";
 
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -76,7 +77,8 @@ export default function RootLayout({
               <Modal />
 
               <div className="flex flex-col gap-0 my-0">
-                <div className="z-50">
+                <TopMargin />
+                <div className="z-80">
                   <SafeSideCart />
                 </div>
 

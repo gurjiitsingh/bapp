@@ -88,58 +88,71 @@ export default function SetDeliveryType() {
   }
 
   return (
-    <div className="w-full mt-5 mb-1 mx-2">
-      <h3 className="text-base font-semibold text-slate-800 mb-1">
-        {t.delivery.title}
-      </h3>
+ 
+<div className="mt-5 mb-1 w-full min-w-0 max-w-full px-1">
 
-      <div className="grid grid-cols-2 gap-2">
-        {options.map(({ type, label, description, Icon }) => {
-          const selected = deliveryType === type;
+  <h3 className="mb-2 text-base font-semibold text-slate-800">
+    {t.delivery.title}
+  </h3>
 
-          return (
-            <button
-              key={type}
-              type="button"
-              onClick={() => handleDeliveryTypeChange(type)}
-              aria-pressed={selected}
-              className={`relative flex flex-col items-start gap-3 rounded-xl border-2 p-4 text-left transition-all
+  <div className="grid w-full min-w-0 grid-cols-2 gap-2">
+
+    {options.map(({ type, label, description, Icon }) => {
+      const selected = deliveryType === type;
+
+      return (
+        <button
+          key={type}
+          type="button"
+          onClick={() => handleDeliveryTypeChange(type)}
+          aria-pressed={selected}
+          className={`relative flex min-w-0 w-full flex-col items-start gap-3
+            rounded-xl border-2 p-3 sm:p-4 text-left
+            transition-all duration-200
+            ${
+              selected
+                ? "border-green-500 bg-green-50 shadow-sm"
+                : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+            }`}
+        >
+
+          {/* Icon Row */}
+          <div className="flex w-full min-w-0 items-center justify-between">
+
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg
                 ${
                   selected
-                    ? "border-green-500 bg-green-50 shadow-sm"
-                    : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                    ? "bg-green-100 text-green-700"
+                    : "bg-slate-100 text-slate-600"
                 }`}
             >
-              <div className="flex w-full items-center justify-between">
-                <div
-                  className={`flex h-11 w-11 items-center justify-center rounded-lg
-                    ${
-                      selected
-                        ? "bg-green-100 text-green-700"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                >
-                  <Icon size={23} />
-                </div>
+              <Icon size={22} />
+            </div>
 
-                {selected && (
-                  <Check size={20} className="text-green-600" />
-                )}
-              </div>
+            {selected && (
+              <Check size={19} className="shrink-0 text-green-600" />
+            )}
 
-              <div>
-                <p className="text-sm font-semibold text-slate-800">
-                  {label}
-                </p>
+          </div>
 
-                <p className="mt-1 text-xs leading-5 text-slate-500">
-                  {description}
-                </p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+          {/* Text */}
+          <div className="w-full min-w-0">
+            <p className="break-words text-sm font-semibold text-slate-800">
+              {label}
+            </p>
+
+            <p className="mt-1 break-words text-xs leading-5 text-slate-500">
+              {description}
+            </p>
+          </div>
+
+        </button>
+      );
+    })}
+
+  </div>
+</div>
+
   );
 }

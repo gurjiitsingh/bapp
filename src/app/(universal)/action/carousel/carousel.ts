@@ -14,6 +14,7 @@ type UploadCarouselImageResult = | { success: true; message: string; url: string
 export type CarouselType = {
   id: string;
   image: string;
+  mobileImage?: string;
   title: string;
   description: string;
   link: string;
@@ -66,15 +67,16 @@ export async function fetchCarousels(): Promise<CarouselType[]> {
     const carousels: CarouselType[] = snapshot.docs.map((doc) => {
       const data = doc.data();
 
-      return {
-        id: doc.id,
-        image: data?.image ?? "",
-        title: data?.title ?? "",
-        description: data?.description ?? "",
-        link: data?.link ?? "",
-        sortOrder: data?.sortOrder ?? 0,
-        active: data?.active ?? true,
-      };
+     return {
+  id: doc.id,
+  image: data?.image ?? "",
+  mobileImage: data?.mobileImage ?? "",
+  title: data?.title ?? "",
+  description: data?.description ?? "",
+  link: data?.link ?? "",
+  sortOrder: data?.sortOrder ?? 0,
+  active: data?.active ?? true,
+};
     });
 
     return carousels;
@@ -171,15 +173,16 @@ export async function createCarousel(
 
     const id = randomUUID();
 
-    const carouselData: CarouselType = {
-      id,
-      image: carousel.image,
-      title: carousel.title?.trim() ?? "",
-      description: carousel.description?.trim() ?? "",
-      link: carousel.link?.trim() ?? "",
-      sortOrder: carousel.sortOrder ?? 0,
-      active: carousel.active ?? true,
-    };
+const carouselData: CarouselType = {
+  id,
+  image: carousel.image,
+  mobileImage: carousel.mobileImage?.trim() ?? "",
+  title: carousel.title?.trim() ?? "",
+  description: carousel.description?.trim() ?? "",
+  link: carousel.link?.trim() ?? "",
+  sortOrder: carousel.sortOrder ?? 0,
+  active: carousel.active ?? true,
+};
 
     await adminDb
       .collection("carousels")
@@ -249,15 +252,16 @@ export async function updateCarousel(
        UPDATE
     ----------------------------------------------------- */
 
-    await carouselRef.update({
-      image: carousel.image ?? "",
-      title: carousel.title?.trim() ?? "",
-      description: carousel.description?.trim() ?? "",
-      link: carousel.link?.trim() ?? "",
-      sortOrder: carousel.sortOrder ?? 0,
-      active: carousel.active ?? true,
-      updatedAt: new Date().toISOString(),
-    });
+await carouselRef.update({
+  image: carousel.image ?? "",
+  mobileImage: carousel.mobileImage?.trim() ?? "",
+  title: carousel.title?.trim() ?? "",
+  description: carousel.description?.trim() ?? "",
+  link: carousel.link?.trim() ?? "",
+  sortOrder: carousel.sortOrder ?? 0,
+  active: carousel.active ?? true,
+  updatedAt: new Date().toISOString(),
+});
 
     /* -----------------------------------------------------
        CACHE
@@ -313,7 +317,8 @@ export async function deleteCarousel(
 
     const data = carouselDoc.data();
 
-    const imageUrl = data?.image ?? "";
+  const imageUrl = data?.image ?? "";
+const mobileImageUrl = data?.mobileImage ?? "";
 
     /* -----------------------------------------------------
        DELETE FIRESTORE DOCUMENT FIRST
@@ -328,16 +333,23 @@ export async function deleteCarousel(
        deletion.
     ----------------------------------------------------- */
 
-    if (imageUrl) {
-      try {
-        await deleteImage(imageUrl);
-      } catch (cloudinaryError) {
-        console.error(
-          "⚠️ Cloudinary carousel image deletion failed:",
-          cloudinaryError
-        );
-      }
-    }
+const imagesToDelete = [
+  ...new Set(
+    [imageUrl, mobileImageUrl].filter(Boolean)
+  ),
+];
+
+for (const imageUrl of imagesToDelete) {
+  try {
+    await deleteImage(imageUrl);
+  } catch (cloudinaryError) {
+    console.error(
+      "⚠️ Cloudinary carousel image deletion failed:",
+      imageUrl,
+      cloudinaryError
+    );
+  }
+}
 
     /* -----------------------------------------------------
        CACHE
