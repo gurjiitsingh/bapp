@@ -1,3 +1,4 @@
+
 "use server";
 
 import admin from "firebase-admin";
@@ -34,7 +35,11 @@ export async function payCustomerDue(formData: FormData) {
     const note =
       (formData.get("note") as string)?.trim() || "";
 
-    if (!customerId || amount <= 0) {
+    if (
+      !customerId ||
+      !Number.isFinite(amount) ||
+      amount <= 0
+    ) {
       return {
         errors: {
           general: "Invalid payment data",
@@ -42,122 +47,134 @@ export async function payCustomerDue(formData: FormData) {
       };
     }
 
-    await adminDb.runTransaction(async (tx) => {
-      const accountRef = adminDb
-        .collection("customerAccounts")
-        .doc(customerId);
+    // Store the updated balance returned by the transaction.
+    const newBalance = await adminDb.runTransaction(
+      async (tx) => {
+        const accountRef = adminDb
+          .collection("customerAccounts")
+          .doc(customerId);
 
-      const accountSnap = await tx.get(accountRef);
+        const accountSnap = await tx.get(accountRef);
 
-      if (!accountSnap.exists) {
-        throw new Error("Customer account not found");
-      }
+        if (!accountSnap.exists) {
+          throw new Error("Customer account not found");
+        }
 
-      const account = accountSnap.data() || {};
+        const account = accountSnap.data() || {};
 
-      const currentBalance = Number(account.balance || 0);
+        const currentBalance = Number(account.balance || 0);
 
-      // ✅ STANDARD LOGIC (SINGLE LINE)
-      let newBalance = currentBalance - amount;
+        // Payment reduces the signed customer balance.
+        let updatedBalance = currentBalance - amount;
 
-      // rounding safety
-      newBalance = Math.round(newBalance * 100) / 100;
+        // Rounding safety.
+        updatedBalance =
+          Math.round(updatedBalance * 100) / 100;
 
-      const customerName = account.customerName || "";
+        const customerName = account.customerName || "";
 
-      // payment method split
-      let cash = 0;
-      let upi = 0;
-      let card = 0;
-      let check = 0;
-      let bankTransfer = 0;
+        // Payment method split.
+        let cash = 0;
+        let upi = 0;
+        let card = 0;
+        let check = 0;
+        let bankTransfer = 0;
 
-      if (paymentMethod === "CASH") cash = amount;
-      if (paymentMethod === "UPI") upi = amount;
-      if (paymentMethod === "CARD") card = amount;
-      if (paymentMethod === "CHEQUE") check = amount;
-      if (paymentMethod === "BANK_TRANSFER") bankTransfer = amount;
+        if (paymentMethod === "CASH") cash = amount;
+        if (paymentMethod === "UPI") upi = amount;
+        if (paymentMethod === "CARD") card = amount;
+        if (paymentMethod === "CHEQUE") check = amount;
+        if (paymentMethod === "BANK_TRANSFER") {
+          bankTransfer = amount;
+        }
 
-      // ======================================
-      // UPDATE CUSTOMER ACCOUNT
-      // ======================================
+        // ======================================
+        // UPDATE CUSTOMER ACCOUNT
+        // ======================================
 
-      tx.set(
-        accountRef,
-        {
+        tx.set(
+          accountRef,
+          {
+            customerId,
+            customerName,
+
+            totalCredit:
+              admin.firestore.FieldValue.increment(amount),
+
+            totalPaid:
+              admin.firestore.FieldValue.increment(amount),
+
+            cashPaid:
+              admin.firestore.FieldValue.increment(cash),
+
+            upiPaid:
+              admin.firestore.FieldValue.increment(upi),
+
+            cardPaid:
+              admin.firestore.FieldValue.increment(card),
+
+            checkPaid:
+              admin.firestore.FieldValue.increment(check),
+
+            bankTransferPaid:
+              admin.firestore.FieldValue.increment(bankTransfer),
+
+            // Single source of truth.
+            balance: updatedBalance,
+
+            updatedAt:
+              admin.firestore.FieldValue.serverTimestamp(),
+          },
+          { merge: true }
+        );
+
+        // ======================================
+        // CUSTOMER LEDGER
+        // ======================================
+
+        const ledgerRef = adminDb
+          .collection("customerLedger")
+          .doc();
+
+        tx.set(ledgerRef, {
+          transactionId: ledgerRef.id,
+
           customerId,
           customerName,
 
-          totalCredit:
-            admin.firestore.FieldValue.increment(amount),
+          type: "PAYMENT",
 
-          totalPaid:
-            admin.firestore.FieldValue.increment(amount),
+          totalAmount: amount,
+          paidAmount: amount,
 
-          cashPaid:
-            admin.firestore.FieldValue.increment(cash),
+          // Signed balance.
+          balance: updatedBalance,
 
-          upiPaid:
-            admin.firestore.FieldValue.increment(upi),
+          paymentMethod,
+          referenceNumber,
+          bankName,
+          paymentDate,
 
-          cardPaid:
-            admin.firestore.FieldValue.increment(card),
+          referenceType: "PAYMENT",
+          referenceId: ledgerRef.id,
 
-          checkPaid:
-            admin.firestore.FieldValue.increment(check),
+          note: note || "Customer payment",
 
-          bankTransferPaid:
-            admin.firestore.FieldValue.increment(bankTransfer),
+          createdBy: "admin",
+          source: "ADMIN",
 
-          // ✅ ONLY SOURCE OF TRUTH
-          balance: newBalance,
-
-          updatedAt:
+          createdAt:
             admin.firestore.FieldValue.serverTimestamp(),
-        },
-        { merge: true }
-      );
+        });
 
-      // ======================================
-      // CUSTOMER LEDGER
-      // ======================================
+        // Return the new balance from the transaction.
+        return updatedBalance;
+      }
+    );
 
-      const ledgerRef = adminDb
-        .collection("customerLedger")
-        .doc();
-
-      tx.set(ledgerRef, {
-        transactionId: ledgerRef.id,
-
-        customerId,
-        customerName,
-
-        type: "PAYMENT",
-
-        totalAmount: amount,
-        paidAmount: amount,
-
-        // ❌ REMOVED dueAmount & creditAmount
-
-        balance: newBalance, // signed
-
-        paymentMethod,
-        referenceNumber,
-        bankName,
-        paymentDate,
-
-        referenceType: "PAYMENT",
-        referenceId: ledgerRef.id,
-
-        note: note || "Customer payment",
-
-        createdBy: "admin",
-        source: "ADMIN",
-
-        createdAt:
-          admin.firestore.FieldValue.serverTimestamp(),
-      });
-    });
+    // ======================================
+    // REVALIDATE
+    // ======================================
 
     revalidateTag("customer-ledger", "max");
     revalidateTag("customer-accounts", "max");
@@ -166,7 +183,9 @@ export async function payCustomerDue(formData: FormData) {
     return {
       success: true,
       message: "Payment recorded",
+      newBalance,
     };
+
   } catch (error: any) {
     return {
       errors: {
@@ -176,6 +195,7 @@ export async function payCustomerDue(formData: FormData) {
     };
   }
 }
+
 
 
 

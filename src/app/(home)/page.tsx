@@ -11,7 +11,7 @@ import CategorySlider from "@/custom/slider/CategorySlider";
 import HeroSectionCustom from "@/custom/cus-com/HeroSectionCustom";
 import MithaiParallaxBanner from "@/custom/MithaiParallaxBanner";
 import SweetCelebrationSection from "@/custom/SweetCelebrationSection";
-import HeroSlider from "@/custom/cus-com/HeroSlider";
+ 
 import BrandIntroduction from "@/custom/BrandIntroduction";
 import FontComparison from "@/custom/FontComparison";
 

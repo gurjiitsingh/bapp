@@ -31,6 +31,7 @@ import { Button } from "@/components/ui/button";
 
 import { Input } from "@/components/ui/input";
 import { WholeCustomerType } from "@/lib/types/WholeSaleCustomerType";
+import { DistributionRoute } from "@/app/(universal)/action/distribution/sale-route/getRoutes";
 
 
 
@@ -38,59 +39,66 @@ import { WholeCustomerType } from "@/lib/types/WholeSaleCustomerType";
 
 type Props = {
   wholeSaleCustomer?: WholeCustomerType[];
+  routes?: DistributionRoute[];
 };
 
 export default function ListView({
   wholeSaleCustomer = [],
+  routes = [],
 }: Props) {
 
-  const [search, setSearch] =
-    useState("");
+  const [search, setSearch] = useState("");
+
+  // ALL, NO_ROUTE, or an actual route ID
+  const [selectedRouteId, setSelectedRouteId] =
+    useState("ALL");
 
   // =====================================================
   // SEARCH FILTER
   // =====================================================
 
-  const filteredwholeSaleCustomer =
-    useMemo(() => {
+// =====================================================
+// SEARCH + ROUTE FILTER
+// =====================================================
 
-      const query =
-        search.toLowerCase().trim();
+const filteredwholeSaleCustomer = useMemo(() => {
 
-      if (!query)
-        return wholeSaleCustomer;
+  const query = search.toLowerCase().trim();
 
-      return wholeSaleCustomer.filter(
-        (item) => {
+  let result = wholeSaleCustomer;
 
-          return (
-            item.companyName
-              ?.toLowerCase()
-              .includes(query) ||
+  // ROUTE FILTER
+  if (selectedRouteId === "NO_ROUTE") {
 
-            item.contactPerson
-              ?.toLowerCase()
-              .includes(query) ||
+    result = result.filter(
+      (item) => !item.routeId
+    );
 
-            item.phone
-              ?.toLowerCase()
-              .includes(query) ||
+  } else if (selectedRouteId !== "ALL") {
 
-            item.city
-              ?.toLowerCase()
-              .includes(query) ||
+    result = result.filter(
+      (item) => item.routeId === selectedRouteId
+    );
 
-            item.gstNumber
-              ?.toLowerCase()
-              .includes(query) ||
+  }
 
-            item.type
-              ?.toLowerCase()
-              .includes(query)
-          );
-        }
-      );
-    }, [wholeSaleCustomer, search]);
+  // SEARCH FILTER
+  if (!query) return result;
+
+  return result.filter((item) => {
+
+    return (
+      item.companyName?.toLowerCase().includes(query) ||
+      item.contactPerson?.toLowerCase().includes(query) ||
+      item.phone?.toLowerCase().includes(query) ||
+      item.city?.toLowerCase().includes(query) ||
+      item.gstNumber?.toLowerCase().includes(query) ||
+      item.type?.toLowerCase().includes(query)
+    );
+
+  });
+
+}, [wholeSaleCustomer, search, selectedRouteId]);
 
   // =====================================================
   // EMPTY STATE
@@ -117,35 +125,114 @@ export default function ListView({
       {/* SEARCH */}
       {/* ===================================================== */}
 
-      <div className="rounded-2xl border border-gray-100 bg-white p-4">
+  {/* ===================================================== */}
+{/* SEARCH + ROUTE FILTER */}
+{/* ===================================================== */}
 
-        <div className="relative max-w-md">
+<div className="rounded-2xl border border-gray-100 bg-white p-4">
 
-          <Search
-            size={18}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-          />
+  <div className="flex flex-col lg:flex-row gap-3">
 
-          <Input
-            placeholder="Search supplier..."
-            value={search}
-            onChange={(e) =>
-              setSearch(
-                e.target.value
-              )
-            }
-            className="pl-10 h-11 rounded-xl"
-          />
+    {/* SEARCH */}
 
-        </div>
+    <div className="relative flex-1">
 
-        <p className="text-xs text-gray-500 mt-2">
-          Showing{" "}
-          {filteredwholeSaleCustomer.length}{" "}
-          of {wholeSaleCustomer.length} wholeSaleCustomer
-        </p>
+      <Search
+        size={18}
+        className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+      />
 
-      </div>
+      <Input
+        placeholder="Search customer name, phone, city..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="pl-10 h-11 rounded-xl"
+      />
+
+    </div>
+
+
+    {/* ROUTE FILTER */}
+
+    <div className="w-full lg:w-80">
+
+      <select
+        value={selectedRouteId}
+        onChange={(e) => setSelectedRouteId(e.target.value)}
+        className="
+          h-11
+          w-full
+          rounded-xl
+          border
+          border-gray-200
+          bg-white
+          px-3
+          text-sm
+          text-gray-700
+          outline-none
+          focus:border-blue-400
+          focus:ring-2
+          focus:ring-blue-100
+        "
+      >
+
+        <option value="ALL">
+          All Customers
+        </option>
+
+        <option value="NO_ROUTE">
+          No Route - Customer Pickup
+        </option>
+
+        {routes.map((route) => (
+
+          <option
+            key={route.id}
+            value={route.id}
+          >
+            {route.routeCode} - {route.routeName}
+            {route.status === "INACTIVE" ? " (Inactive)" : ""}
+          </option>
+
+        ))}
+
+      </select>
+
+    </div>
+
+  </div>
+
+
+  {/* RESULT COUNT */}
+
+  <div className="flex flex-wrap items-center justify-between gap-2 mt-3">
+
+    <p className="text-xs text-gray-500">
+      Showing{" "}
+      <span className="font-semibold text-gray-800">
+        {filteredwholeSaleCustomer.length}
+      </span>{" "}
+      of {wholeSaleCustomer.length} customers
+    </p>
+
+    {selectedRouteId !== "ALL" || search ? (
+
+      <button
+        type="button"
+        onClick={() => {
+          setSelectedRouteId("ALL");
+          setSearch("");
+        }}
+        className="text-xs font-semibold text-blue-600 hover:text-blue-800"
+      >
+        Clear Filters
+      </button>
+
+    ) : null}
+
+  </div>
+
+</div>
 
       {/* ===================================================== */}
       {/* TABLE */}

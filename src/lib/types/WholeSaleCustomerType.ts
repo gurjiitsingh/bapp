@@ -20,6 +20,8 @@ export type WholeCustomerType = {
   companyName: string;
   contactPerson: string;
 
+   routeId?: string;
+  routeName?: string;
   // Contact
   phone: string;
   email?: string;
@@ -59,6 +61,9 @@ export const WholeCustomerSchema =
       .string()
       .min(2, "Contact person is required")
       .max(100),
+
+
+      routeId: z.string().optional(),
 
     phone: z
       .string()

@@ -24,6 +24,9 @@ export async function addWholeSaleCutomer(
         ) as string
       )?.trim() || "";
 
+      const routeId =
+  (formData.get("routeId") as string)?.trim() || "";
+
     const phone =
       (
         formData.get(
@@ -137,6 +140,36 @@ export async function addWholeSaleCutomer(
       };
        }
 
+
+       let routeName = "";
+
+if (routeId) {
+  const routeDoc = await adminDb
+    .collection("distributionRoutes")
+    .doc(routeId)
+    .get();
+
+  if (!routeDoc.exists) {
+    return {
+      errors: {
+        routeId: "Selected route does not exist",
+      },
+    };
+  }
+
+  const routeData = routeDoc.data();
+
+  if (routeData?.status !== "ACTIVE") {
+    return {
+      errors: {
+        routeId: "Selected route is inactive",
+      },
+    };
+  }
+
+  routeName = routeData.routeName || "";
+}
+
     const companyNameLower =
       companyName.toLowerCase();
 
@@ -166,7 +199,8 @@ export async function addWholeSaleCutomer(
     }
       const data = {
       companyName,
-      
+      routeId: routeId || "",
+routeName: routeName || "",
       companyNameLower,
           contactPerson,
              phone,

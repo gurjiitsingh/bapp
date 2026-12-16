@@ -10,14 +10,17 @@ import { Button } from "@/components/ui/button";
 //import { addSupplier } from "@/app/(universal)/action/stock-finished/ItemSupplier/addSupplier";
 import { TWholeCustomerSchema, WholeCustomerSchema } from "@/lib/types/WholeSaleCustomerType";
 import { addWholeSaleCutomer } from "@/app/(universal)/action/stock-finished/customer/addWholeSaleCutomer";
+import { DistributionRoute } from "@/app/(universal)/action/distribution/sale-route/getRoutes";
 
 
 
 
 
-// import { addSupplier } from "../addSupplier";
+type Props = {
+  routes: DistributionRoute[];
+};
 
-const NewWholeSaleCutomerForm = () => {
+const NewWholeSaleCutomerForm = ({ routes }: Props) => {
   const [isSubmitting, setIsSubmitting] =
     useState(false);
 
@@ -36,7 +39,7 @@ const NewWholeSaleCutomerForm = () => {
       defaultValues: {
         companyName: "",
         contactPerson: "",
-
+routeId: "",
         phone: "",
         email: "",
 
@@ -198,6 +201,66 @@ const NewWholeSaleCutomerForm = () => {
             </div>
           </div>
 
+
+                    {/* Distribution Route */}
+<div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
+
+  <div className="flex items-center gap-3 mb-4">
+    <div className="h-10 w-10 rounded-xl bg-blue-50 flex items-center justify-center">
+      <span className="text-blue-600 text-lg">↗</span>
+    </div>
+
+    <div>
+      <h2 className="text-lg font-semibold text-gray-800">
+        Distribution Route
+      </h2>
+
+      <p className="text-xs text-gray-500">
+        Optional customer delivery assignment
+      </p>
+    </div>
+  </div>
+
+  <label className="label-style-4">
+    Select Route
+  </label>
+
+  <select
+    {...register("routeId")}
+    className="input-style-4 mt-1"
+  >
+    <option value="">
+      No Route - Customer Self Pickup
+    </option>
+
+    {routes.map((route) => (
+      <option key={route.id} value={route.id}>
+        {route.routeCode} - {route.routeName}
+        {route.salesmanName
+          ? ` (${route.salesmanName})`
+          : ""}
+      </option>
+    ))}
+  </select>
+
+  <p className="text-xs text-gray-500 mt-2">
+    Leave this blank if the customer collects goods
+    themselves or does not belong to any distribution route.
+  </p>
+
+  {errors.routeId && (
+    <p className="text-xs text-red-500 mt-1">
+      {errors.routeId.message}
+    </p>
+  )}
+
+  {routes.length === 0 && (
+    <p className="text-xs text-orange-600 mt-2">
+      No active routes available. You can still create this customer.
+    </p>
+  )}
+</div>
+
           {/* Contact Information */}
           <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">
             <h2 className="text-lg font-semibold text-gray-800 mb-4">
@@ -241,6 +304,8 @@ const NewWholeSaleCutomerForm = () => {
               </div>
             </div>
           </div>
+
+
 
           {/* Address */}
           <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-5">

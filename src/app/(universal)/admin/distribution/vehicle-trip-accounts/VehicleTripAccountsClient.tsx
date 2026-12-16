@@ -457,118 +457,7 @@ export default function VehicleTripAccountsClient() {
         <div className="overflow-hidden border border-gray-200 bg-white shadow-sm">
           <div className="overflow-x-auto">
             <Table>
-              {/* <TableHeader className="bg-gray-50">
-                <TableRow className="border-b border-gray-200 hover:bg-transparent">
-                  <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Trip
-                  </TableHead>
 
-                  <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Vehicle
-                  </TableHead>
-
-                  <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Route
-                  </TableHead>
-
-                  <TableHead
-                    colSpan={3}
-                    className="border-b border-gray-200 bg-blue-50 px-4 py-3 text-center text-xs font-bold uppercase tracking-wide text-blue-800"
-                  >
-                    Total Stock
-                  </TableHead>
-                  <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Remaining Qty
-                  </TableHead>
-                  <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Sold Qty
-                  </TableHead>
-                  <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Replaced Qty
-                  </TableHead>
-
-                  <TableHead rowSpan={2} className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Return Qty
-                  </TableHead>
-
-
-
-                  <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Last Updated
-                  </TableHead>
-
-                  <TableHead rowSpan={2} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-                    Action
-                  </TableHead>
-                </TableRow>
-
-                <TableRow className="border-b border-gray-200 hover:bg-transparent">
-                  <TableHead className="bg-blue-50 px-4 py-3 text-right text-xs font-semibold text-blue-800">
-                    Opening Stock
-                  </TableHead>
-
-                  <TableHead className="bg-red-50 px-4 py-3 text-right text-xs font-semibold text-red-800">
-                    Loaded Stock
-                  </TableHead>
-
-                  <TableHead className="bg-teal-50 px-4 py-3 text-right text-xs font-semibold text-teal-800">
-                    Total Stock Qty
-                  </TableHead>
-                </TableRow>
-              </TableHeader> */}
-
-
-              {/* <TableHeader className="bg-gray-50">
-  <TableRow className="border-b border-gray-200 hover:bg-transparent">
-    <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-      Trip
-    </TableHead>
-
-    <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-      Vehicle
-    </TableHead>
-
-    <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-      Route
-    </TableHead>
-
-    <TableHead className="bg-blue-50 px-4 py-3 text-right text-xs font-semibold text-blue-800">
-      Opening Stock
-    </TableHead>
-
-    <TableHead className="bg-red-50 px-4 py-3 text-right text-xs font-semibold text-red-800">
-      Loaded Stock
-    </TableHead>
-
-    <TableHead className="bg-teal-50 px-4 py-3 text-right text-xs font-semibold text-teal-800">
-      Total Stock
-    </TableHead>
-
-    <TableHead className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-      Remaining Qty
-    </TableHead>
-
-    <TableHead className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-      Sold Qty
-    </TableHead>
-
-    <TableHead className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-      Replaced Qty
-    </TableHead>
-
-    <TableHead className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
-      Return Qty
-    </TableHead>
-
-    <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-      Last Updated
-    </TableHead>
-
-    <TableHead className="px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500">
-      Action
-    </TableHead>
-  </TableRow>
-</TableHeader> */}
 
 
               <TableBody>
@@ -692,26 +581,41 @@ export default function VehicleTripAccountsClient() {
 
                         {/* LAST UPDATED */}
                         <TableCell className="whitespace-nowrap px-4 py-4 text-xs text-gray-500">
-                          <div className="flex flex-col gap-2">
-                            <span>{formatDate(account.updatedAt)}</span>
+                          <div className="flex items-center">
+                            <div className="flex flex-col gap-2">
+                              <span>{formatDate(account.updatedAt)}</span>
 
-                            {account.status === "COMPLETED" ? (
-                              <span className="inline-flex w-fit rounded-md bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
-                                {account.status}
-                              </span>
-                            ) : (
-                              <Button
-                                className="bg-slate-400 text-white"
-                                variant="destructive"
-                                size="sm"
-                                onClick={() => {
-                                  setSelectedTrip(account);
-                                  setHandoverAmount("");
-                                }}
-                              >
-                                End Trip
-                              </Button>
-                            )}
+                              {account.status === "COMPLETED" ? (
+                                <span className="inline-flex w-fit rounded-md bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                                  {account.status}
+                                </span>
+                              ) : (
+                                <Button
+                                  className="bg-slate-400 text-white"
+                                  variant="destructive"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedTrip(account);
+                                    setHandoverAmount("");
+                                  }}
+                                >
+                                  End Trip
+                                </Button>
+                              )}
+                            </div>
+                            <div className="flex flex-col items-center">
+                              <span className="mb-7"> </span>
+                              {account.routeId && (
+                                <Button variant="outline" size="sm" className="px-1 py-1" asChild>
+                                  <Link
+                                    href={`/admin/stock-finished/customer/account?routeId=${encodeURIComponent(account.routeId)}`}
+                                    className="font-medium text-emerald-700 hover:text-emerald-800  "
+                                  >
+                                    Customer
+                                  </Link>
+                                </Button>
+                              )}
+                            </div>
                           </div>
                         </TableCell>
 
@@ -820,10 +724,10 @@ export default function VehicleTripAccountsClient() {
 
                           <div
                             className={`p-1 text-sm font-semibold ${account.cashHandoverDifference > 0
-                                ? "text-red-600"
-                                : account.cashHandoverDifference < 0
-                                  ? "text-green-700"
-                                  : "text-gray-800"
+                              ? "text-red-600"
+                              : account.cashHandoverDifference < 0
+                                ? "text-green-700"
+                                : "text-gray-800"
                               }`}
                           >
                             {formatCurrency(Math.abs(account.cashHandoverDifference || 0))}

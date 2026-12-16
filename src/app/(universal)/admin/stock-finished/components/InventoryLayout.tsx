@@ -29,7 +29,7 @@ const tabs = [
   { name: "Adjust", href: "/admin/stock-finished/adjust-stock" },
   { name: "Transactions", href: "/admin/stock-finished/profit-loss" },
   { name: "Categories", href: "/admin/stock-finished/categories" },
-  { name: "wholesaleCustomer", href: "/admin/stock-finished/customer/all" },
+  { name: "wholesaleCustomer", href: "/admin/stock-finished/customer/account" },
 ];
 
 export default function InventoryTabs() {
@@ -50,7 +50,7 @@ export default function InventoryTabs() {
   );
 
   const isCustomer = pathname.startsWith(
-    "/admin/stock-finished/customer/all"
+    "/admin/stock-finished/customer/account"
   );
 
   const isProducts =
@@ -208,7 +208,7 @@ export default function InventoryTabs() {
   />
 
   <ActionCard
-    href="/admin/stock-finished/customer/all"
+    href="/admin/stock-finished/customer/account"
     active={isCustomer}
     activeBg="bg-yellow-50 border-yellow-300 shadow-md"
     inactiveHover="hover:border-yellow-300 hover:shadow-md"

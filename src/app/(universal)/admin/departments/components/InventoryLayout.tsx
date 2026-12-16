@@ -41,7 +41,7 @@ const tabs = [
   { name: "Adjust", href: "/admin/stock-finished/adjust-stock" },
   { name: "Transactions", href: "/admin/distribution/stock-movements" },
   { name: "Categories", href: "/admin/stock-finished/categories" },
-  { name: "wholesaleCustomer", href: "/admin/stock-finished/customer/all" },
+  { name: "wholesaleCustomer", href: "/admin/stock-finished/customer/account" },
 ];
 
 export default function InventoryTabs() {
@@ -56,7 +56,7 @@ export default function InventoryTabs() {
   );
 
   const isCustomer = pathname.startsWith(
-    "/admin/stock-finished/customer/all"
+    "/admin/stock-finished/customer/account"
   );
 
   const isProducts =

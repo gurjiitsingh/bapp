@@ -202,11 +202,11 @@ export default function SalemanSettlementsPage() {
                   </th>
 
                   <th className="px-4 py-3 text-right font-semibold text-gray-700">
-                    Cash Sale
+                    Cash
                   </th>
 
                   <th className="px-4 py-3 text-right font-semibold text-gray-700">
-                    Credit Sale
+                    Credit
                   </th>
 
                   <th className="px-4 py-3 text-right font-semibold text-gray-700">
