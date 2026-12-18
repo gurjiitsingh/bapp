@@ -1,6 +1,6 @@
 
 import { fetchSupplierById } from "@/app/(universal)/action/inventorySupplier/fetchSupplierById";
-import SupplierEditForm from "../../components/SupplierEditForm";
+import SupplierEditForm from "./SupplierEditForm";
 
 type Props = {
   params: Promise<{

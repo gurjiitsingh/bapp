@@ -1,7 +1,7 @@
  
 
 import { getRoutes } from "@/app/(universal)/action/distribution/sale-route/getRoutes";
-import NewWholeSaleCutomerForm from "../components/NewWholeSaleCutomerForm";
+import NewWholeSaleCutomerForm from "./NewWholeSaleCutomerForm";
 
 export default async function Page() {
   const allRoutes = await getRoutes();

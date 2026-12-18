@@ -1,4 +1,4 @@
-import SupplierForm from "../components/SupplierForm";
+import SupplierForm from "./SupplierForm";
 
 
 export default function Page() {
