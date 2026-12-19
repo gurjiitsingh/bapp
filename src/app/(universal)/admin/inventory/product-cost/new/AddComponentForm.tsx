@@ -18,6 +18,7 @@ import { Pencil, Save, X } from "lucide-react";
 import { deleteProductRecipeFast } from "@/app/(universal)/action/productRecipesF/deleteProductRecipeFast";
  
 import { updateProductRecipeFast } from "@/app/(universal)/action/productRecipesF/updateProductRecipeFast";
+import Link from "next/link";
  
 
 
@@ -280,6 +281,7 @@ async function handleDeleteRecipe(recipe: ProductRecipeType) {
     <div className="bg-white flex-1 border border-gray-100 shadow-sm overflow-hidden h-[85dvh]">
 
       {/* HEADER */}
+      <div className="flex justify-between">
       <div className="border-b border-gray-100 px-1 py-1">
         <h2 className="text-xl font-bold text-gray-800">
           Add Component
@@ -292,6 +294,15 @@ async function handleDeleteRecipe(recipe: ProductRecipeType) {
         </p>
       </div>
 
+ <Link
+        href="/admin/inventory/product-recipes/recipes/generate"
+        className="inline-flex items-center gap-1.5 rounded-md bg-slate-400 px-3 py-1 h-9 mx-1 my-auto text-sm font-medium text-white transition-colors hover:bg-orange-600"
+    >
+        <span className="text-base leading-none"> </span>
+        Estimater
+    </Link>
+
+</div>
       {/* SEARCH */}
       <div className="p-4 border-b border-gray-100">
         <div className="relative">

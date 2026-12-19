@@ -14,7 +14,8 @@ import Link from "next/link";
 import { ProductStockType } from "@/lib/types/productStockType";
 import { manualStockProduction } from "@/app/(universal)/action/production/manualStockProduction";
 import { newRecipesEstimatorAction } from "@/app/(universal)/action/productRecipes/newRecipesEstimatorAction";
-import { addProductRecipe } from "@/app/(universal)/action/productRecipes/dbOperations";
+import { addProductRecipeFast } from "@/app/(universal)/action/productRecipesF/addProductRecipeFast";
+ 
 
 type Props = {
   products: ProductStockType[];
@@ -58,6 +59,9 @@ export default function RecipesEstimator({
   const [recipeResult, setRecipeResult] = useState<
     CalculatedRecipeItem[]
   >([]);
+
+  const [savingRecipeItemId, setSavingRecipeItemId] =
+  useState<string | null>(null);
   const [savedRecipeItems, setSavedRecipeItems] =
   useState<string[]>([]);
   // --------------------------------------------------
@@ -98,41 +102,68 @@ export default function RecipesEstimator({
   // UPDATE RAW MATERIAL
   // --------------------------------------------------
 
-  const updateItem = (
-    index: number,
-    field: string,
-    value: any
-  ) => {
-    const updated = [...items];
+ 
+const updateItem = (
+  index: number,
+  field: string,
+  value: any
+) => {
+  const updated = [...items];
 
-    updated[index][field] = value;
+  updated[index][field] = value;
 
-    // When raw material is selected
-    if (field === "inventoryItemId") {
-      const selected = inventoryItems.find(
-        (i) => i.id === value
+  // When raw material is selected
+if (field === "inventoryItemId") {
+  const selected = inventoryItems.find(
+    (i) => i.id === value
+  );
+
+  if (selected) {
+    updated[index].inventoryItemName = selected.name;
+
+    updated[index].averageCost =
+      Number(selected.averageCost) || 0;
+
+    // Never change the original purchase unit
+    updated[index].purchaseUnit =
+      selected.purchaseUnit || "";
+
+    updated[index].consumptionUnit =
+      selected.consumptionUnit || "";
+
+    // Original purchase unit is the default selection
+    updated[index].selectedUnit =
+      selected.purchaseUnit || "";
+
+    updated[index].conversionFactor =
+      getConversionFactor(
+        selected.purchaseUnit || "",
+        selected.purchaseUnit || "",
+        Number(selected.conversionFactor) || 1
       );
+  }
+}
 
-      if (selected) {
-        updated[index].inventoryItemName =
-          selected.name;
+// Update conversion factor when selected unit changes
+if (field === "selectedUnit") {
+  updated[index].conversionFactor =
+    getConversionFactor(
+      value,
+      updated[index].purchaseUnit,
+      updated[index].conversionFactor
+    );
+}
 
-        updated[index].averageCost =
-          Number(selected.averageCost) || 0;
+  
+// Update conversion factor when estimator unit changes
+if (field === "selectedUnit") {
+  updated[index].conversionFactor =
+    value.toLowerCase() === "kg" ? 1000 : 1;
+}
 
-        updated[index].purchaseUnit =
-          selected.purchaseUnit || "";
+  setItems(updated);
+};
 
-        updated[index].consumptionUnit =
-          selected.consumptionUnit || "";
-
-        updated[index].conversionFactor =
-          Number(selected.conversionFactor) || 1;
-      }
-    }
-
-    setItems(updated);
-  };
 
   // --------------------------------------------------
   // REMOVE RAW MATERIAL
@@ -143,6 +174,21 @@ export default function RecipesEstimator({
       items.filter((_, i) => i !== index)
     );
   };
+
+
+
+  const resetForm = () => {
+  setSelectedProduct(null);
+  setSearch("");
+  setShowDropdown(false);
+  setFinishedProductQuantity(1);
+  setItems([]);
+  setNote("");
+  setRecipeResult([]);
+  setSavedRecipeItems([]);
+
+  toast.success("Form reset successfully");
+};
 
   // --------------------------------------------------
   // SUBMIT
@@ -182,13 +228,20 @@ export default function RecipesEstimator({
     setLoading(true);
 
     try {
-      const res = await newRecipesEstimatorAction({
-        productId: selectedProduct.id,
-        productName: selectedProduct.name,
-        finishedProductQuantity,
-        items,
-        note,
-      });
+   const res = await newRecipesEstimatorAction({
+  productId: selectedProduct.id,
+  productName: selectedProduct.name,
+  finishedProductQuantity,
+items: items.map((item) => ({
+  ...item,
+  conversionFactor: getConversionFactor(
+    item.selectedUnit || item.purchaseUnit,
+    item.purchaseUnit,
+    item.conversionFactor
+  ),
+})),
+  note,
+});
 
       if (!res.success) {
         toast.error(res.message);
@@ -217,7 +270,7 @@ export default function RecipesEstimator({
   };
 
 
- const addCalculatedRecipeItem = async (
+const addCalculatedRecipeItem = async (
   item: CalculatedRecipeItem
 ) => {
   if (!selectedProduct) {
@@ -225,36 +278,28 @@ export default function RecipesEstimator({
     return;
   }
 
+  const formData = new FormData();
+
+  formData.append("productId", selectedProduct.id);
+  formData.append("inventoryItemId", item.inventoryItemId);
+
+  formData.append(
+    "quantity",
+    String(item.requiedInvetroyItemAmount)
+  );
+
+  // Same unit handling as the working AddComponentForm
+  formData.append(
+    "unit",
+    item.consumptionUnit || ""
+  );
+
+  setSavingRecipeItemId(item.inventoryItemId);
+
   try {
-    const formData = new FormData();
+    const result = await addProductRecipeFast(formData);
 
-    formData.append(
-      "productId",
-      selectedProduct.id
-    );
-
-    formData.append(
-      "inventoryItemId",
-      item.inventoryItemId
-    );
-
-    formData.append(
-      "quantity",
-      String(
-        item.requiedInvetroyItemAmount
-      )
-    );
-
-    formData.append(
-      "unit",
-      item.consumptionUnit ||
-        item.purchaseUnit ||
-        ""
-    );
-
-    const result =
-      await addProductRecipe(formData);
-
+    // Handle server action errors
     if (result?.errors) {
       const errorMessage =
         result.errors.duplicate ||
@@ -267,28 +312,58 @@ export default function RecipesEstimator({
       return;
     }
 
-    // Mark this ingredient as saved
-    setSavedRecipeItems((prev) => [
-      ...prev,
-      item.inventoryItemId,
-    ]);
+    if (!result?.success) {
+      toast.error(result?.message || "Could not save recipe");
+      return;
+    }
+
+    // Mark as saved only after successful database save
+    setSavedRecipeItems((prev) =>
+      prev.includes(item.inventoryItemId)
+        ? prev
+        : [...prev, item.inventoryItemId]
+    );
 
     toast.success(
       `${item.inventoryItemName} saved to recipe`
     );
 
   } catch (error) {
-    console.error(
-      "Save calculated recipe error:",
-      error
-    );
-
-    toast.error(
-      "Could not save recipe item"
-    );
+    console.error("Save calculated recipe error:", error);
+    toast.error("Could not save recipe item");
+  } finally {
+    setSavingRecipeItemId(null);
   }
 };
 
+
+const getConversionFactor = (
+  selectedUnit: string,
+  originalPurchaseUnit: string,
+  defaultFactor = 1
+) => {
+  const unit = String(selectedUnit || "")
+    .trim()
+    .toLowerCase();
+
+  if (unit === "kg") return 1000;
+
+  if (unit === "gm") return 1;
+
+  // Example: bag(50) means 50 kg
+  const bagMatch = String(originalPurchaseUnit || "").match(
+    /^bag\s*\((\d+(?:\.\d+)?)\)$/i
+  );
+
+  if (
+    bagMatch &&
+    unit === String(originalPurchaseUnit).trim().toLowerCase()
+  ) {
+    return Number(bagMatch[1]) * 1000;
+  }
+
+  return Number(defaultFactor) || 1;
+};
 
   return (
     <div className="p-6 max-w-5xl space-y-6 bg-gray-50 min-h-screen">
@@ -405,27 +480,26 @@ export default function RecipesEstimator({
 
         <div>
 
-        <button
+   <button
   type="button"
-  disabled={savedRecipeItems.includes(
-    item.inventoryItemId
-  )}
-  onClick={() =>
-    addCalculatedRecipeItem(item)
+  disabled={
+    savedRecipeItems.includes(item.inventoryItemId) ||
+    savingRecipeItemId === item.inventoryItemId
   }
-  className={`px-4 py-1.5 rounded-md text-sm ${
-    savedRecipeItems.includes(
-      item.inventoryItemId
-    )
+  onClick={() => addCalculatedRecipeItem(item)}
+  className={`px-4 py-1.5 rounded-md text-sm min-w-[85px] ${
+    savedRecipeItems.includes(item.inventoryItemId)
       ? "bg-green-600 text-white cursor-default"
-      : "bg-blue-600 text-white hover:bg-blue-700"
+      : savingRecipeItemId === item.inventoryItemId
+        ? "bg-blue-400 text-white cursor-wait"
+        : "bg-blue-600 text-white hover:bg-blue-700"
   }`}
 >
-  {savedRecipeItems.includes(
-    item.inventoryItemId
-  )
+  {savedRecipeItems.includes(item.inventoryItemId)
     ? "Saved"
-    : "Save"}
+    : savingRecipeItemId === item.inventoryItemId
+      ? "Saving..."
+      : "Save"}
 </button>
 
         </div>
@@ -671,12 +745,30 @@ export default function RecipesEstimator({
 />
                 {/* UNIT */}
 
-                <input
+                {/* <input
                   readOnly
                   value={item.purchaseUnit}
                   className="border border-gray-300 rounded-md px-2 py-1.5 bg-gray-100"
-                />
-
+                /> */}
+{item.consumptionUnit?.toLowerCase() === "gm" ? (
+  <select
+    value={item.selectedUnit || item.purchaseUnit}
+    onChange={(e) =>
+      updateItem(index, "selectedUnit", e.target.value)
+    }
+    className="border border-gray-300 rounded-md px-2 py-1.5 bg-white"
+  >
+     <option value={item.purchaseUnit}>{item.purchaseUnit}</option>
+    <option value="kg">kg</option>
+    <option value="gm">gm</option>
+  </select>
+) : (
+  <input
+    readOnly
+    value={item.purchaseUnit}
+    className="border border-gray-300 rounded-md px-2 py-1.5 bg-gray-100"
+  />
+)}
 
 
 
@@ -714,20 +806,39 @@ export default function RecipesEstimator({
 
 
 
-        {/* ================================================== */}
-        {/* SUBMIT */}
-        {/* ================================================== */}
+       {/* ================================================== */}
+{/* SUBMIT AND RESET */}
+{/* ================================================== */}
 
-        <button
-          type="button"
-          onClick={handleSubmit}
-          disabled={loading}
-          className="w-full bg-red-600 text-white py-2.5 rounded-lg hover:bg-red-700 transition font-medium disabled:opacity-50"
-        >
-          {loading
-            ? "Creating..."
-            : "Calculate Recipes"}
-        </button>
+<div className="flex flex-col sm:flex-row gap-3">
+
+  {/* RESET BUTTON */}
+  <button
+    type="button"
+    onClick={resetForm}
+    disabled={loading}
+    className="flex-1 flex items-center justify-center gap-2
+      border border-gray-300 bg-white text-gray-700
+      py-2.5 rounded-lg hover:bg-gray-100
+      transition font-medium disabled:opacity-50"
+  >
+    <Trash2 size={17} />
+    Reset Form
+  </button>
+
+  {/* CALCULATE BUTTON */}
+  <button
+    type="button"
+    onClick={handleSubmit}
+    disabled={loading}
+    className="flex-1 bg-red-600 text-white py-2.5
+      rounded-lg hover:bg-red-700 transition font-medium
+      disabled:opacity-50"
+  >
+    {loading ? "Creating..." : "Calculate Recipes"}
+  </button>
+
+</div>
 
       </div>
 
