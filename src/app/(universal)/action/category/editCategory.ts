@@ -7,8 +7,6 @@ import { adminDb } from "@/lib/firebaseAdmin";
 import { revalidateTag } from "next/cache";
 
 export async function editCategory(formData: FormData) {
-  console.log("form---------------", formData);
-
   const id = formData.get("id") as string;
   const image = formData.get("image");
   const name = formData.get("name");
@@ -21,13 +19,22 @@ export async function editCategory(formData: FormData) {
   const masterCategoryId =
     (formData.get("masterCategoryId") as string) || "";
 
-  // Tax
+  // First Tax
   const taxRateRaw = formData.get("taxRate") as string | null;
   const taxType =
-    (formData.get("taxType") as string) ?? null;
+    (formData.get("taxType") as string) || null;
 
   const taxRate = taxRateRaw
-    ? parseFloat(taxRateRaw) || null
+    ? parseFloat(taxRateRaw.replace(",", ".")) || null
+    : null;
+
+  // Second Tax
+  const taxRate1Raw = formData.get("taxRate1") as string | null;
+  const taxType1 =
+    (formData.get("taxType1") as string) || null;
+
+  const taxRate1 = taxRate1Raw
+    ? parseFloat(taxRate1Raw.replace(",", ".")) || null
     : null;
 
   const receivedData = {
@@ -39,6 +46,12 @@ export async function editCategory(formData: FormData) {
     image,
     isFeatured,
     masterCategoryId,
+
+    // Both tax configurations
+    taxRate: taxRateRaw ?? "",
+    taxType: taxType ?? undefined,
+    taxRate1: taxRate1Raw ?? "",
+    taxType1: taxType1 ?? undefined,
   };
 
   const result =
@@ -79,11 +92,11 @@ export async function editCategory(formData: FormData) {
 
   let imageUrl = oldImageUrl;
 
-if (
-  image &&
-  image !== "0" &&
-  image !== "undefined"
-) {
+  if (
+    image &&
+    image !== "0" &&
+    image !== "undefined"
+  ) {
     try {
       // Upload new image
       imageUrl = await upload(image);
@@ -135,9 +148,13 @@ if (
     masterCategoryId,
     masterCategoryName,
 
-    // Tax
+    // First Tax
     taxRate,
     taxType,
+
+    // Second Tax
+    taxRate1,
+    taxType1,
 
     updatedAt: new Date().toISOString(),
   };
@@ -147,9 +164,6 @@ if (
       .collection("category")
       .doc(id)
       .set(categoryUpdateData, { merge: true });
-
-  //  .update(categoryUpdateData);  // OR FOR UPDAT
-    //   .set(categoryUpdateData);  //NOT FOR UPDATE
 
     revalidateTag("categories", "max");
 

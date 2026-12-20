@@ -67,27 +67,46 @@ const Page = () => {
   const selectedCategoryId = watch("categoryId");
 
   // Auto-set taxRate when category changes
-  useEffect(() => {
-    if (!selectedCategoryId) return;
+ // Auto-set tax fields when category changes
+useEffect(() => {
+  if (!selectedCategoryId) return;
 
-    const selectedCat = categoryData.find(
-      (cat) => cat.id === selectedCategoryId
+  const selectedCat = categoryData.find(
+    (cat) => cat.id === selectedCategoryId
+  );
+
+  if (selectedCat) {
+    // First Tax
+    setValue(
+      "taxRate",
+      selectedCat.taxRate !== undefined &&
+        selectedCat.taxRate !== null &&
+        selectedCat.taxRate !== ""
+        ? Number(selectedCat.taxRate)
+        : 0
     );
 
-    if (selectedCat) {
-      setValue(
-        "taxRate",
-        selectedCat.taxRate ? Number(selectedCat.taxRate) : 0
-      );
-      setValue("taxType", selectedCat.taxType ?? undefined);
-      
-       setValue(
-        "taxRate1",
-        selectedCat.taxRate1 ? Number(selectedCat.taxRate1) : 0
-      );
-      setValue("taxType1", selectedCat.taxType1 ?? undefined);
-    }
-  }, [selectedCategoryId, categoryData, setValue]);
+    setValue(
+      "taxType",
+      selectedCat.taxType ?? "inclusive"
+    );
+
+    // Second Tax
+    setValue(
+      "taxRate1",
+      selectedCat.taxRate1 !== undefined &&
+        selectedCat.taxRate1 !== null &&
+        selectedCat.taxRate1 !== ""
+        ? Number(selectedCat.taxRate1)
+        : 0
+    );
+
+    setValue(
+      "taxType1",
+      selectedCat.taxType1 ?? "inclusive"
+    );
+  }
+}, [selectedCategoryId, categoryData, setValue]);
 
   async function onSubmit(data: any) {
     setIsSubmitting(true);
@@ -399,7 +418,7 @@ const Page = () => {
                 </div>
 
                 {/* Stock Quantity */}
-                <div className="flex flex-col gap-1.5 md:col-span-2">
+                {/* <div className="flex flex-col gap-1.5 md:col-span-2">
                   <label className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
                     Stock Quantity
                   </label>
@@ -417,7 +436,7 @@ const Page = () => {
                       {errors.currentStock?.message}
                     </p>
                   )}
-                </div>
+                </div> */}
               </div>
             </div>
           </div>

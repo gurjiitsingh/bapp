@@ -19,11 +19,10 @@ export async function fetchCategories(): Promise<categoryType[]> {
     return {
       id: doc.id,
       name: data.name,
-       masterCategoryId:
-            data.masterCategoryId ?? "",
 
-          masterCategoryName:
-            data.masterCategoryName ?? "",
+      masterCategoryId: data.masterCategoryId ?? "",
+      masterCategoryName: data.masterCategoryName ?? "",
+
       desc: data.desc,
       productDesc: data.productDesc,
       slug: data.slug,
@@ -31,9 +30,15 @@ export async function fetchCategories(): Promise<categoryType[]> {
       isFeatured: data.isFeatured,
       sortOrder: data.sortOrder,
       disablePickupDiscount: data.disablePickupDiscount,
-       // tax fields
-        taxRate: data.taxRate ,
-        taxType: data.taxType ,
+
+      // First Tax
+      taxRate: data.taxRate ?? null,
+      taxType: data.taxType ?? undefined,
+
+      // Second Tax
+      taxRate1: data.taxRate1 ?? null,
+      taxType1: data.taxType1 ?? undefined,
+
     } as categoryType;
   });
 }
@@ -73,35 +78,60 @@ export async function addNewCategory(formData: FormData) {
   const sortOrder = formData.get("sortOrder");
   const image = formData.get("image");
   const isFeatured = formData.get("isFeatured");
-   const taxRateRaw = formData.get("taxRate") as string ;
-    const taxType = formData.get("taxType") as string ;
-     const taxRate = taxRateRaw ? parseFloat(taxRateRaw) : null;
-const masterCategoryId =
-  formData.get("masterCategoryId") as string | null;
-  const receivedData = { name, desc, sortOrder, image, isFeatured, masterCategoryId };
+
+  const taxRateRaw = formData.get("taxRate") as string;
+  const taxType = formData.get("taxType") as string;
+
+  const taxRate1Raw = formData.get("taxRate1") as string;
+  const taxType1 = formData.get("taxType1") as string;
+
+  const taxRate = taxRateRaw ? parseFloat(taxRateRaw) : null;
+  const taxRate1 = taxRate1Raw ? parseFloat(taxRate1Raw) : null;
+
+  const masterCategoryId =
+    formData.get("masterCategoryId") as string | null;
+
+  const receivedData = {
+    name,
+    desc,
+    sortOrder,
+    image,
+    isFeatured,
+    masterCategoryId,
+    taxRate: taxRateRaw,
+    taxType: taxType || undefined,
+    taxRate1: taxRate1Raw,
+    taxType1: taxType1 || undefined,
+  };
 
   const result = categorySchema.safeParse(receivedData);
 
   let masterCategoryName = "";
 
-if (masterCategoryId) {
-  const masterCategoryDoc = await adminDb
-    .collection("masterCategories")
-    .doc(masterCategoryId)
-    .get();
+  if (masterCategoryId) {
+    const masterCategoryDoc = await adminDb
+      .collection("masterCategories")
+      .doc(masterCategoryId)
+      .get();
 
-  masterCategoryName =
-    masterCategoryDoc.data()?.name || "";
-}
+    masterCategoryName = masterCategoryDoc.data()?.name || "";
+  }
+
   let zodErrors = {};
+
   if (!result.success) {
     result.error.issues.forEach((issue) => {
-      zodErrors = { ...zodErrors, [issue.path[0]]: issue.message };
+      zodErrors = {
+        ...zodErrors,
+        [issue.path[0]]: issue.message,
+      };
     });
+
     return { errors: zodErrors };
   }
 
   let imageUrl;
+
   if (image === "0") {
     imageUrl = "/com-1.jpg";
   } else {
@@ -113,17 +143,26 @@ if (masterCategoryId) {
     }
   }
 
-  const data = { name, desc, sortOrder, image: imageUrl, isFeatured, taxRate, taxType,  masterCategoryId,
-  masterCategoryName,
- };
- 
+  const data = {
+    name,
+    desc,
+    sortOrder,
+    image: imageUrl,
+    isFeatured,
+    taxRate,
+    taxType: taxType || null,
+    taxRate1,
+    taxType1: taxType1 || null,
+    masterCategoryId,
+    masterCategoryName,
+  };
 
   try {
     const docRef = await adminDb.collection("category").add(data);
+
     console.log("Document written with ID: ", docRef.id);
 
-    //  Instantly clear "categories" cached data
-     revalidateTag("categories", "max");
+    revalidateTag("categories", "max");
 
     return { message: { success: "Category Created" } };
   } catch (e) {
@@ -136,12 +175,29 @@ if (masterCategoryId) {
 
 
 
-export async function fetchCategoryById(id: string): Promise<categoryType> {
-  const docSnap = await adminDb.collection("category").doc(id).get();
+export async function fetchCategoryById(
+  id: string
+): Promise<categoryType> {
+  const docSnap = await adminDb
+    .collection("category")
+    .doc(id)
+    .get();
+
   if (!docSnap.exists) {
     throw new Error("No such document!");
   }
-  const category = { id: docSnap.id, ...docSnap.data() } as categoryType;
+
+  const data = docSnap.data()!;
+
+  const category = {
+    id: docSnap.id,
+    ...data,
+    taxRate: data.taxRate ?? null,
+    taxType: data.taxType ?? undefined,
+    taxRate1: data.taxRate1 ?? null,
+    taxType1: data.taxType1 ?? undefined,
+  } as categoryType;
+
   return category;
 }
 

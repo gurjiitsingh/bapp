@@ -15,6 +15,7 @@ export async function getCustomerAddresses(userId: string) {
     return {
       id: doc.id,
       userId,
+
       firstName: data.firstName ?? "",
       lastName: data.lastName ?? "",
       mobNo: data.mobNo ?? "",
@@ -29,6 +30,9 @@ export async function getCustomerAddresses(userId: string) {
       floor: data.floor ?? "",
       door: data.door ?? "",
       deliveryNotes: data.deliveryNotes ?? "",
+
+      // Include the Firestore default flag
+      isDefault: data.isDefault === true,
     };
   });
 }

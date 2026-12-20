@@ -25,12 +25,12 @@ function TableRows({
 
   const { TEXT } = useLanguage();
 
-    const imageSrc =
-  category?.image &&
-  category.image !== "null" &&
-  category.image.trim() !== ""
-    ? category.image
-    : "/com-1.jpg";
+  const imageSrc =
+    category?.image &&
+      category.image !== "null" &&
+      category.image.trim() !== ""
+      ? category.image
+      : "/com-1.jpg";
 
   async function handleDelete(category: categoryType) {
     const products = await fetchProductByCategoryId(category.id!);
@@ -58,21 +58,24 @@ function TableRows({
   }
 
   return (
-  <TableRow
-  key={category.id}
-  className={`
+    <TableRow
+      key={category.id}
+      className={`
     whitespace-nowrap
     transition-colors
     border-0
     hover:bg-green-50
     ${index % 2 === 0 ? "bg-white" : "bg-gray-50"}
   `}
->
+    >
       <TableCell>
-        <div className="flex justify-start items-center p-2">
+        <div className="flex justify-start gap-2 items-center p-2">
+          <span className="font-medium text-gray-800">
+            {category.sortOrder?category.sortOrder : <div className='w-2'></div>}
+          </span>
           {category?.image && (
-          <Image
-  className="h-12 w-12 object-cover rounded-md shadow-sm"
+            <Image
+              className="h-12 w-12 object-cover rounded-md shadow-sm"
               src={imageSrc}
               width={48}
               height={48}
@@ -82,58 +85,73 @@ function TableRows({
           {/* {category?.image} */}
         </div>
       </TableCell>
-      
 
-   <TableCell className="whitespace-normal break-words max-w-[220px]">
-  <div className="flex items-center gap-2">
-    <span className="font-medium text-gray-800">
-      {category.sortOrder}. {category.name}
-    </span>
 
- 
-  </div>
-</TableCell>
-  <TableCell>
+      <TableCell className="whitespace-normal break-words max-w-[220px]">
+        <div className="flex items-center gap-2">
+          <span className="font-medium text-gray-800">
+              {category.name}
+          </span>
+
+
+        </div>
+      </TableCell>
+      <TableCell>
         <div className="flex justify-start items-center p-2">
-        
+
           {category?.masterCategoryName}
         </div>
       </TableCell>
 
-     <TableCell>
-  {category.isFeatured ? (
-    <span className="text-green-600 font-medium">Yes</span>
-  ) : (
-    <span className="text-gray-400">—</span>
-  )}
-</TableCell>
+      <TableCell>
+        {category.isFeatured ? (
+          <span className="text-green-600 font-medium">Yes</span>
+        ) : (
+          <span className="text-gray-400">—</span>
+        )}
+      </TableCell>
 
-    <TableCell className="whitespace-normal break-words max-w-[250px] text-sm text-gray-700">
+      <TableCell className="whitespace-normal break-words max-w-[250px] text-sm text-gray-700">
         {category.desc}
       </TableCell>
-       <TableCell>
-  {category.taxRate !== undefined &&
-  category.taxRate !== null ? (
-    <div className="flex flex-col">
-      <span
-        className={`text-[10px] px-2 py-[2px] rounded w-fit ${
-          category.taxRate
-            ? "bg-green-100 text-green-700"
-            : "bg-red-100 text-red-700"
-        }`}
-      >
-        {category.taxType}
-      </span>
+     <TableCell>
+  <div className="flex flex-col gap-2">
 
-      <span className="text-sm font-medium text-gray-800">
-        {category.taxRate}%
-      </span>
-    </div>
-  ) : (
-    <span className="text-sm text-gray-400 italic">—</span>
-  )}
+    {/* First Tax */}
+    {category.taxRate !== undefined &&
+    category.taxRate !== null &&
+    category.taxRate !== "" ? (
+      <div className="flex flex-col">
+        <span className="text-[10px] px-2 py-[2px] rounded w-fit bg-green-100 text-green-700">
+          {category.taxType || "—"}
+        </span>
+
+        <span className="text-sm font-medium text-gray-800">
+          {category.taxRate}%
+        </span>
+      </div>
+    ) : (
+      <span className="text-sm text-gray-400 italic">—</span>
+    )}
+
+    {/* Second Tax */}
+    {category.taxRate1 !== undefined &&
+    category.taxRate1 !== null &&
+    category.taxRate1 !== "" ? (
+      <div className="flex flex-col border-t pt-1">
+        <span className="text-[10px] px-2 py-[2px] rounded w-fit bg-blue-100 text-blue-700">
+          {category.taxType1 || "—"}
+        </span>
+
+        <span className="text-sm font-medium text-gray-800">
+          {category.taxRate1}%
+        </span>
+      </div>
+    ) : null}
+
+  </div>
 </TableCell>
-    <TableCell>
+      <TableCell>
         <Link
           href={{
             pathname: `/admin/productsbase`,
@@ -168,8 +186,8 @@ function TableRows({
           >
             <Button
               size="sm"
-              
-  className="
+
+              className="
     h-8
     w-8
     p-0
@@ -187,7 +205,7 @@ function TableRows({
           <Button
             onClick={() => handleDelete(category)}
             size="sm"
-             className="
+            className="
     h-8
     w-8
     p-0
@@ -203,7 +221,7 @@ function TableRows({
         </div>
       </TableCell>
 
-  
+
     </TableRow>
   );
 }

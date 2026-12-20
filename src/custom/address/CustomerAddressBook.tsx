@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   MapPin,
@@ -33,6 +33,7 @@ type CustomerAddress = {
   floor?: string;
   door?: string;
   deliveryNotes?: string;
+   isDefault?: boolean;
 };
 
 type Props = {
@@ -47,12 +48,44 @@ export default function CustomerAddressBook({
   const { setCustomerAddressIsComplete, setdeliveryDis } = UseSiteContext();
   const router = useRouter();
 
-  const [selectedId, setSelectedId] = useState(
-    addresses[0]?.id ?? ""
+const [selectedId, setSelectedId] = useState("");
+
+useEffect(() => {
+  if (!addresses.length) {
+    setSelectedId("");
+    return;
+  }
+
+  const defaultAddress = addresses.find(
+    (address) => address.isDefault === true
   );
+
+  setSelectedId(defaultAddress?.id ?? addresses[0].id);
+}, [addresses]);
   const [isCheckingDelivery, setIsCheckingDelivery] = useState(false);
   const [error, setError] = useState("");
   const [isAddressConfirmed, setIsAddressConfirmed] = useState(false);
+
+  useEffect(() => {
+  console.table(
+    addresses.map((address) => ({
+      id: address.id,
+      address: address.addressLine1,
+      isDefault: address.isDefault,
+    }))
+  );
+}, [addresses]);
+useEffect(() => {
+  const defaultAddress = addresses.find(
+    (address) => address.isDefault === true
+  );
+
+  setSelectedId(
+    defaultAddress?.id ?? addresses[0]?.id ?? ""
+  );
+}, [addresses]);
+
+
   function addAddress() {
     router.push("/checkout/address?returnTo=%2Fcheckout");
   }

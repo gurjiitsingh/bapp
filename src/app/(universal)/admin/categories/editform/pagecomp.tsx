@@ -10,7 +10,7 @@ import {
   TeditCategorySchema,
 } from "@/lib/types/categoryType";
 import {
-  
+
   fetchCategoryById,
 } from "@/app/(universal)/action/category/dbOperations";
 import Link from "next/link";
@@ -65,6 +65,16 @@ const PageComp = ({
         "taxType",
         categoryData.taxType ?? "inclusive"
       );
+
+      setValue(
+        "taxRate1",
+        categoryData.taxRate1?.toString() ?? ""
+      );
+
+      setValue(
+        "taxType1",
+        categoryData.taxType1 ?? "inclusive"
+      );
     }
 
     prefetch();
@@ -80,6 +90,8 @@ const PageComp = ({
     formData.append("sortOrder", data.sortOrder!);
     formData.append("taxRate", String(data.taxRate ?? 0)); //  added tax info
     formData.append("taxType", data.taxType as string);
+    formData.append("taxRate1", String(data.taxRate1 ?? 0));
+    formData.append("taxType1", data.taxType1 as string);
     formData.append("masterCategoryId", data.masterCategoryId ?? "");
 
     if (data.image?.[0]) {
@@ -96,23 +108,23 @@ const PageComp = ({
       formData.append("image", "0");
     }
 
-const result = await editCategory(formData);
+    const result = await editCategory(formData);
 
-console.log(result);
+    console.log(result);
 
-if (result?.errors) {
-  if (typeof result.errors === "string") {
-    toast.error(result.errors);
-  } else {
-    const firstError = Object.values(result.errors)[0] as string;
-    toast.error(firstError);
-  }
-  return;
-}
+    if (result?.errors) {
+      if (typeof result.errors === "string") {
+        toast.error(result.errors);
+      } else {
+        const firstError = Object.values(result.errors)[0] as string;
+        toast.error(firstError);
+      }
+      return;
+    }
 
-toast.success("Category updated successfully");
+    toast.success("Category updated successfully");
 
-router.push("/admin/categories");
+    router.push("/admin/categories");
   }
 
 
@@ -250,39 +262,78 @@ router.push("/admin/categories");
                 </div>
               </div>
 
-              {/* General Info + Tax */}
-              <div className="bg-white rounded-xl p-4 border shadow-sm flex flex-col gap-3">
-                <h2 className="font-semibold text-lg text-gray-800">
-                  Tax Details
-                </h2>
+             {/* General Info + Tax */}
+<div className="bg-white rounded-xl p-4 border shadow-sm flex flex-col gap-3">
+  <h2 className="font-semibold text-lg text-gray-800">
+    Tax Details
+  </h2>
 
-                {/* TAX SECTION */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div>
-                    <label className="label-style">Tax Rate (%)</label>
-                    <input
-                      {...register("taxRate")}
-                      className="input-style py-1"
-                      placeholder="e.g. 5, 12, 18"
-                    />
-                    <p className="text-xs text-destructive">
-                      {errors.taxRate?.message}
-                    </p>
-                  </div>
+  {/* FIRST TAX */}
+  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+    <div>
+      <label className="label-style">Tax Rate (%)</label>
+      <input
+        {...register("taxRate")}
+        className="input-style py-1"
+        placeholder="e.g. 5, 12, 18"
+      />
+      <p className="text-xs text-destructive">
+        {errors.taxRate?.message}
+      </p>
+    </div>
 
-                  <div>
-                    <label className="label-style">Tax Type</label>
-                    <select {...register("taxType")} className="input-style py-1">
-                      <option value="inclusive">
-                        Inclusive (Deducted from total)
-                      </option>
-                      <option value="exclusive">
-                        Exclusive (Added on total)
-                      </option>
-                    </select>
-                  </div>
-                </div>
-              </div>
+    <div>
+      <label className="label-style">Tax Type</label>
+      <select
+        {...register("taxType")}
+        className="input-style py-1"
+      >
+        <option value="inclusive">
+          Inclusive (Deducted from total)
+        </option>
+        <option value="exclusive">
+          Exclusive (Added on total)
+        </option>
+      </select>
+    </div>
+  </div>
+
+  {/* SECOND TAX */}
+  <div className="border-t pt-3 mt-2">
+    <h3 className="text-sm font-semibold text-gray-700 mb-3">
+      Second Tax
+    </h3>
+
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+      <div>
+        <label className="label-style">Tax Rate 2 (%)</label>
+        <input
+          {...register("taxRate1")}
+          className="input-style py-1"
+          placeholder="e.g. 5, 12, 18"
+        />
+        <p className="text-xs text-destructive">
+          {errors.taxRate1?.message}
+        </p>
+      </div>
+
+      <div>
+        <label className="label-style">Tax Type 2</label>
+        <select
+          {...register("taxType1")}
+          className="input-style py-1"
+        >
+          <option value="inclusive">
+            Inclusive (Deducted from total)
+          </option>
+          <option value="exclusive">
+            Exclusive (Added on total)
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+</div>
             </div>
 
             {/* Right Section */}

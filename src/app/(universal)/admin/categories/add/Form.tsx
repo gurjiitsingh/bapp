@@ -41,7 +41,8 @@ const Form = ({
             formData.append("isFeatured", data.isFeatured!);
             formData.append("taxRate", String(data.taxRate ?? 0)); //  added tax info
             formData.append("taxType", data.taxType as string);
-
+formData.append("taxRate1", String(data.taxRate1 ?? 0));
+formData.append("taxType1", data.taxType1 as string);
             if (data.image?.[0]) {
                 const compressedFile =
                     await imageCompression(data.image[0], {
@@ -198,38 +199,58 @@ const Form = ({
                             </div>
 
                             {/* General Info + Tax */}
-                            <div className="bg-white rounded-xl p-4 border shadow-sm flex flex-col gap-3">
-                                <h2 className="font-semibold text-lg text-gray-800">
-                                    Tax Details
-                                </h2>
+                       {/* Tax Details */}
+<div className="bg-white rounded-xl p-4 border shadow-sm flex flex-col gap-3">
+    <h2 className="font-semibold text-lg text-gray-800">
+        Tax Details
+    </h2>
 
-                                {/* TAX SECTION */}
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                                    <div>
-                                        <label className="label-style">Tax Rate (%)</label>
-                                        <input
-                                            {...register("taxRate")}
-                                            className="input-style py-1"
-                                            placeholder="e.g. 5, 12, 18"
-                                        />
-                                        <p className="text-xs text-destructive">
-                                            {errors.taxRate?.message}
-                                        </p>
-                                    </div>
+    {/* Tax 1 */}
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+            <label className="label-style">Tax Rate 1 (%)</label>
+            <input
+                {...register("taxRate")}
+                className="input-style py-1"
+                placeholder="e.g. 5, 12, 18"
+            />
+            <p className="text-xs text-destructive">
+                {errors.taxRate?.message}
+            </p>
+        </div>
 
-                                    <div>
-                                        <label className="label-style">Tax Type</label>
-                                        <select {...register("taxType")} className="input-style py-1">
-                                            <option value="inclusive">
-                                                Inclusive (Deducted from total)
-                                            </option>
-                                            <option value="exclusive">
-                                                Exclusive (Added on total)
-                                            </option>
-                                        </select>
-                                    </div>
-                                </div>
-                            </div>
+        <div>
+            <label className="label-style">Tax Type 1</label>
+            <select {...register("taxType")} className="input-style py-1">
+                <option value="inclusive">Inclusive</option>
+                <option value="exclusive">Exclusive</option>
+            </select>
+        </div>
+    </div>
+
+    {/* Tax 2 */}
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+            <label className="label-style">Tax Rate 2 (%)</label>
+            <input
+                {...register("taxRate1")}
+                className="input-style py-1"
+                placeholder="e.g. 5, 12, 18"
+            />
+            <p className="text-xs text-destructive">
+                {errors.taxRate1?.message}
+            </p>
+        </div>
+
+        <div>
+            <label className="label-style">Tax Type 2</label>
+            <select {...register("taxType1")} className="input-style py-1">
+                <option value="inclusive">Inclusive</option>
+                <option value="exclusive">Exclusive</option>
+            </select>
+        </div>
+    </div>
+</div>
                         </div>
 
                         {/* Right Box */}
