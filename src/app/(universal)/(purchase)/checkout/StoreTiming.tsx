@@ -55,9 +55,9 @@ const Scheduler = ({ weeklySchedule }: Props) => {
 
   return (
     <Suspense fallback={<div>{t.scheduler.loading}</div>}>
-      <div translate="no" className="bg-white flex flex-col mt-10">
-        <div className="container mx-auto flex flex-col md:flex-row gap-6 p-2">
-          <div className="flex flex-col gap-3 w-full">
+      <div translate="no" className="bg-white flex flex-col mt-0">
+        <div className="container mx-auto flex flex-col md:flex-row gap-1 p-2">
+          <div className="flex flex-col gap-5 w-full">
             {ENABLE_ORDER_SCHEDULE && (
               <>
                 <StoreOpenStatus

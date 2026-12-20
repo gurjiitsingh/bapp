@@ -89,9 +89,9 @@ export default function SetDeliveryType() {
 
   return (
  
-<div className="mt-5 mb-1 w-full min-w-0 max-w-full px-1">
+<div className="mt-1 mb-1 w-full min-w-0 max-w-full px-1">
 
-  <h3 className="mb-2 text-base font-semibold text-slate-800">
+  <h3 className="mb-6 text-base font-semibold text-slate-800">
     {t.delivery.title}
   </h3>
 

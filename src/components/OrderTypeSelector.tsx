@@ -18,7 +18,7 @@ export default function OrderTypeSelector({
   const t = useTranslation();
 
   return (
-    <div className="grid grid-cols-2 gap-2 mt-3">
+    <div className="grid grid-cols-2 gap-2 mt-0">
       {/* INSTANT ORDER */}
       <button
         disabled={!isStoreOpen}
