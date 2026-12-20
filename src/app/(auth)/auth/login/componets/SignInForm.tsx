@@ -16,9 +16,15 @@ import {
   FaCandyCane,
 } from "react-icons/fa";
 
+import {
+  FiEye,
+  FiEyeOff,
+  FiShield,
+} from "react-icons/fi";
+
 const SignIn = () => {
   const [error, setError] = useState("");
-
+const [showPassword, setShowPassword] = useState(false);
   async function submitHandler(
   event: FormEvent<HTMLFormElement>
 ) {
@@ -80,275 +86,253 @@ const SignIn = () => {
   }
 }
 
-  return (
-    <section className="relative min-h-screen overflow-hidden">
-      {/* Background Image */}
-      <Image
-        src="/images/login-bg.jpg"
-        alt="Samrat Sweets ERP"
-        fill
-        priority
-        className="object-cover scale-105"
-      />
+ 
 
-      {/* Overlays */}
-      <div className="absolute inset-0 bg-black/65" />
+return (
+  <section className="relative min-h-screen overflow-hidden bg-[#160B0D] text-white">
 
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_40%,rgba(245,158,11,0.25),rgba(0,0,0,0.88))]" />
+    {/* Background */}
+    <Image
+      src="/images/login-bg.jpg"
+      alt="SMART ERP ERP"
+      fill
+      priority
+      className="object-cover opacity-30"
+    />
 
-      <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-black/70" />
+    <div className="absolute inset-0 bg-gradient-to-br from-[#17090D]/95 via-[#260D16]/90 to-[#10090B]/95" />
 
-      <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
+    {/* Decorative glow */}
+    <div className="pointer-events-none absolute -left-40 top-10 h-96 w-96 rounded-full bg-amber-500/10 blur-[120px]" />
+    <div className="pointer-events-none absolute -bottom-40 right-0 h-96 w-96 rounded-full bg-rose-900/30 blur-[120px]" />
 
-      {/* Glow Effects */}
-      <div className="absolute top-24 left-10 h-96 w-96 rounded-full bg-amber-500/20 blur-3xl" />
+    {/* Main */}
+    <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl items-center justify-center px-5 py-12 lg:px-12">
 
-      <div className="absolute bottom-24 right-20 h-72 w-72 rounded-full bg-yellow-500/20 blur-3xl" />
+      <div className="grid w-full items-center gap-14 lg:grid-cols-[1.2fr_0.8fr]">
 
-      {/* Main Content */}
-     <div className="relative z-10 mx-auto flex min-h-screen max-w-7xl flex-col-reverse items-center justify-between gap-12 px-6 py-10 lg:flex-row lg:px-12">       {/* Left Side */}
-        <div className="max-w-2xl pt-20 text-white lg:pt-0">
-          {/* Badge */}
-          <div className="mb-5 flex items-center gap-2 text-sm font-medium text-amber-400">
-            <FaCandyCane />
-            Smart ERP Platform
+        {/* Left Content */}
+        <div className="hidden lg:block">
+
+          {/* Brand */}
+          <div className="mb-10 flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-400/10 text-amber-400">
+              <FaCandyCane size={25} />
+            </div>
+
+            <div>
+              <h2 className="text-xl font-bold tracking-wide">
+                SMART ERP
+              </h2>
+              <p className="text-[10px] tracking-[0.3em] text-amber-400">
+                BUSINESS MANAGEMENT SYSTEM
+              </p>
+            </div>
           </div>
 
           {/* Heading */}
-          <h1 className="mb-6 text-5xl font-black leading-tight md:text-7xl">
+          <p className="mb-4 text-xs font-bold uppercase tracking-[0.35em] text-amber-400">
+            Smart Business Management
+          </p>
+
+          <h1 className="max-w-xl text-6xl font-bold leading-[1.15] tracking-tight xl:text-7xl">
             Manage Your
             <span className="block text-amber-400">
-                Business
+              Business
             </span>
-            Smarter
+            Smarter.
           </h1>
 
-          {/* Description */}
-          <p className="mb-8 max-w-xl text-base leading-relaxed text-white/80 md:text-lg">
-            Manage inventory,
-            production, billing,
-            purchases, accounting,
-            staff and branch
-            operations with one
-            powerful ERP platform
-            built for Business.
+          <p className="mt-6 max-w-lg text-base leading-8 text-white/60">
+            One powerful ERP platform to manage your inventory,
+            production, billing, purchases, accounting and
+            business operations.
           </p>
 
           {/* Features */}
-      <div className="mb-10 flex flex-wrap gap-6 text-sm text-white/90">
+          <div className="mt-12 grid max-w-xl grid-cols-2 gap-x-8 gap-y-6">
 
-  <div className="flex items-center gap-2">
-    <FaBoxOpen className="text-amber-400" />
-    Inventory Management
-  </div>
+            {[
+              { icon: FaBoxOpen, label: "Inventory Management" },
+              { icon: FaReceipt, label: "Billing & Sales" },
+              { icon: FaChartLine, label: "Business Analytics" },
+              { icon: FaStore, label: "Multi Branch Operations" },
+              { icon: FaCandyCane, label: "Recipe & Production" },
+              { icon: FaChartLine, label: "Expense & Profit Reports" },
+            ].map((item, index) => (
+              <div
+                key={index}
+                className="flex items-center gap-3 text-sm text-white/75"
+              >
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-amber-400/20 bg-amber-400/10 text-amber-400">
+                  <item.icon size={15} />
+                </div>
 
-  <div className="flex items-center gap-2">
-    <FaReceipt className="text-amber-400" />
-    Billing & Sales
-  </div>
+                {item.label}
+              </div>
+            ))}
 
-  {/* <div className="flex items-center gap-2">
-    <FaStore className="text-amber-400" />
-    Multi Branch Support
-  </div> */}
-
-  <div className="flex items-center gap-2">
-    <FaChartLine className="text-amber-400" />
-    Business Analytics
-  </div>
-
-  <div className="flex items-center gap-2">
-    🍮 Recipe Management
-  </div>
-
-  <div className="flex items-center gap-2">
-    🧾 Production Planning
-  </div>
-
-  <div className="flex items-center gap-2">
-    🏭 Manufacturing Tracking
-  </div>
-
-  <div className="flex items-center gap-2">
-    📦 Raw Material Management
-  </div>
-
-  {/* <div className="flex items-center gap-2">
-    ⚖️ Batch & Lot Tracking
-  </div> */}
-
-  <div className="flex items-center gap-2">
-    🛒 Purchase Management
-  </div>
-
-  <div className="flex items-center gap-2">
-    🚚 Supplier Management
-  </div>
-
-  <div className="flex items-center gap-2">
-    👨‍🍳 Production Costing
-  </div>
-
-  {/* <div className="flex items-center gap-2">
-    📅 Expiry Management
-  </div> */}
-
-  <div className="flex items-center gap-2">
-    👥 Staff Management
-  </div>
-
-  <div className="flex items-center gap-2">
-    💰 Expense Tracking
-  </div>
-
-  <div className="flex items-center gap-2">
-    📈 Profit & Loss Reports
-  </div>
-
-  <div className="flex items-center gap-2">
-    💳 GST & Tax Management
-  </div>
-
-  <div className="flex items-center gap-2">
-    📱 POS Integration
-  </div>
-
-  <div className="flex items-center gap-2">
-    🎁 Customer Loyalty Program
-  </div>
-
-  <div className="flex items-center gap-2">
-    📲 WhatsApp Notifications
-  </div>
-
-  <div className="flex items-center gap-2">
-    🔐 Role Based Access Control
-  </div>
-
-</div>
-
-          {/* Buttons */}
-          <div className="flex flex-wrap gap-4">
-            <Link
-              href="/features"
-              className="rounded-full bg-amber-500 px-8 py-3 font-semibold text-white shadow-2xl transition hover:bg-amber-600"
-            >
-              Explore Modules
-            </Link>
-
-            <Link
-              href="/contact"
-              className="rounded-full border border-white/30 px-8 py-3 font-semibold text-white transition hover:bg-white hover:text-black"
-            >
-              Contact Support
-            </Link>
           </div>
+
+          {/* Bottom text */}
+          <div className="mt-14 flex items-center gap-3 text-xs text-white/40">
+            <div className="h-px w-10 bg-amber-400/50" />
+            Everything your business needs, in one place.
+          </div>
+
         </div>
 
         {/* Login Card */}
-        <Card className="w-full max-w-md rounded-3xl border border-white/20 bg-white/10 p-8 shadow-2xl backdrop-blur-xl">
-          <h2 className="mb-2 text-center text-3xl font-bold text-white">
-            Samrat Sweets ERP
-          </h2>
+        <div className="mx-auto w-full max-w-md">
 
-          <p className="mb-8 text-center text-sm text-white/70">
-            Sign in to access your
-            dashboard
-          </p>
-
-          <form
-            onSubmit={submitHandler}
-            className="space-y-5"
-          >
-            {error && (
-              <p className="text-center text-sm text-red-400">
-                {error}
-              </p>
-            )}
-
-            {/* Email */}
-            <div>
-              <label className="mb-2 block text-sm text-white/80">
-                Email Address
-              </label>
-
-              <input
-                type="email"
-                name="email"
-                required
-                defaultValue="g1@mail.com"
-                placeholder="Enter your email"
-                className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-amber-500"
-              />
+          {/* Mobile Brand */}
+          <div className="mb-8 flex items-center justify-center gap-3 lg:hidden">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-amber-400/30 bg-amber-400/10 text-amber-400">
+              <FaCandyCane size={25} />
             </div>
 
-            {/* Password */}
             <div>
-              <div className="mb-2 flex items-center justify-between">
-                <label className="text-sm text-white/80">
-                  Password
-                </label>
+              <h2 className="text-lg font-bold tracking-wide">
+                SMART ERP
+              </h2>
+              <p className="text-[9px] tracking-[0.25em] text-amber-400">
+                BUSINESS MANAGEMENT SYSTEM
+              </p>
+            </div>
+          </div>
 
-                <Link
-                  href="/forgot-password"
-                  className="text-sm text-amber-400 hover:underline"
-                >
-                  Forgot Password?
-                </Link>
+          <Card className="rounded-3xl border border-white/10 bg-[#251519]/90 p-7 shadow-[0_25px_80px_rgba(0,0,0,0.5)] backdrop-blur-2xl sm:p-10">
+
+            {/* Card Heading */}
+            <div className="mb-9 text-center">
+
+              <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-amber-400/20 bg-amber-400/10 text-amber-400">
+                <FiShield size={25} />
               </div>
 
-              <input
-                type="password"
-                name="password"
-                required
-                defaultValue="123456"
-                placeholder="Enter your password"
-                className="w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-amber-500"
-              />
+              <h2 className="text-2xl font-bold tracking-tight text-white">
+                Welcome Back
+              </h2>
+
+              <p className="mt-2 text-sm text-white/45">
+                Sign in to access your ERP dashboard
+              </p>
+
             </div>
 
-            {/* Submit */}
-            <Button
-              type="submit"
-              className="w-full rounded-xl bg-amber-500 py-6 text-base font-semibold text-white hover:bg-amber-600"
+            <form
+              onSubmit={submitHandler}
+              className="space-y-6"
             >
-              Sign In
-            </Button>
-          </form>
 
-          {/* Register */}
-          <p className="mt-6 text-center text-sm text-white/70">
-            Need an account?{" "}
-            <Link
-              href="/auth/register"
-              className="font-medium text-amber-400 hover:underline"
-            >
-              Contact Administrator
-            </Link>
-          </p>
-        </Card>
-      </div>
+              {/* Error */}
+              {error && (
+                <div className="rounded-xl border border-red-500/20 bg-red-500/10 px-4 py-3 text-center text-sm text-red-400">
+                  {error}
+                </div>
+              )}
 
-      {/* Floating Business Card */}
-      <div className="absolute bottom-8 right-6 hidden items-center gap-4 rounded-2xl border border-white/20 bg-white/10 px-5 py-4 shadow-2xl backdrop-blur-lg md:flex lg:right-12">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/20">
-          <FaChartLine className="text-amber-400" />
+              {/* Email */}
+              <div>
+                <label className="mb-2 block text-xs font-semibold tracking-wide text-white/70">
+                  EMAIL ADDRESS
+                </label>
+
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  autoComplete="username"
+                  placeholder="Enter your email"
+                  className="h-13 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/10"
+                />
+              </div>
+
+              {/* Password */}
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <label className="text-xs font-semibold tracking-wide text-white/70">
+                    PASSWORD
+                  </label>
+
+                  <Link
+                    href="/forgot-password"
+                    className="text-xs font-medium text-amber-400 transition hover:text-amber-300"
+                  >
+                    Forgot Password?
+                  </Link>
+                </div>
+
+                <div className="relative">
+
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    required
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    className="h-13 w-full rounded-xl border border-white/10 bg-black/20 px-4 py-3 pr-12 text-sm text-white outline-none transition placeholder:text-white/25 focus:border-amber-400/60 focus:ring-2 focus:ring-amber-400/10"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    aria-pressed={showPassword}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-white/40 transition hover:text-amber-400"
+                  >
+                    {showPassword ? (
+                      <FiEyeOff size={18} />
+                    ) : (
+                      <FiEye size={18} />
+                    )}
+                  </button>
+
+                </div>
+              </div>
+
+              {/* Submit */}
+              <Button
+                type="submit"
+                className="h-13 w-full rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 text-sm font-bold tracking-wide text-[#251519] shadow-lg shadow-amber-900/20 transition hover:from-amber-400 hover:to-yellow-500"
+              >
+                Sign In to Dashboard
+              </Button>
+
+            </form>
+
+            {/* Footer */}
+            <div className="mt-8 border-t border-white/10 pt-6 text-center">
+
+              <p className="text-xs text-white/40">
+                Need an account?
+                <Link
+                  href="/auth/register"
+                  className="ml-1 font-semibold text-amber-400 hover:text-amber-300"
+                >
+                  Contact Administrator
+                </Link>
+              </p>
+
+            </div>
+
+          </Card>
+
+          {/* Security text */}
+          <div className="mt-6 flex items-center justify-center gap-2 text-xs text-white/35">
+            <FiShield size={13} />
+            Secure access · Role-based permissions
+          </div>
+
         </div>
 
-        <div className="text-white">
-          <p className="font-semibold">
-            Real-Time Business
-            Insights
-          </p>
-
-          <p className="text-xs text-white/70">
-            Monitor sales, stock
-            and production live
-          </p>
-        </div>
       </div>
-    </section>
-  );
+    </div>
+
+  </section>
+);
+
+
 };
 
 export default SignIn;

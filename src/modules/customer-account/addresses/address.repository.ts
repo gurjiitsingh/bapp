@@ -47,7 +47,7 @@ export async function listCustomerAddresses1(
   });
 }
 
-export async function listCustomerAddresses(
+export async function listCustomerAddresses_old(
   userId: string,
   collectionName = DEFAULT_COLLECTION
 ): Promise<CustomerAddress[]> {
@@ -81,6 +81,23 @@ export async function listCustomerAddresses(
   );
 
   return matchingSnapshot.docs.map((doc) =>
+    toCustomerAddress(
+      doc.id,
+      doc.data() as Record<string, unknown>
+    )
+  );
+}
+
+
+export async function listCustomerAddresses(
+  userId: string,
+  collectionName = DEFAULT_COLLECTION
+): Promise<CustomerAddress[]> {
+  const snapshot = await addressCollection(collectionName)
+    .where("userId", "==", userId)
+    .get();
+
+  return snapshot.docs.map((doc) =>
     toCustomerAddress(
       doc.id,
       doc.data() as Record<string, unknown>

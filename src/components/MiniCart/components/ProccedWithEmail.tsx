@@ -11,15 +11,18 @@ import {
   FiMail,
   FiLock,
   FiPhone,
+  FiEye,
+  FiEyeOff,
 } from "react-icons/fi";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { UseSiteContext } from "@/SiteContext/SiteContext";
 import { registerCustomer } from "@/app/(universal)/action/customer/customer-register";
 
+
 type AuthMode = "login" | "register";
 
-export default function ProccedWithEmail() {
+export default function ProccedWithEmail() { 
   const {
     emailFormToggle,
     setCustomerEmailG,
@@ -33,6 +36,8 @@ export default function ProccedWithEmail() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   function isEmail(value: string) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
@@ -433,64 +438,100 @@ async function redirectAfterLogin(identifier: string) {
             </div>
           )}
 
-          {/* Password */}
-          <div className="mb-4 flex flex-col gap-2">
-            <label htmlFor="password" className="text-sm font-bold text-[#2B211B]">
-              Password
-            </label>
+       
+{/* Password */}
+<div className="mb-4 flex flex-col gap-2">
+  <label htmlFor="password" className="text-sm font-bold text-[#2B211B]">
+    Password
+  </label>
 
-            <div className="relative">
-              <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A38F82]" size={18} />
+  <div className="relative">
+    <FiLock
+      className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A38F82]"
+      size={18}
+    />
 
-              <input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete={
-                  mode === "login" ? "current-password" : "new-password"
-                }
-                placeholder={
-                  mode === "login"
-                    ? "Enter your password"
-                    : "Create a password"
-                }
-                required
-                minLength={mode === "register" ? 8 : 1}
-                maxLength={128}
-                disabled={isSubmitting}
-                className={inputClass}
-              />
-            </div>
-          </div>
+    <input
+      id="password"
+      name="password"
+      type={showPassword ? "text" : "password"}
+      autoComplete={
+        mode === "login" ? "current-password" : "new-password"
+      }
+      placeholder={
+        mode === "login"
+          ? "Enter your password"
+          : "Create a password"
+      }
+      required
+      minLength={mode === "register" ? 8 : 1}
+      maxLength={128}
+      disabled={isSubmitting}
+      className={`${inputClass} pr-12`}
+    />
 
-          {/* Confirm password */}
-          {mode === "register" && (
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="confirmPassword"
-                className="text-sm font-bold text-[#2B211B]"
-              >
-                Confirm Password
-              </label>
+    <button
+      type="button"
+      onClick={() => setShowPassword((prev) => !prev)}
+      disabled={isSubmitting}
+      aria-label={showPassword ? "Hide password" : "Show password"}
+      className="absolute right-4 top-1/2 -translate-y-1/2 text-[#A38F82] transition hover:text-[#B85D20]"
+    >
+      {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
+    </button>
+  </div>
+</div>
 
-              <div className="relative">
-                <FiLock className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A38F82]" size={18} />
+{/* Confirm password */}
+{mode === "register" && (
+  <div className="flex flex-col gap-2">
+    <label
+      htmlFor="confirmPassword"
+      className="text-sm font-bold text-[#2B211B]"
+    >
+      Confirm Password
+    </label>
 
-                <input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type="password"
-                  autoComplete="new-password"
-                  placeholder="Confirm your password"
-                  required
-                  minLength={8}
-                  maxLength={128}
-                  disabled={isSubmitting}
-                  className={inputClass}
-                />
-              </div>
-            </div>
-          )}
+    <div className="relative">
+      <FiLock
+        className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A38F82]"
+        size={18}
+      />
+
+      <input
+        id="confirmPassword"
+        name="confirmPassword"
+        type={showConfirmPassword ? "text" : "password"}
+        autoComplete="new-password"
+        placeholder="Confirm your password"
+        required
+        minLength={8}
+        maxLength={128}
+        disabled={isSubmitting}
+        className={`${inputClass} pr-12`}
+      />
+
+      <button
+        type="button"
+        onClick={() => setShowConfirmPassword((prev) => !prev)}
+        disabled={isSubmitting}
+        aria-label={
+          showConfirmPassword
+            ? "Hide confirm password"
+            : "Show confirm password"
+        }
+        className="absolute right-4 top-1/2 -translate-y-1/2 text-[#A38F82] transition hover:text-[#B85D20]"
+      >
+        {showConfirmPassword ? (
+          <FiEyeOff size={18} />
+        ) : (
+          <FiEye size={18} />
+        )}
+      </button>
+    </div>
+  </div>
+)}
+
 
           <Button
             type="submit"
