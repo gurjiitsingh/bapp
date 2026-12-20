@@ -158,7 +158,7 @@ async function handleSubmit(event: FormEvent<HTMLFormElement>) {
 
       const password = String(
         formData.get("password") ?? ""
-      );
+      ); 
 
       const identifier = normalizeIdentifier(rawIdentifier);
 
