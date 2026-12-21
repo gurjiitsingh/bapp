@@ -196,7 +196,7 @@ export type orderDataType = {
   // PAYMENT
   // -----------------------------
   paymentType: string;             // CASH | UPI | CARD | ONLINE | PAYPAL | STRIPE
-  paymentStatus?: "PAID" | "UNPAID" | "FAILED";
+  paymentStatus?: "PAID" | "UNPAID" | "FAILED" | "PENDING";
 
   // -----------------------------
   // TOTALS

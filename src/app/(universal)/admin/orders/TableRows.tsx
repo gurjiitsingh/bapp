@@ -19,7 +19,7 @@ import { formatCurrencyNumber } from "@/utils/formatCurrency";
 
 import { UseSiteContext } from "@/SiteContext/SiteContext";
 
- 
+
 
 import { Timestamp } from "firebase/firestore";
 
@@ -85,7 +85,7 @@ function TableRows({
   order: orderMasterDataT;
 }) {
 
-  console.log("order-------------------",order)
+  console.log("order-------------------", order)
 
   const { TEXT } = useLanguage();
   const { settings } = UseSiteContext();
@@ -102,7 +102,7 @@ function TableRows({
     settings.locale as string
   );
 
-const data = formatOrderDate(order.createdAt);
+  const data = formatOrderDate(order.createdAt);
 
   async function handleDelete(id: string) {
 
@@ -247,7 +247,7 @@ const data = formatOrderDate(order.createdAt);
       <TableCell className="whitespace-nowrap py-4">
 
         <div className="text-xs font-medium text-slate-700">
-       {formatOrderDate(order.createdAt)}
+          {formatOrderDate(order.createdAt)}
         </div>
 
       </TableCell>
@@ -256,11 +256,11 @@ const data = formatOrderDate(order.createdAt);
           SCHEDULED
           ================================================= */}
 
-     <TableCell className="whitespace-nowrap py-4">
-  <div className="text-xs font-medium text-slate-700">
-    {formatOrderDate(order.scheduledAt)}
-  </div>
-</TableCell>
+      <TableCell className="whitespace-nowrap py-4">
+        <div className="text-xs font-medium text-slate-700">
+          {formatOrderDate(order.scheduledAt)}
+        </div>
+      </TableCell>
 
       {/* =================================================
           TYPE
@@ -313,14 +313,14 @@ const data = formatOrderDate(order.createdAt);
 
       </TableCell> */}
 
-{/* =================================================
+      {/* =================================================
     ORDER STATUS
     ================================================= */}
 
-<TableCell className="py-4">
+      <TableCell className="py-4">
 
-  <span
-    className={`
+        <span
+          className={`
       inline-flex
       items-center
       rounded-full
@@ -334,13 +334,13 @@ const data = formatOrderDate(order.createdAt);
       ring-inset
       ${statusStyle}
     `}
-  >
-    <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />
+        >
+          <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />
 
-    {status}
-  </span>
+          {status}
+        </span>
 
-</TableCell>
+      </TableCell>
 
       {/* =================================================
           TOTAL
@@ -362,8 +362,8 @@ const data = formatOrderDate(order.createdAt);
 
       <TableCell className="py-4">
 
-  <span
-    className={`
+        <span
+          className={`
       inline-flex
       items-center
       rounded-full
@@ -377,13 +377,13 @@ const data = formatOrderDate(order.createdAt);
       ring-inset
       ${statusStyle}
     `}
-  >
-    <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />
+        >
+          <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current" />
 
-    {order.paymentStatus}
-  </span>
+          {order.paymentStatus}
+        </span>
 
-</TableCell>
+      </TableCell>
 
 
 
@@ -494,27 +494,27 @@ const data = formatOrderDate(order.createdAt);
             href={{
               pathname: `/admin/orders/order-detail/${order.id}`,
               query: {
-              srno: order.srno,
+                srno: order.srno,
 
-    createdAt: data,
- scheduledAt:data,
+                createdAt: data,
+                scheduledAt: data,
 
-    subTotal: String(order.subTotal),
-    taxTotal: String(order.taxTotal),
-    discountTotal: String(order.discountTotal),
-    deliveryFee: String(order.deliveryFee),
-    grandTotal: String(order.grandTotal),
+                subTotal: String(order.subTotal),
+                taxTotal: String(order.taxTotal),
+                discountTotal: String(order.discountTotal),
+                deliveryFee: String(order.deliveryFee),
+                grandTotal: String(order.grandTotal),
 
-    paymentMode: order.paymentMode,
-    paymentStatus: order.paymentStatus,
-    orderStatus: order.orderStatus,
+                paymentMode: order.paymentMode,
+                paymentStatus: order.paymentStatus,
+                orderStatus: order.orderStatus,
 
-    email: order.email,
-    customerName: order.customerName,
-    customerPhone:order.customerPhone,
-    notes: order.notes,
+                email: order.email,
+                customerName: order.customerName,
+                customerPhone: order.customerPhone,
+                notes: order.notes,
 
-    addressId: order.addressId,
+                addressId: order.addressId,
               },
             }}
             className="

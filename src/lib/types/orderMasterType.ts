@@ -100,7 +100,9 @@ paymentMethod?: string;
 
 paymentStatus?: 
   | "NEW"
+  | "COD"
   | "PAID"
+  | "PENDING"
   | "PARTIAL"
   | "CREDIT"
   | "FAILED"

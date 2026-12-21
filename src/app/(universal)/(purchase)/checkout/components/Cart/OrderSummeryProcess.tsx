@@ -478,7 +478,7 @@ export default function OrderSummeryProcess({ isStoreOpen }: OrderSummeryProcess
  
       const customerAddress = getLS("customer_address", undefined);
 
-      console.log("customer address process---------------------------------", deliveryType )
+     
       if (!customerAddress) {
         toast.error(t.orderSummary.selectAddress);
         return;
@@ -604,7 +604,7 @@ if (deliveryType === "pickup") {
         // ===============================
         scheduledAt,
       };
-// console.log("purchaseData---------------------------", purchaseData)
+ // console.log("purchaseData---------------------------", purchaseData)
       // =====================================================
       // 7️⃣ CREATE ORDER (SERVER IS SOURCE OF TRUTH)
       // =====================================================

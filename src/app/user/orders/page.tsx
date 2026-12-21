@@ -272,17 +272,24 @@ export default async function MyOrdersPage({
   );
 }
 
+
 function StatusBadge({ status }: { status: string }) {
-  const normalized = status.toUpperCase();
+  const normalized = (status || "").toUpperCase();
 
   const colorClass =
-    normalized === "COMPLETED" || normalized === "READY"
+    normalized === "READY" || normalized === "COMPLETED"
       ? "bg-green-50 text-green-700"
-      : normalized === "CANCELLED"
+      : normalized === "REJECTED" || normalized === "CANCELLED"
         ? "bg-red-50 text-red-700"
-        : normalized === "PREPARING" || normalized === "ACCEPTED"
-          ? "bg-amber-50 text-amber-700"
-          : "bg-blue-50 text-blue-700";
+        : normalized === "PROCESSING"
+          ? "bg-orange-50 text-orange-700"
+          : normalized === "DELAYED"
+            ? "bg-amber-100 text-amber-800"
+            : normalized === "CONFIRMED" || normalized === "ACCEPTED"
+              ? "bg-emerald-50 text-emerald-700"
+              : normalized === "RECEIVED" || normalized === "NEW"
+                ? "bg-blue-50 text-blue-700"
+                : "bg-gray-50 text-gray-700";
 
   return (
     <span
@@ -292,6 +299,7 @@ function StatusBadge({ status }: { status: string }) {
     </span>
   );
 }
+
 
 
 function formatOrderDate(value: string | null): string {
