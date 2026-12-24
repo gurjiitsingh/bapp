@@ -34,6 +34,18 @@ type AdjustStockType = {
   departmentName: string;
   managerName?: string;
   employeeCount?: number;
+
+
+  // BOX / PACKAGING DETAILS
+  boxType?: string | null;
+  boxCapacityGrams?: number;
+  boxWeightGrams?: number;
+  numberOfBoxes?: number;
+
+  // NET / GROSS WEIGHT DETAILS
+  grossQty?: number;
+  netQty?: number;
+  weightUnit?: string;
 };
 
 
@@ -57,6 +69,17 @@ export async function autoStockProduction({
   departmentName,
   managerName,
   employeeCount,
+
+  // BOX / PACKAGING DETAILS
+  boxType,
+  boxCapacityGrams,
+  boxWeightGrams,
+  numberOfBoxes,
+
+  // NET / GROSS WEIGHT DETAILS
+  grossQty,
+  netQty,
+  weightUnit,
 }: AdjustStockType) {
 
 
@@ -81,7 +104,7 @@ export async function autoStockProduction({
   //   managerName,
   //   employeeCount,)
 
-     
+
   const db = adminDb;
   const now = new Date();
   try {
@@ -107,13 +130,13 @@ export async function autoStockProduction({
       // ✅ 1. READ
       // =========================
       let rawInventoryReads: any[] = [];
- console.log("income----------------------1")
+      console.log("income----------------------1")
       if (direction === "IN") {
         rawInventoryReads = await readRawInventoryRecipesFast(tx, [
           { productId: id, quantity }
         ]);
-      }   
- console.log("income----------------------2")
+      }
+      console.log("income----------------------2")
       //=============================
       // DEPARTMENT STOCK
       //=============================
@@ -128,7 +151,7 @@ export async function autoStockProduction({
           rawInventoryReads
         );
 
-console.log("income----------------------3")
+      console.log("income----------------------3")
 
       //=============================
       // READ STOCK 
@@ -139,7 +162,7 @@ console.log("income----------------------3")
       //=============================
       // READ STOCK LOCATION
       //=============================
-console.log("income----------------------", finishedData)
+      console.log("income----------------------", finishedData)
       const storeLocation = await getStockLocation({
         tx,
         productId: id,
@@ -147,41 +170,41 @@ console.log("income----------------------", finishedData)
         locationRef: "MAIN",
       });
 
- 
+
 
 
       // =========================
-// READ PRODUCT EXPENSE RECIPE
-// =========================
+      // READ PRODUCT EXPENSE RECIPE
+      // =========================
 
-const productExpenseRef = db
-  .collection("productExpenseRecipes")
-  .doc(id);
+      const productExpenseRef = db
+        .collection("productExpenseRecipes")
+        .doc(id);
 
-const productExpenseSnap = await tx.get(
-  productExpenseRef
-);
+      const productExpenseSnap = await tx.get(
+        productExpenseRef
+      );
 
-const productExpenseData = productExpenseSnap.exists
-  ? productExpenseSnap.data()
-  : null;
+      const productExpenseData = productExpenseSnap.exists
+        ? productExpenseSnap.data()
+        : null;
 
-const productExpenses = Array.isArray(
-  productExpenseData?.expenses
-)
-  ? productExpenseData.expenses
-  : [];
+      const productExpenses = Array.isArray(
+        productExpenseData?.expenses
+      )
+        ? productExpenseData.expenses
+        : [];
 
-// EXPENSE COST PER FINISHED PRODUCT UNIT
+      // EXPENSE COST PER FINISHED PRODUCT UNIT
 
-const expenseCostPerUnit = Number(
-  productExpenseData?.totalExpenseCost ??
-  productExpenses.reduce(
-    (total: number, expense: any) =>
-      total + Number(expense.totalCost || 0),
-    0
-  )
-);
+      const expenseCostPerUnit = Number(
+        productExpenseData?.totalExpenseCost ??
+        productExpenses.reduce(
+          (total: number, expense: any) =>
+            total + Number(expense.totalCost || 0),
+          0
+        )
+      );
 
       // =========================
       // ✅ 2. VALIDATE
@@ -214,119 +237,103 @@ const expenseCostPerUnit = Number(
       );
 
 
-   // =========================
-// CALCULATE RAW MATERIAL COST
-// =========================
+      // =========================
+      // CALCULATE RAW MATERIAL COST
+      // =========================
 
-let rawMaterialCost = 0;
+      let rawMaterialCost = 0;
 
-for (const update of departmentRecord) {
+      for (const update of departmentRecord) {
 
-  rawMaterialCost +=
-    (Number(update.quantityChange) || 0) *
-    (Number(update.newAverageCost) || 0) /
-    (Number(update.conversionFactor) || 1);
+        rawMaterialCost +=
+          (Number(update.quantityChange) || 0) *
+          (Number(update.newAverageCost) || 0) /
+          (Number(update.conversionFactor) || 1);
 
-}
+      }
 
-// =========================
-// CALCULATE PRODUCT EXPENSE
-// =========================
+      // =========================
+      // CALCULATE PRODUCT EXPENSE
+      // =========================
 
-// Expenses apply when producing finished stock.
+      // Expenses apply when producing finished stock.
 
-const batchExpenseCost =
-  direction === "IN"
-    ? expenseCostPerUnit * quantity
-    : 0;
+      const batchExpenseCost =
+        direction === "IN"
+          ? expenseCostPerUnit * quantity
+          : 0;
 
-// =========================
-// FINAL BATCH COST
-// =========================
+      // =========================
+      // FINAL BATCH COST
+      // =========================
 
-const batchCost =
-  rawMaterialCost + batchExpenseCost;
+      const batchCost =
+        rawMaterialCost + batchExpenseCost;
 
-// AVERAGE COST PER FINISHED UNIT
+      // AVERAGE COST PER FINISHED UNIT
 
-const avgCostPerUnitProduction =
-  batchCost / quantity;
+      const avgCostPerUnitProduction =
+        batchCost / quantity;
 
-console.log("PRODUCTION COST BREAKDOWN", {
-  rawMaterialCost,
-  expenseCostPerUnit,
-  batchExpenseCost,
-  batchCost,
-  quantity,
-  avgCostPerUnitProduction,
-});
-
-      // tx.set(batchRef, {
-      //   id: batchId,
-      //   departmentId,
-      //   departmentName,
-      //   productName,
-      //   productUnit: transactionUnit,
-      //   outputQty: quantity,
-
-      //   batchCost,       // Total cost of producing the batch
-      //   avgCostPerUnit: avgCostPerUnitProduction,   // Cost of one finished unit
+      console.log("PRODUCTION COST BREAKDOWN", {
+        rawMaterialCost,
+        expenseCostPerUnit,
+        batchExpenseCost,
+        batchCost,
+        quantity,
+        avgCostPerUnitProduction,
+      });
 
 
-      //   createdAt: now,
-      //   note: note || "",
-      //   startTime: now,
-      //   employeeCount,
-      //   isClosed: false,
-      // });
 
       tx.set(batchRef, {
-  id: batchId,
-  departmentId,
-  departmentName,
-  productName,
-  productUnit: transactionUnit,
-  outputQty: quantity,
+        id: batchId,
+        departmentId,
+        departmentName,
+        productName,
+        productUnit: transactionUnit,
+        outputQty: quantity,
+        // BOX / PACKAGING DETAILS
+        boxType: boxType || null,
+        boxCapacityGrams: boxCapacityGrams || 0,
+        boxWeightGrams: boxWeightGrams || 0,
+        numberOfBoxes: numberOfBoxes || 0,
 
-  // COST BREAKDOWN
+        // NET / GROSS WEIGHT DETAILS
+        grossQty: grossQty ?? 0,
+        netQty: netQty ?? 0,
+        weightUnit: weightUnit || "gm",
+        // COST BREAKDOWN
+        rawMaterialCost,
+        expenseCostPerUnit,
+        batchExpenseCost,
+        // FINAL COST
+        batchCost,
+        avgCostPerUnit: avgCostPerUnitProduction,
+        // EXPENSE SNAPSHOT FOR BATCH HISTORY
+        expenses: direction === "IN"
+          ? productExpenses.map((expense: any) => ({
+            expenseMasterId: expense.expenseMasterId,
+            expenseName: expense.expenseName,
 
-  rawMaterialCost,
+            quantity:
+              Number(expense.quantity || 0) * quantity,
 
-  expenseCostPerUnit,
+            unit: expense.unit,
 
-  batchExpenseCost,
+            cost: Number(expense.cost || 0),
 
-  // FINAL COST
+            totalCost:
+              Number(expense.totalCost || 0) * quantity,
+          }))
+          : [],
 
-  batchCost,
-
-  avgCostPerUnit: avgCostPerUnitProduction,
-
-  // EXPENSE SNAPSHOT FOR BATCH HISTORY
-
-  expenses: direction === "IN"
-    ? productExpenses.map((expense: any) => ({
-        expenseMasterId: expense.expenseMasterId,
-        expenseName: expense.expenseName,
-
-        quantity:
-          Number(expense.quantity || 0) * quantity,
-
-        unit: expense.unit,
-
-        cost: Number(expense.cost || 0),
-
-        totalCost:
-          Number(expense.totalCost || 0) * quantity,
-      }))
-    : [],
-
-  createdAt: now,
-  note: note || "",
-  startTime: now,
-  employeeCount,
-  isClosed: false,
-});
+        createdAt: now,
+        note: note || "",
+        startTime: now,
+        employeeCount,
+        isClosed: false,
+      });
 
       for (const item of rawInventoryReads) {
 
@@ -406,9 +413,9 @@ console.log("PRODUCTION COST BREAKDOWN", {
 
         readResult: finishedData,
 
-// currentStock: finishedData.currentStock,
-// currentStockValue:finishedData.stockValue,
-// currentAvgCost: finishedData.avgCost,
+        // currentStock: finishedData.currentStock,
+        // currentStockValue:finishedData.stockValue,
+        // currentAvgCost: finishedData.avgCost,
       });
 
 
@@ -416,46 +423,46 @@ console.log("PRODUCTION COST BREAKDOWN", {
       // ==========================================
       // 6. WRITE DEPARTMENT LEDGER
       // ==========================================
-   //  console.log("rawInventoryReads-----------------------", rawInventoryReads)
-     for (const item of rawInventoryReads) {
-  const update = departmentMap.get(item.inventoryItemId);
+      //  console.log("rawInventoryReads-----------------------", rawInventoryReads)
+      for (const item of rawInventoryReads) {
+        const update = departmentMap.get(item.inventoryItemId);
 
-  if (!update) {
-    throw new Error(
-      `Department stock not found for ${item.inventoryItemName}`
-    );
-  }
+        if (!update) {
+          throw new Error(
+            `Department stock not found for ${item.inventoryItemName}`
+          );
+        }
 
-  await departmentStockTransaction({
-    transaction: tx,
+        await departmentStockTransaction({
+          transaction: tx,
 
-    transferId: "kk",
+          transferId: "kk",
 
-    departmentId,
-    departmentName,
+          departmentId,
+          departmentName,
 
-    inventoryItemId: item.inventoryItemId,
-    inventoryItemName: item.inventoryItemName,
+          inventoryItemId: item.inventoryItemId,
+          inventoryItemName: item.inventoryItemName,
 
-    quantity: update.quantityChange!,
+          quantity: update.quantityChange!,
 
-    purchaseUnit: update.purchaseUnit,
-    consumptionUnit: update.consumptionUnit,
-    conversionFactor: update.conversionFactor,
+          purchaseUnit: update.purchaseUnit,
+          consumptionUnit: update.consumptionUnit,
+          conversionFactor: update.conversionFactor,
 
-    averageCost: update.newAverageCost!,
-    costPerUnit: update.newAverageCost!,
-    totalCost:
-      (update.quantityChange! * update.newAverageCost!) /
-      update.conversionFactor,
+          averageCost: update.newAverageCost!,
+          costPerUnit: update.newAverageCost!,
+          totalCost:
+            (update.quantityChange! * update.newAverageCost!) /
+            update.conversionFactor,
 
-    type: "PRODUCTION",
-    direction: "OUT",
-    referenceType: "DEPARTMENT_PRODUCTION",
+          type: "PRODUCTION",
+          direction: "OUT",
+          referenceType: "DEPARTMENT_PRODUCTION",
 
-    createdAt: now,
-  });
-}
+          createdAt: now,
+        });
+      }
 
       // =========================
       // ✅ Update Factory Location
