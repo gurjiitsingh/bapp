@@ -293,6 +293,10 @@ export async function autoStockProduction({
         productName,
         productUnit: transactionUnit,
         outputQty: quantity,
+
+        // REMAINING QUANTITIES (UPDATED AFTER TRANSFER)
+        remainingNetQty: netQty,
+        remainingGrossQty: grossQty,
         // BOX / PACKAGING DETAILS
         boxType: boxType || null,
         boxCapacityGrams: boxCapacityGrams || 0,

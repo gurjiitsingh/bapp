@@ -45,6 +45,10 @@ export async function getDepartmentProductionBatches(
         netQty: data.netQty ?? 0,
         weightUnit: data.weightUnit || "gm",
 
+         // REMAINING QUANTITIES (UPDATED AFTER TRANSFER)
+        remainingNetQty: data.netQty ?? 0,
+        remainingGrossQty: data.grossQty ?? 0,
+
         // COST DETAILS
         rawMaterialCost: data.rawMaterialCost || 0,
         expenseCostPerUnit: data.expenseCostPerUnit || 0,
