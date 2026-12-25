@@ -8,7 +8,7 @@ import { clearStockMovements } from "../../action/clean/clearStockMovements";
 import { clearSupplierLedger } from "../../action/clean/clearSupplierLedger";
 import { clearStockLedgerFinished } from "../../action/clean/clearStockLedgerFinished";
 import { clearStockLedgerInventory } from "../../action/clean/clearStockLedgerInventory";
-import { clearCustomerLedger } from "../../action/clean/customerLedger";
+import { clearCustomerLedger } from "../../action/clean/customerLedger"; 
 import { resetProductStockFields } from "../../action/clean/resetProductStockFields";
 import { resetInventoryItemFields } from "../../action/clean/resetInventoryItemFields";
 import { resetSupplierAccounts } from "../../action/clean/resetSupplierAccounts";
@@ -364,11 +364,11 @@ export default function ClearERPDataPage() {
           <div className="flex items-center justify-between border rounded-xl p-4">
             <div>
               <h2 className="font-semibold">
-                Reset Product Stock(disabled)
+                Clear Product Stock(disabled)
               </h2>
 
               <p className="text-sm text-amber-500">
-                Resets Finished Stock quantities, prices, and stock value to zero.
+                Clear Finished Stock quantities, prices, and stock value to zero.
               </p>
             </div>
 
@@ -393,11 +393,11 @@ export default function ClearERPDataPage() {
           <div className="flex items-center justify-between border bg-red-500 text-white rounded-xl p-4">
             <div>
               <h2 className="font-semibold">
-                Reset Inventory Items(disabled)
+                Clear Inventory Items(disabled)
               </h2>
 
               <p className="text-sm text-gray-500">
-                Resets inventory stock, costs, prices, and stock value to zero.
+                Clear inventory stock, costs, prices, and stock value to zero.
               </p>
             </div>
 
@@ -421,11 +421,11 @@ export default function ClearERPDataPage() {
           <div className="flex items-center justify-between border rounded-xl p-4">
             <div>
               <h2 className="font-semibold">
-                Reset Supplier Accounts
+                Clear Supplier Accounts
               </h2>
 
               <p className="text-sm text-gray-500">
-                Resets supplier account balances and payment totals to zero.
+                Clear supplier account balances and payment totals to zero.
               </p>
             </div>
 
@@ -449,11 +449,11 @@ export default function ClearERPDataPage() {
           <div className="flex items-center justify-between border rounded-xl p-4">
             <div>
               <h2 className="font-semibold">
-                Reset Customer Accounts
+                Clear Customer Accounts
               </h2>
 
               <p className="text-sm text-gray-500">
-                Resets customer balances and payment/sales totals to zero.
+                Clear customer balances and payment/sales totals to zero.
               </p>
             </div>
 

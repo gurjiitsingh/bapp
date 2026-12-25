@@ -166,28 +166,28 @@ console.log("=============================");
 
   
 
-  tx.update(productRef, {
-    currentStock: afterStock,
+  // tx.update(productRef, {
+  //   currentStock: afterStock,
 
-    stockValue: Number(
-      afterStockValue.toFixed(2)
-    ),
+  //   stockValue: Number(
+  //     afterStockValue.toFixed(2)
+  //   ),
 
-    avgCost: Number(
-      afterAverageCost.toFixed(2)
-    ),
+  //   avgCost: Number(
+  //     afterAverageCost.toFixed(2)
+  //   ),
 
-    costPrice: Number(
-      afterCostPrice.toFixed(2)
-    ),
+  //   costPrice: Number(
+  //     afterCostPrice.toFixed(2)
+  //   ),
 
-    stockStatus:
-      afterStock > 0
-        ? "in_stock"
-        : "out_of_stock",
+  //   stockStatus:
+  //     afterStock > 0
+  //       ? "in_stock"
+  //       : "out_of_stock",
 
-    updatedAt: now,
-  });
+  //   updatedAt: now,
+  // });
 
   const ledgerRef =
     adminDb.collection("stockLedgerFinished").doc();

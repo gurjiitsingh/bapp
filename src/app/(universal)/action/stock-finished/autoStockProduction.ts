@@ -82,7 +82,7 @@ export async function autoStockProduction({
   weightUnit,
 }: AdjustStockType) {
 
- 
+
 
   const db = adminDb;
   const now = new Date();
@@ -109,13 +109,13 @@ export async function autoStockProduction({
       // ✅ 1. READ
       // =========================
       let rawInventoryReads: any[] = [];
-      console.log("income----------------------1")
+    
       if (direction === "IN") {
         rawInventoryReads = await readRawInventoryRecipesFast(tx, [
           { productId: id, quantity }
         ]);
       }
-      console.log("income----------------------2")
+     
       //=============================
       // DEPARTMENT STOCK
       //=============================
@@ -130,7 +130,7 @@ export async function autoStockProduction({
           rawInventoryReads
         );
 
-      console.log("income----------------------3")
+     
 
       //=============================
       // READ STOCK 
@@ -141,13 +141,13 @@ export async function autoStockProduction({
       //=============================
       // READ STOCK LOCATION
       //=============================
-     
-      const storeLocation = await getStockLocation({
-        tx,
-        productId: id,
-        locationType: "STORE",
-        locationRef: "MAIN",
-      });
+
+      // const storeLocation = await getStockLocation({
+      //   tx,
+      //   productId: id,
+      //   locationType: "STORE",
+      //   locationRef: "MAIN",
+      // });
 
 
 
@@ -254,17 +254,29 @@ export async function autoStockProduction({
       const avgCostPerUnitProduction =
         batchCost / quantity;
 
-        tx.set(batchRef, {
+      tx.set(batchRef, {
         id: batchId,
+
+        // PRODUCT DETAILS
+        productId: id,
+        productName,
+        productImage,
+        sellingPrice,
+        wholesalePrice,
+        costPrice,
+        avgCost,
+        direction,
+
         departmentId,
         departmentName,
-        productName,
+
         productUnit: transactionUnit,
         outputQty: quantity,
 
-        // REMAINING QUANTITIES (UPDATED AFTER TRANSFER)
+        // REMAINING QUANTITIES
         remainingNetQty: netQty,
         remainingGrossQty: grossQty,
+
         // BOX / PACKAGING DETAILS
         boxType: boxType || null,
         boxCapacityGrams: boxCapacityGrams || 0,
@@ -275,28 +287,23 @@ export async function autoStockProduction({
         grossQty: grossQty ?? 0,
         netQty: netQty ?? 0,
         weightUnit: weightUnit || "gm",
+
         // COST BREAKDOWN
         rawMaterialCost,
         expenseCostPerUnit,
         batchExpenseCost,
-        // FINAL COST
         batchCost,
         avgCostPerUnit: avgCostPerUnitProduction,
-        // EXPENSE SNAPSHOT FOR BATCH HISTORY
+
+        // EXPENSE SNAPSHOT
         expenses: direction === "IN"
           ? productExpenses.map((expense: any) => ({
             expenseMasterId: expense.expenseMasterId,
             expenseName: expense.expenseName,
-
-            quantity:
-              Number(expense.quantity || 0) * quantity,
-
+            quantity: Number(expense.quantity || 0) * quantity,
             unit: expense.unit,
-
             cost: Number(expense.cost || 0),
-
-            totalCost:
-              Number(expense.totalCost || 0) * quantity,
+            totalCost: Number(expense.totalCost || 0) * quantity,
           }))
           : [],
 
@@ -434,7 +441,7 @@ export async function autoStockProduction({
       // =========================
       // ✅ Update Factory Location
       // =========================
-      
+
       // if (direction === "IN") {
 
       //   await addStockLocationTx({

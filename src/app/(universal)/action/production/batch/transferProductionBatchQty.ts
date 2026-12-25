@@ -1,6 +1,13 @@
+
 "use server";
 
 import { adminDb } from "@/lib/firebaseAdmin";
+import { applyFinishedTransactionsRead } from "../../stock-finished/finishedStockLedger/applyFinishedTransactionsRead";
+import { getStockLocation } from "../../distribution/getStockLocation";
+import { applyFinishedTransactionsWrite } from "../../stock-finished/finishedStockLedger/applyFinishedTransactionsWrite";
+import { addStockLocationTx } from "../../distribution/addStockLocation";
+
+ 
 
 type TransferProductionBatchInput = {
   batchId: string;
@@ -8,17 +15,44 @@ type TransferProductionBatchInput = {
   grossDeductionGrams: number;
 };
 
+// Convert grams into the product's stock unit.
+function convertGramsToProductUnit(
+  grams: number,
+  productUnit: string
+): number {
+  const unit = productUnit.toLowerCase().trim();
+
+  if (["gm", "g", "gram", "grams"].includes(unit)) {
+    return grams;
+  }
+
+  if (["kg", "kilogram", "kilograms"].includes(unit)) {
+    return grams / 1000;
+  }
+
+  throw new Error(
+    `Unsupported product unit for gram conversion: ${productUnit}`
+  );
+}
+
 export async function transferProductionBatchQty({
   batchId,
   netDeductionGrams,
   grossDeductionGrams,
 }: TransferProductionBatchInput) {
 
-    console.log(" batchId netDeductionGrams grossDeductionGrams----------", batchId,
-  netDeductionGrams,
-  grossDeductionGrams,)
+  console.log(
+    "TRANSFER PRODUCTION BATCH",
+    batchId,
+    netDeductionGrams,
+    grossDeductionGrams
+  );
+
   try {
+    // =========================
     // BASIC VALIDATION
+    // =========================
+
     if (!batchId) {
       throw new Error("Batch ID is required.");
     }
@@ -33,7 +67,9 @@ export async function transferProductionBatchQty({
     }
 
     if (grossDeductionGrams < netDeductionGrams) {
-      throw new Error("Gross quantity cannot be less than net quantity.");
+      throw new Error(
+        "Gross quantity cannot be less than net quantity."
+      );
     }
 
     const batchRef = adminDb
@@ -41,7 +77,11 @@ export async function transferProductionBatchQty({
       .doc(batchId);
 
     const result = await adminDb.runTransaction(async (tx) => {
-      // GET LATEST BATCH DATA
+
+      // =========================
+      // 1. READ BATCH
+      // =========================
+
       const batchSnap = await tx.get(batchRef);
 
       if (!batchSnap.exists) {
@@ -51,32 +91,139 @@ export async function transferProductionBatchQty({
       const batch = batchSnap.data()!;
 
       if (batch.isClosed) {
-        throw new Error("This production batch is already closed.");
+        throw new Error(
+          "This production batch is already closed."
+        );
       }
 
-      // REMAINING QUANTITIES ARE STORED IN GRAMS
-      // Fallback supports older batch documents.
-      const currentRemainingNet =
-        Number(batch.remainingNetQty ?? batch.netQty ?? 0);
+      if (!batch.productId) {
+        throw new Error(
+          "Product ID missing in production batch."
+        );
+      }
 
-      const currentRemainingGross =
-        Number(batch.remainingGrossQty ?? batch.grossQty ?? 0);
+      // =========================
+      // 2. REMAINING QUANTITIES
+      // =========================
 
-      // CHECK AVAILABLE NET QUANTITY
+      const currentRemainingNet = Number(
+        batch.remainingNetQty ?? batch.netQty ?? 0
+      );
+
+      const currentRemainingGross = Number(
+        batch.remainingGrossQty ?? batch.grossQty ?? 0
+      );
+
       if (netDeductionGrams > currentRemainingNet + 0.001) {
         throw new Error(
           `Insufficient net quantity. Available: ${currentRemainingNet} gm.`
         );
       }
 
-      // CHECK AVAILABLE GROSS QUANTITY
       if (grossDeductionGrams > currentRemainingGross + 0.001) {
         throw new Error(
           `Insufficient gross quantity. Available: ${currentRemainingGross} gm.`
         );
       }
 
-      // CALCULATE REMAINING QUANTITIES
+      // =========================
+      // 3. CONVERT TRANSFER QTY
+      // =========================
+
+    //   const transferQuantity = convertGramsToProductUnit(
+    //     netDeductionGrams,
+    //     String(batch.productUnit)
+    //   );
+
+        const transferQuantity = convertGramsToProductUnit(
+        grossDeductionGrams,
+        String(batch.productUnit)
+      );
+
+      console.log("data--------------",batch.productUnit,transferQuantity, grossDeductionGrams )
+
+      
+      const unitPrice = Number(batch.avgCostPerUnit || 0);
+
+      const totalAmount = unitPrice * transferQuantity;
+
+      // =========================
+      // 4. READ FINISHED STOCK
+      // =========================
+
+      const finishedData =
+        await applyFinishedTransactionsRead(
+          tx,
+          batch.productId
+        );
+
+      // =========================
+      // 5. READ MAIN STOCK LOCATION
+      // =========================
+
+      const storeLocation = await getStockLocation({
+        tx,
+        productId: batch.productId,
+        locationType: "STORE",
+        locationRef: "MAIN",
+      });
+
+      // =========================
+      // 6. UPDATE FINISHED PRODUCT STOCK
+      // =========================
+
+      await applyFinishedTransactionsWrite(tx, {
+        productId: batch.productId,
+        batchId: batchId,
+        productName: batch.productName,
+
+        type: "PRODUCTION",
+        direction: batch.direction,
+
+        quantity: transferQuantity,
+        transactionUnit: batch.productUnit,
+
+        unitPrice,
+        totalAmount,
+
+        note: `Production batch transfer: ${batchId}`,
+        createdBy: "ADMIN",
+        source: "ADMIN",
+
+        readResult: finishedData,
+      });
+
+      // =========================
+      // 7. UPDATE MAIN STORE LOCATION
+      // =========================
+
+      if (batch.direction === "IN") {
+        await addStockLocationTx({
+          tx,
+          stockLocation: storeLocation,
+
+          productId: batch.productId,
+          productName: batch.productName,
+          productImage: batch.productImage || "",
+
+          sellingPrice: Number(batch.sellingPrice || 0),
+          wholesalePrice: Number(batch.wholesalePrice || 0),
+          costPrice: unitPrice,
+          avgCost: unitPrice,
+
+          productMode: "finished_stock",
+
+          locationType: "STORE",
+          locationRef: "MAIN",
+
+          quantity: transferQuantity,
+        });
+      }
+
+      // =========================
+      // 8. UPDATE BATCH REMAINING QTY
+      // =========================
+
       const newRemainingNet = Math.max(
         0,
         currentRemainingNet - netDeductionGrams
@@ -87,15 +234,26 @@ export async function transferProductionBatchQty({
         currentRemainingGross - grossDeductionGrams
       );
 
-      // UPDATE ONLY REMAINING QUANTITIES
+      const isClosed =
+        newRemainingNet <= 0.001 &&
+        newRemainingGross <= 0.001;
+
       tx.update(batchRef, {
         remainingNetQty: newRemainingNet,
         remainingGrossQty: newRemainingGross,
+        isClosed,
+        lastTransferAt: new Date(),
       });
 
       return {
+        productId: batch.productId,
+        transferredQuantity: transferQuantity,
+        transactionUnit: batch.productUnit,
+
         remainingNetQty: newRemainingNet,
         remainingGrossQty: newRemainingGross,
+
+        isClosed,
       };
     });
 
@@ -106,11 +264,16 @@ export async function transferProductionBatchQty({
     };
 
   } catch (error: any) {
-    console.error("transferProductionBatchQty:", error);
+    console.error(
+      "transferProductionBatchQty:",
+      error
+    );
 
     return {
       success: false,
-      message: error.message || "Failed to transfer production quantity.",
+      message:
+        error.message ||
+        "Failed to transfer production quantity.",
     };
   }
 }
