@@ -22,6 +22,7 @@ import DepartmentStockTable from "./DepartmentStockTable";
 import ProductionEstimateFormFast from "./ProductionEstimateForm";
 import Link from "next/link";
 import { getDepartmentProductionBatches } from "@/app/(universal)/action/production/batch/getDepartmentProductionBatches";
+import { transferProductionBatchQty } from "@/app/(universal)/action/production/batch/transferProductionBatchQty";
 
 type Props = {
   products: ProductStockType[];
@@ -366,67 +367,77 @@ export default function ProductionForm({
   // const transferNetGrams =
   //   transferGrossGrams - transferTotalBoxWeight;
 
+
+  
+
   const transferInputValue = Number(transferQuantity || 0);
 
-  const transferPackSizeGrams =
-    transferPackType === "BOX_1KG" ? 1000 :
-      transferPackType === "BOX_5KG" ? 5000 : 0;
+const transferPackSizeGrams =
+  transferPackType === "BOX_1KG" ? 1000 :
+  transferPackType === "BOX_5KG" ? 5000 : 0;
 
-  const transferBoxWeightPerBox =
-    transferPackType === "BOX_1KG" ? 250 :
-      transferPackType === "BOX_5KG" ? 350 : 0;
+const transferBoxWeightPerBox =
+  transferPackType === "BOX_1KG" ? 250 :
+  transferPackType === "BOX_5KG" ? 350 : 0;
 
-  const transferBoxCount =
-    transferMode === "BOX" ? transferInputValue : 0;
+// Convert entered quantity to grams
+const transferInputGrams =
+  transferBatch?.productUnit === "kg"
+    ? transferInputValue * 1000
+    : transferBatch?.productUnit === "gm"
+      ? transferInputValue
+      : 0;
 
-  const transferTotalBoxWeight =
-    transferBoxCount * transferBoxWeightPerBox;
+// Calculate number of boxes
+const transferBoxCount =
+  transferMode === "BOX"
+    ? transferInputValue
+    : transferMode === "GROSS" && transferPackSizeGrams > 0
+      ? transferInputGrams / transferPackSizeGrams
+      : 0;
 
-  const transferGrossGrams =
-    transferMode === "BOX"
-      ? transferBoxCount * transferPackSizeGrams
-      : transferMode === "GROSS"
-        ? transferBatch?.productUnit === "kg"
-          ? transferInputValue * 1000
-          : transferInputValue
-        : transferMode === "NET"
-          ? transferBatch?.productUnit === "kg"
-            ? transferInputValue * 1000 + transferTotalBoxWeight
-            : transferInputValue + transferTotalBoxWeight
-          : 0;
+// Total packaging weight
+const transferTotalBoxWeight =
+  transferBoxCount * transferBoxWeightPerBox;
 
-  const transferNetGrams =
-    transferMode === "BOX"
-      ? transferGrossGrams - transferTotalBoxWeight
-      : transferMode === "GROSS"
-        ? transferGrossGrams -
-        (transferPackType === "BOX_1KG"
-          ? (transferGrossGrams / 1000) * 250
-          : transferPackType === "BOX_5KG"
-            ? (transferGrossGrams / 5000) * 350
-            : 0)
-        : transferMode === "NET"
-          ? transferMode === "NET"
-            ? (transferBatch?.productUnit === "kg"
-              ? transferInputValue * 1000
-              : transferInputValue)
-            : 0
-          : 0;
+// Calculate gross deduction
+const transferGrossGrams =
+  transferMode === "BOX"
+    ? transferBoxCount * transferPackSizeGrams
+    : transferMode === "GROSS"
+      ? transferInputGrams
+      : transferInputGrams + transferTotalBoxWeight;
 
+// Calculate net deduction
+const transferNetGrams =
+  transferGrossGrams - transferTotalBoxWeight;
 
-  const transferExceedsNet =
-    transferNetGrams > Number(transferBatch?.remainingNetQty || 0);
+// Check available quantities
+const transferExceedsNet =
+  transferNetGrams > Number(transferBatch?.remainingNetQty || 0) + 0.001;
 
-  const transferExceedsGross =
-    transferGrossGrams > Number(transferBatch?.remainingGrossQty || 0);
+const transferExceedsGross =
+  transferGrossGrams > Number(transferBatch?.remainingGrossQty || 0) + 0.001;
 
-  const transferIsInvalid =
-    !transferQuantity ||
-    !Number.isFinite(transferInputValue) ||
-    transferInputValue <= 0 ||
-    transferNetGrams <= 0 ||
-    transferExceedsNet ||
-    transferExceedsGross;
+// Validate input
+const transferUnitSupported =
+  ["kg", "gm"].includes(transferBatch?.productUnit);
+
+const transferBoxWithoutPack =
+  transferMode === "BOX" && transferPackSizeGrams === 0;
+
+const transferIsInvalid =
+  !transferQuantity ||
+  !Number.isFinite(transferInputValue) ||
+  transferInputValue <= 0 ||
+  !transferUnitSupported ||
+  (transferMode === "BOX" &&
+    (!Number.isInteger(transferInputValue) || transferBoxWithoutPack)) ||
+  !Number.isFinite(transferNetGrams) ||
+  !Number.isFinite(transferGrossGrams) ||
+  transferNetGrams <= 0 ||
+  transferExceedsNet ||
+  transferExceedsGross;
 
   return (
     <div className="min-h-screen bg-[#f6f8fb] p-4 md:p-2">
@@ -795,8 +806,15 @@ export default function ProductionForm({
         <div className="xl:col-span-5 min-w-0 rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
 
           <div className="border-b border-gray-100 bg-gray-50 px-4 py-4">
-            <h2 className="font-semibold text-gray-800">
-              Department Batches
+
+            <h2 className="font-semibold text-gray-800 flex gap-2">
+              Finshed Stock
+              <span className="text-amber-600">
+                {/* {departmentName} */}
+              </span>
+              <span className="text-gray-800">
+                Dpt
+              </span>
             </h2>
 
             <p className="text-xs text-gray-500 mt-1">
@@ -944,9 +962,10 @@ export default function ProductionForm({
                           <button
                             type="button"
                             onClick={() => {
-                              // Open transfer popup for this batch
                               setTransferBatch(batch);
                               setTransferQuantity("");
+                              setTransferPackType("BOX_1KG");
+                              setTransferMode("BOX");
                               setShowTransferPopup(true);
                             }}
                             className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white hover:bg-blue-700"
@@ -1206,16 +1225,75 @@ export default function ProductionForm({
                 Cancel
               </button>
 
-              <button
-                type="button"
-                disabled={transferIsInvalid}
-                onClick={() => {
-                  // Transfer submission will be implemented next
-                }}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Transfer Qty
-              </button>
+              {/* <pre className="mt-2 rounded bg-gray-100 p-2 text-xs">
+  {JSON.stringify(
+    {
+      productUnit: transferBatch?.productUnit,
+      transferQuantity,
+      transferMode,
+      transferPackType,
+      transferInputValue,
+      transferInputGrams,
+      transferBoxCount,
+      transferNetGrams,
+      transferGrossGrams,
+      transferExceedsNet,
+      transferExceedsGross,
+      transferUnitSupported,
+      transferBoxWithoutPack,
+      transferIsInvalid,
+    },
+    null,
+    2
+  )}
+</pre> */}
+
+           <button
+  type="button"
+  disabled={transferIsInvalid || isTransferring}
+  onClick={async () => {
+    if (transferIsInvalid || !transferBatch || isTransferring) return;
+
+    setIsTransferring(true);
+
+    try {
+      const result = await transferProductionBatchQty({
+        batchId: transferBatch.id,
+        netDeductionGrams: transferNetGrams,
+        grossDeductionGrams: transferGrossGrams,
+      });
+
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
+
+      setShowTransferPopup(false);
+      setTransferBatch(null);
+      setTransferQuantity("");
+
+      const refreshed =
+        await getDepartmentProductionBatches(departmentId);
+
+      if (refreshed.success) {
+        setDepartmentBatches(refreshed.data);
+      } else {
+        toast.error("Transfer completed, but batch refresh failed.");
+      }
+
+      toast.success(result.message);
+
+    } catch (error: any) {
+      console.error("Transfer error:", error);
+      toast.error(error.message || "Transfer failed.");
+    } finally {
+      setIsTransferring(false);
+    }
+  }}
+  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+>
+  {isTransferring ? "Transferring..." : "Transfer Qty"}
+</button>
 
             </div>
 

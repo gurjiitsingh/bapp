@@ -82,28 +82,7 @@ export async function autoStockProduction({
   weightUnit,
 }: AdjustStockType) {
 
-
-  // console.log("income----------------------", id,
-  //   //batchId,
-  //   productImage,
-  //   productName,
-  //   sellingPrice,
-  //   wholesalePrice,
-  //   costPrice,
-  //   avgCost,
-  //   direction,
-
-  //   quantity,
-  //   transactionUnit,
-  //   note,
-  //   createdBy,
-
-  //   // DPARTMENT
-  //   departmentId,
-  //   departmentName,
-  //   managerName,
-  //   employeeCount,)
-
+ 
 
   const db = adminDb;
   const now = new Date();
@@ -162,7 +141,7 @@ export async function autoStockProduction({
       //=============================
       // READ STOCK LOCATION
       //=============================
-      console.log("income----------------------", finishedData)
+     
       const storeLocation = await getStockLocation({
         tx,
         productId: id,
@@ -275,18 +254,7 @@ export async function autoStockProduction({
       const avgCostPerUnitProduction =
         batchCost / quantity;
 
-      console.log("PRODUCTION COST BREAKDOWN", {
-        rawMaterialCost,
-        expenseCostPerUnit,
-        batchExpenseCost,
-        batchCost,
-        quantity,
-        avgCostPerUnitProduction,
-      });
-
-
-
-      tx.set(batchRef, {
+        tx.set(batchRef, {
         id: batchId,
         departmentId,
         departmentName,
@@ -392,12 +360,9 @@ export async function autoStockProduction({
       }
 
 
-
       // =========================
       // ✅ 3. WRITE
       // =========================
-
-
 
       // 1 ✅ Update stock (finished currentStock)
       await applyFinishedTransactionsWrite(tx, {
@@ -421,8 +386,6 @@ export async function autoStockProduction({
         // currentStockValue:finishedData.stockValue,
         // currentAvgCost: finishedData.avgCost,
       });
-
-
 
       // ==========================================
       // 6. WRITE DEPARTMENT LEDGER
@@ -471,27 +434,28 @@ export async function autoStockProduction({
       // =========================
       // ✅ Update Factory Location
       // =========================
-      if (direction === "IN") {
+      
+      // if (direction === "IN") {
 
-        await addStockLocationTx({
-          tx,
-          stockLocation: storeLocation,
+      //   await addStockLocationTx({
+      //     tx,
+      //     stockLocation: storeLocation,
 
-          productId: id,
-          productName,
-          productImage,
-          sellingPrice,
-          wholesalePrice,
-          costPrice,
-          avgCost,
-          productMode: "finished_stock",
+      //     productId: id,
+      //     productName,
+      //     productImage,
+      //     sellingPrice,
+      //     wholesalePrice,
+      //     costPrice,
+      //     avgCost,
+      //     productMode: "finished_stock",
 
-          locationType: "STORE",
-          locationRef: "MAIN",
+      //     locationType: "STORE",
+      //     locationRef: "MAIN",
 
-          quantity,
-        });
-      }
+      //     quantity,
+      //   });
+      // }
 
       // await addStockMovement({
       //   tx,
