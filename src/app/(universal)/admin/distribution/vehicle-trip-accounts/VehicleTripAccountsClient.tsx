@@ -99,7 +99,18 @@ const formatDate = (value: string | null) => {
   });
 };
 
-export default function VehicleTripAccountsClient() {
+type Department = {
+  id: string;
+  name: string;
+};
+
+type Props = {
+  departments: Department[];
+};
+
+export default function VehicleTripAccountsClient({
+  departments,
+}: Props) {
   const [accounts, setAccounts] = useState<TripAccount[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -112,6 +123,20 @@ export default function VehicleTripAccountsClient() {
   const [closingExpenses, setClosingExpenses] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
   const [showAllTrips, setShowAllTrips] = useState(true);
+
+
+  type DepartmentAllocation = {
+  departmentId: string;
+  departmentName: string;
+  quantity: string;
+};
+
+const [selectedDepartmentId, setSelectedDepartmentId] = useState("");
+const [departmentQuantity, setDepartmentQuantity] = useState("");
+
+const [departmentAllocations, setDepartmentAllocations] = useState<
+  DepartmentAllocation[]
+>([]);
 
   const loadAccounts = useCallback(async () => {
     if (!selectedDate) return;
@@ -254,6 +279,88 @@ export default function VehicleTripAccountsClient() {
       }
     );
   }, [displayedAccounts]);
+
+
+  const totalReturnedQty = Number(
+  selectedTrip?.totalReturnQuantity ?? 0
+);
+
+const totalAssignedQty = departmentAllocations.reduce(
+  (total, item) => total + Number(item.quantity || 0),
+  0
+);
+
+const remainingReturnQty = totalReturnedQty - totalAssignedQty;
+
+
+const addDepartmentAllocation = () => {
+  if (!selectedDepartmentId) {
+    toast.error("Please select a department.");
+    return;
+  }
+
+  const department = departments.find(
+    (d) => d.id === selectedDepartmentId
+  );
+
+  if (!department) {
+    toast.error("Invalid department.");
+    return;
+  }
+
+  const qty = Number(departmentQuantity);
+
+  if (
+    departmentQuantity.trim() === "" ||
+    !Number.isFinite(qty) ||
+    qty <= 0
+  ) {
+    toast.error("Please enter a valid quantity.");
+    return;
+  }
+
+  if (qty > remainingReturnQty) {
+    toast.error(
+      `Only ${remainingReturnQty.toFixed(2)} quantity is remaining.`
+    );
+    return;
+  }
+
+  setDepartmentAllocations((prev) => {
+    const existing = prev.find(
+      (item) => item.departmentId === department.id
+    );
+
+    if (existing) {
+      return prev.map((item) =>
+        item.departmentId === department.id
+          ? {
+              ...item,
+              quantity: String(Number(item.quantity) + qty),
+            }
+          : item
+      );
+    }
+
+    return [
+      ...prev,
+      {
+        departmentId: department.id,
+        departmentName: department.name,
+        quantity: String(qty),
+      },
+    ];
+  });
+
+  setDepartmentQuantity("");
+  setSelectedDepartmentId("");
+};
+
+const removeDepartmentAllocation = (departmentId: string) => {
+  setDepartmentAllocations((prev) =>
+    prev.filter((item) => item.departmentId !== departmentId)
+  );
+};
 
   return (
     <>
@@ -751,136 +858,314 @@ export default function VehicleTripAccountsClient() {
       </div>
       {/* HANDOVER AMOUNT POPUP */}
 
-      {selectedTrip && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+   
 
-            <div className="mb-5">
-              <h2 className="text-lg font-bold text-gray-900">
-                End Vehicle Trip
-              </h2>
+{selectedTrip && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+    <div className="my-auto w-full max-w-lg rounded-xl bg-white p-6 shadow-xl">
 
-              <p className="mt-1 text-sm text-gray-500">
-                Trip: {selectedTrip.tripNo}
+      <div className="mb-5">
+        <h2 className="text-lg font-bold text-gray-900">
+          End Vehicle Trip
+        </h2>
+
+        <p className="mt-1 text-sm text-gray-500">
+          Trip: {selectedTrip.tripNo}
+        </p>
+
+        <p className="text-sm text-gray-500">
+          Vehicle: {selectedTrip.vehicleName}
+        </p>
+      </div>
+
+      <div className="space-y-4">
+
+        {/* RETURN QUANTITY */}
+        <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-semibold text-orange-800">
+                Total Return Quantity
               </p>
-
-              <p className="text-sm text-gray-500">
-                Vehicle: {selectedTrip.vehicleName}
+              <p className="mt-1 text-xs text-orange-600">
+                Stock returned from this trip
               </p>
             </div>
 
-            <div className="space-y-4">
-
-              {/* CASH HANDOVER */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">
-                  Amount Handed Over (₹)
-                </label>
-
-                <Input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="Enter handover amount"
-                  value={handoverAmount}
-                  onChange={(event) =>
-                    setHandoverAmount(event.target.value)
-                  }
-                  className="h-12 text-lg font-semibold"
-                />
-              </div>
-
-              {/* ADDITIONAL EXPENSES */}
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-700">
-                  Additional Expenses (₹)
-                </label>
-
-                <Input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="Enter additional expenses"
-                  value={closingExpenses}
-                  onChange={(event) =>
-                    setClosingExpenses(event.target.value)
-                  }
-                  className="h-12 text-lg font-semibold"
-                />
-
-                <p className="text-xs text-gray-500">
-                  Enter any additional expenses not already recorded during this trip.
-                </p>
-              </div>
-
-            </div>
-
-            <div className="mt-6 flex justify-end gap-3">
-
-              <Button
-                variant="outline"
-                disabled={endingTripId === selectedTrip.tripId}
-                onClick={() => {
-                  setSelectedTrip(null);
-                  setHandoverAmount("");
-                  setClosingExpenses("");
-                }}
-              >
-                Cancel
-              </Button>
-
-              <Button
-                variant="destructive"
-                disabled={
-                  endingTripId === selectedTrip.tripId ||
-                  handoverAmount.trim() === "" ||
-                  !Number.isFinite(Number(handoverAmount)) ||
-                  Number(handoverAmount) < 0 ||
-                  closingExpenses.trim() === "" ||
-                  !Number.isFinite(Number(closingExpenses)) ||
-                  Number(closingExpenses) < 0
-                }
-                onClick={async () => {
-                  try {
-                    setEndingTripId(selectedTrip.tripId);
-
-
-                    const result = await endVehicleTrip({
-                      vehicleId: selectedTrip.vehicleId,
-                      actualCashHandedOver: Number(handoverAmount),
-                      additionalExpenses: Number(closingExpenses),
-                    });
-
-                    if (!result.success) {
-                      toast.error(result.message);
-                      return;
-                    }
-
-                    toast.success(result.message);
-
-                    setSelectedTrip(null);
-                    setHandoverAmount("");
-                    setClosingExpenses("");
-
-                    await loadAccounts();
-
-                  } catch (error) {
-                    console.error(error);
-                    toast.error("Unable to end trip.");
-                  } finally {
-                    setEndingTripId(null);
-                  }
-                }}
-              >
-                {endingTripId === selectedTrip.tripId
-                  ? "Completing..."
-                  : "Confirm & End Trip"}
-              </Button>
-
+            <div className="text-right">
+              <p className="text-2xl font-bold tabular-nums text-orange-700">
+                {totalReturnedQty.toFixed(2)}
+              </p>
+              <p className="text-xs text-orange-600">
+                Quantity
+              </p>
             </div>
           </div>
         </div>
-      )}
+
+        {/* DEPARTMENT ALLOCATION */}
+        <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 space-y-3">
+
+          <div>
+            <h3 className="font-semibold text-gray-800">
+              Send Return Stock to Department
+            </h3>
+            <p className="mt-1 text-xs text-gray-500">
+              Allocate returned stock to departments for reprocessing.
+            </p>
+          </div>
+
+          {/* DEPARTMENT DROPDOWN */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">
+              Select Department
+            </label>
+
+            <select
+              value={selectedDepartmentId}
+              onChange={(e) => setSelectedDepartmentId(e.target.value)}
+              className="h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+            >
+              <option value="">
+                Select Department
+              </option>
+
+              {departments.map((department) => (
+                <option
+                  key={department.id}
+                  value={department.id}
+                >
+                  {department.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* QUANTITY INPUT */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium text-gray-700">
+              Quantity to Send
+            </label>
+
+            <Input
+              type="number"
+              min="0"
+              max={remainingReturnQty}
+              step="0.01"
+              placeholder="Enter quantity"
+              value={departmentQuantity}
+              onChange={(e) => setDepartmentQuantity(e.target.value)}
+              className="h-11 bg-white"
+            />
+
+            <p className="text-xs text-gray-500">
+              Available quantity: {remainingReturnQty.toFixed(2)}
+            </p>
+          </div>
+
+          {/* ADD BUTTON */}
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full border-blue-300 bg-white text-blue-700 hover:bg-blue-100"
+            onClick={addDepartmentAllocation}
+            disabled={remainingReturnQty <= 0}
+          >
+            + Add Department Allocation
+          </Button>
+
+          {/* ALLOCATION LIST */}
+          {departmentAllocations.length > 0 && (
+            <div className="space-y-2 pt-2">
+
+              <p className="text-sm font-semibold text-gray-700">
+                Department Allocations
+              </p>
+
+              {departmentAllocations.map((item) => (
+                <div
+                  key={item.departmentId}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-gray-200 bg-white p-3"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-gray-800">
+                      {item.departmentName}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      Quantity: {Number(item.quantity).toFixed(2)}
+                    </p>
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                    onClick={() =>
+                      removeDepartmentAllocation(item.departmentId)
+                    }
+                  >
+                    Remove
+                  </Button>
+                </div>
+              ))}
+
+            </div>
+          )}
+
+          {/* ALLOCATION SUMMARY */}
+          <div className="rounded-lg bg-white p-3 space-y-2 border border-gray-200">
+
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-500">
+                Total Returned
+              </span>
+              <span className="font-semibold">
+                {totalReturnedQty.toFixed(2)}
+              </span>
+            </div>
+
+            <div className="flex justify-between text-sm">
+              <span className="text-gray-500">
+                Assigned to Departments
+              </span>
+              <span className="font-semibold text-blue-700">
+                {totalAssignedQty.toFixed(2)}
+              </span>
+            </div>
+
+            <div className="flex justify-between border-t pt-2 text-sm">
+              <span className="font-semibold text-gray-700">
+                Remaining Quantity
+              </span>
+              <span className="font-bold text-orange-600">
+                {remainingReturnQty.toFixed(2)}
+              </span>
+            </div>
+
+          </div>
+
+        </div>
+
+        {/* CASH HANDOVER */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700">
+            Amount Handed Over (₹)
+          </label>
+
+          <Input
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Enter handover amount"
+            value={handoverAmount}
+            onChange={(event) =>
+              setHandoverAmount(event.target.value)
+            }
+            className="h-12 text-lg font-semibold"
+          />
+        </div>
+
+        {/* ADDITIONAL EXPENSES */}
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700">
+            Additional Expenses (₹)
+          </label>
+
+          <Input
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="Enter additional expenses"
+            value={closingExpenses}
+            onChange={(event) =>
+              setClosingExpenses(event.target.value)
+            }
+            className="h-12 text-lg font-semibold"
+          />
+
+          <p className="text-xs text-gray-500">
+            Enter any additional expenses not already recorded during this trip.
+          </p>
+        </div>
+
+      </div>
+
+      {/* ACTION BUTTONS */}
+      <div className="mt-6 flex justify-end gap-3">
+
+        <Button
+          variant="outline"
+          disabled={endingTripId === selectedTrip.tripId}
+          onClick={() => {
+            setSelectedTrip(null);
+            setHandoverAmount("");
+            setClosingExpenses("");
+            setSelectedDepartmentId("");
+            setDepartmentQuantity("");
+            setDepartmentAllocations([]);
+          }}
+        >
+          Cancel
+        </Button>
+
+        <Button
+          variant="destructive"
+          disabled={
+            endingTripId === selectedTrip.tripId ||
+            handoverAmount.trim() === "" ||
+            !Number.isFinite(Number(handoverAmount)) ||
+            Number(handoverAmount) < 0 ||
+            closingExpenses.trim() === "" ||
+            !Number.isFinite(Number(closingExpenses)) ||
+            Number(closingExpenses) < 0
+          }
+          onClick={async () => {
+            try {
+              setEndingTripId(selectedTrip.tripId);
+
+              const result = await endVehicleTrip({
+                vehicleId: selectedTrip.vehicleId,
+                actualCashHandedOver: Number(handoverAmount),
+                additionalExpenses: Number(closingExpenses),
+              });
+
+              if (!result.success) {
+                toast.error(result.message);
+                return;
+              }
+
+              toast.success(result.message);
+
+              setSelectedTrip(null);
+              setHandoverAmount("");
+              setClosingExpenses("");
+              setSelectedDepartmentId("");
+              setDepartmentQuantity("");
+              setDepartmentAllocations([]);
+
+              await loadAccounts();
+
+            } catch (error) {
+              console.error(error);
+              toast.error("Unable to end trip.");
+            } finally {
+              setEndingTripId(null);
+            }
+          }}
+        >
+          {endingTripId === selectedTrip.tripId
+            ? "Completing..."
+            : "Confirm & End Trip"}
+        </Button>
+
+      </div>
+
+    </div>
+  </div>
+)}
+
+
 
     </>
   );
