@@ -47,11 +47,13 @@ type TruckDeliverySaleType = {
   paidAmount: number;
   dueAmount: number;
 
-  items: {
-    productId: string;
-    quantity: number;
-    wholesalePrice: number;
-  }[];
+items: {
+  productId: string;
+  quantity: number;
+  wholesalePrice: number;
+  departmentId: string;
+  departmentName: string;
+}[];
 };
 
 
@@ -234,14 +236,23 @@ export default function TruckDeliverySale({
 
     setVanStock(result);
 
-    form.setValue(
-      "items",
-      result.map((item) => ({
-        productId: item.productId,
-        quantity: 0,
-        wholesalePrice: item.wholesalePrice,
-      }))
+form.setValue(
+  "items",
+  result.map((item) => {
+    const factoryItem = factoryData.find(
+      (factory) => factory.productId === item.productId
     );
+
+    return {
+      productId: item.productId,
+      quantity: 0,
+      wholesalePrice: item.wholesalePrice,
+
+      departmentId: factoryItem?.departmentId ?? "",
+      departmentName: factoryItem?.departmentName ?? "",
+    };
+  })
+);
   };
 
 

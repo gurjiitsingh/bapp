@@ -345,6 +345,80 @@ export async function saveDeiveryTruckReplacement({
       }
 
 
+
+      // =================================================
+// PREPARE CONSOLIDATED RETURN DOCUMENTS
+// One aggregate per trip + product + department
+// =================================================
+
+const returnGroups = new Map<string, {
+  returnId: string;
+  productId: string;
+  productName: string;
+  departmentId: string;
+  departmentName: string;
+  quantity: number;
+  vehicleId: string;
+  vehicleName: string;
+  tripId: string;
+  tripNo: string;
+}>();
+
+for (const row of stocks) {
+  const item = row.item;
+
+  const productId = row.vehicle.productId;
+  const departmentId = item.departmentId || "";
+  const departmentName = item.departmentName || "";
+
+  const groupKey = [
+    tripId,
+    productId,
+    departmentId || "NO_DEPARTMENT",
+  ].join("_");
+
+  const returnId = [
+    encodeURIComponent(tripId),
+    encodeURIComponent(productId),
+    encodeURIComponent(departmentId || "NO_DEPARTMENT"),
+  ].join("_");
+
+  const existingGroup = returnGroups.get(groupKey);
+
+  if (existingGroup) {
+    existingGroup.quantity += Number(item.quantity || 0);
+  } else {
+    returnGroups.set(groupKey, {
+      returnId,
+      productId,
+      productName: row.vehicle.productName,
+      departmentId,
+      departmentName,
+      quantity: Number(item.quantity || 0),
+      vehicleId,
+      vehicleName,
+      tripId,
+      tripNo,
+    });
+  }
+}
+
+// Read all aggregate return documents before writes.
+const returnGroupList = Array.from(returnGroups.values());
+
+const returnAggregateRefs = returnGroupList.map((group) =>
+  adminDb.collection("truckProductReturns").doc(group.returnId)
+);
+
+const returnAggregateSnaps = await Promise.all(
+  returnAggregateRefs.map((ref) => tx.get(ref))
+);
+
+const existingReturnMap = new Map<string, boolean>();
+
+returnAggregateSnaps.forEach((snap) => {
+  existingReturnMap.set(snap.id, snap.exists);
+});
       // =================================================
       // 4. VALIDATE VEHICLE STOCK
       // =================================================
@@ -498,61 +572,124 @@ export async function saveDeiveryTruckReplacement({
         // ===============================================
 
 
-        const returnId = crypto.randomUUID();
-
-        const returnRef = adminDb
-          .collection("truckProductReturns")
-          .doc(returnId);
-
-        const now = new Date();
-
-        const year = now.getFullYear();
-        const month = String(now.getMonth() + 1).padStart(2, "0");
-        const day = String(now.getDate()).padStart(2, "0");
-
-        const returnNo =
-          `RET-${year}${month}${day}-${vehicleName}-${returnId
-            .slice(0, 6)
-            .toUpperCase()}`;
-
-        tx.set(returnRef, {
-          returnId,
-          returnNo,
-
-          tripId,
-          tripNo,
-
-          vehicleId,
-          vehicleName,
-
-          customerId: wholeSaleCutomerId,
-          customerName: wholeSaleCutomerName,
-
-          productId: row.vehicle.productId,
-          productName: row.vehicle.productName,
-
-          returnQty: Number(item.quantity),
-          returnUnit: "kg",
-
-          returnReason: "UNSOLD",
-          remarks: remarks || "",
-
-          status: "PENDING_RECEIPT",
-          disposition: "PENDING",
-
-          receivedQty: 0,
-          receivedBy: null,
-          receivedAt: null,
-
-          createdBy: createdBy || "admin",
-
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
-          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-        });
-
+       
       }
 
 
+
+
+      // =================================================
+// SAVE INDIVIDUAL CUSTOMER RETURN HISTORY
+// =================================================
+
+for (const row of stocks) {
+  const item = row.item;
+
+  const returnEntryId =
+    `${saleId}_${encodeURIComponent(item.productId)}`;
+
+  const returnEntryRef = adminDb
+    .collection("truckProductReturnEntries")
+    .doc(returnEntryId);
+
+  const now = new Date();
+
+  tx.set(returnEntryRef, {
+    id: returnEntryId,
+
+    saleId,
+    saleNo,
+
+    tripId,
+    tripNo,
+
+    vehicleId,
+    vehicleName,
+
+    customerId: wholeSaleCutomerId,
+    customerName: wholeSaleCutomerName,
+
+    productId: row.vehicle.productId,
+    productName: row.vehicle.productName,
+
+    departmentId: item.departmentId || "",
+    departmentName: item.departmentName || "",
+
+    returnQty: Number(item.quantity || 0),
+    returnUnit: "kg",
+
+    returnReason: "UNSOLD",
+    remarks: remarks || "",
+
+    createdBy: createdBy || "admin",
+    createdAt: admin.firestore.FieldValue.serverTimestamp(),
+  });
+}
+
+// =================================================
+// INCREASE CONSOLIDATED TRUCK PRODUCT RETURNS
+// =================================================
+
+for (const group of returnGroupList) {
+  const returnRef = adminDb
+    .collection("truckProductReturns")
+    .doc(group.returnId);
+
+  const alreadyExists =
+    existingReturnMap.get(group.returnId) || false;
+
+  const returnNo =
+    `RET-${tripNo}-${group.productId}`;
+
+  tx.set(
+    returnRef,
+    {
+      returnId: group.returnId,
+      returnNo,
+
+      tripId,
+      tripNo,
+
+      vehicleId,
+      vehicleName,
+
+      productId: group.productId,
+      productName: group.productName,
+
+      departmentId: group.departmentId,
+      departmentName: group.departmentName,
+
+      // Increase existing quantity instead of creating
+      // another document for the same product/department.
+      returnQty: admin.firestore.FieldValue.increment(
+        group.quantity
+      ),
+
+      returnUnit: "kg",
+
+      returnReason: "UNSOLD",
+      status: "PENDING_RECEIPT",
+      disposition: "PENDING",
+
+      ...(alreadyExists
+        ? {}
+        : {
+            receivedQty: 0,
+            receivedBy: null,
+            receivedAt: null,
+            departmentQty: 0,
+            wasteQty: 0,
+            remainingQty: 0,
+            allocationStatus: "PENDING",
+            createdBy: createdBy || "admin",
+            createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          }),
+
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+    },
+    { merge: true }
+  );
+}
       // =================================================
       // 7. CREATE SALE MASTER
       // =================================================

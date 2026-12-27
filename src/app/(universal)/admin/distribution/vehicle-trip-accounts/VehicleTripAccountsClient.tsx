@@ -86,6 +86,7 @@ type TripAccount = {
 type ReturnItemAllocation = {
   returnId: string;
   departmentId: string;
+  departmentName: string;
   departmentQty: string;
   wasteQty: string;
 };
@@ -133,7 +134,8 @@ export default function VehicleTripAccountsClient({
   const [closingExpenses, setClosingExpenses] = useState("");
   const [selectedDate, setSelectedDate] = useState("");
   const [showAllTrips, setShowAllTrips] = useState(true);
-
+  const [editingDepartmentId, setEditingDepartmentId] =
+    useState<string | null>(null);
 
 
 
@@ -146,6 +148,8 @@ export default function VehicleTripAccountsClient({
 
   const [returnItems, setReturnItems] = useState<TruckProductReturn[]>([]);
   const [returnItemsLoading, setReturnItemsLoading] = useState(false);
+
+  // console.log("returnItems----------------",returnItems)
 
   const [returnAllocations, setReturnAllocations] = useState<
     ReturnItemAllocation[]
@@ -226,7 +230,8 @@ export default function VehicleTripAccountsClient({
         setReturnAllocations(
           result.data.map((item) => ({
             returnId: item.returnId,
-            departmentId: "",
+            departmentId: item.departmentId || "",
+            departmentName: item.departmentName || "",
             departmentQty: "",
             wasteQty: "",
           }))
@@ -385,11 +390,26 @@ export default function VehicleTripAccountsClient({
     value: string
   ) => {
     setReturnAllocations((prev) =>
-      prev.map((item) =>
-        item.returnId === returnId
-          ? { ...item, [field]: value }
-          : item
-      )
+      prev.map((item) => {
+        if (item.returnId !== returnId) return item;
+
+        if (field === "departmentId") {
+          const selectedDepartment = departments.find(
+            (department) => department.id === value
+          );
+
+          return {
+            ...item,
+            departmentId: value,
+            departmentName: selectedDepartment?.name || "",
+          };
+        }
+
+        return {
+          ...item,
+          [field]: value,
+        };
+      })
     );
   };
 
@@ -763,13 +783,28 @@ export default function VehicleTripAccountsClient({
                         {/* LAST UPDATED */}
                         <TableCell className="whitespace-nowrap px-4 py-4 text-xs text-gray-500">
                           <div className="flex items-center">
-                            <div className="flex flex-col gap-2">
+                            <div className="flex flex-col gap-2 mr-2">
                               <span>{formatDate(account.updatedAt)}</span>
 
                               {account.status === "COMPLETED" ? (
-                                <span className="inline-flex w-fit rounded-md bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
-                                  {account.status}
-                                </span>
+                                <div className="flex gap-2 items-center ">
+                                  <span className="inline-flex w-fit rounded-md bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                                    {account.status}
+                                  </span>
+                                  <button
+                                    className="text-slate"
+                                    // variant="destructive"
+                                    // size="sm"
+                                    onClick={() => {
+                                      setSelectedTrip(account);
+                                      setHandoverAmount("");
+                                    }}
+                                  >
+                                    edit
+                                  </button>
+                                </div>
+
+
                               ) : (
                                 <Button
                                   className="bg-slate-400 text-white"
@@ -936,130 +971,108 @@ export default function VehicleTripAccountsClient({
 
       {selectedTrip && (
         <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
-          <div className="my-auto w-full max-w-6xl rounded-xl bg-white p-6 shadow-xl">
+          <div className="my-auto   max-w-6xl rounded-xl bg-white p-6 shadow-xl">
 
             <div className="mb-5">
               <h2 className="text-lg font-bold text-gray-900">
                 End Vehicle Trip
               </h2>
 
-              <p className="mt-1 text-sm text-gray-500">
-                Trip: {selectedTrip.tripNo}
+              <p className="mt-1 flex gap-1 text-sm text-gray-500">
+                <span> Trip: {selectedTrip.tripNo}</span>   <span>  Vehicle: {selectedTrip.vehicleName}</span>
               </p>
 
-              <p className="text-sm text-gray-500">
-                Vehicle: {selectedTrip.vehicleName}
-              </p>
+
             </div>
 
-            <div className="space-y-4">
 
-              {/* RETURN QUANTITY */}
-              <div className="rounded-xl border border-orange-200 bg-teal-50 p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold text-orange-800">
-                      Total Return Quantity
-                    </p>
-                    <p className="mt-1 text-xs text-orange-600">
-                      Stock returned from this trip
-                    </p>
-                  </div>
 
-                  <div className="text-right">
-                    <p className="text-2xl font-bold tabular-nums text-orange-700">
-                      {totalReturnedQty.toFixed(2)}
-                    </p>
-                    <p className="text-xs text-orange-600">
-                      Quantity
-                    </p>
-                  </div>
+
+            <div className="flex gap-2 w-full">
+              {/* DEPARTMENT ALLOCATION */}
+              {/* ITEM-WISE RETURN ALLOCATION */}
+              <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 space-y-4">
+
+                <div>
+                  <h3 className="font-semibold text-gray-800">
+                    Returned Product Allocation
+                  </h3>
+
+                  <p className="mt-1 text-xs text-gray-500">
+                    Select a department for each returned product and divide its
+                    quantity between department processing and waste.
+                  </p>
                 </div>
-              </div>
-              <div className="flex gap-2">
-                {/* DEPARTMENT ALLOCATION */}
-                {/* ITEM-WISE RETURN ALLOCATION */}
-                <div className="rounded-xl border border-blue-200 bg-blue-50/50 p-4 space-y-4">
 
-                  <div>
-                    <h3 className="font-semibold text-gray-800">
-                      Returned Product Allocation
-                    </h3>
+                {returnItemsLoading ? (
+                  <div className="py-8 text-center text-sm text-gray-500">
+                    Loading returned products...
+                  </div>
+                ) : returnItems.length === 0 ? (
+                  <div className="rounded-lg border border-dashed bg-white p-6 text-center">
+                    <Package className="mx-auto mb-2 h-8 w-8 text-gray-400" />
+
+                    <p className="text-sm font-medium text-gray-700">
+                      No returned products found
+                    </p>
 
                     <p className="mt-1 text-xs text-gray-500">
-                      Select a department for each returned product and divide its
-                      quantity between department processing and waste.
+                      No return records were found for this trip.
                     </p>
                   </div>
+                ) : (
+                  <div className="max-h-[55vh] space-y-3 overflow-y-auto pr-1">
 
-                  {returnItemsLoading ? (
-                    <div className="py-8 text-center text-sm text-gray-500">
-                      Loading returned products...
-                    </div>
-                  ) : returnItems.length === 0 ? (
-                    <div className="rounded-lg border border-dashed bg-white p-6 text-center">
-                      <Package className="mx-auto mb-2 h-8 w-8 text-gray-400" />
+                    {returnItems.map((returned) => {
+                      const allocation = returnAllocations.find(
+                        (item) => item.returnId === returned.returnId
+                      );
 
-                      <p className="text-sm font-medium text-gray-700">
-                        No returned products found
-                      </p>
+                      const departmentQty = Number(
+                        allocation?.departmentQty || 0
+                      );
 
-                      <p className="mt-1 text-xs text-gray-500">
-                        No return records were found for this trip.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="max-h-[55vh] space-y-3 overflow-y-auto pr-1">
+                      const wasteQty = Number(
+                        allocation?.wasteQty || 0
+                      );
 
-                      {returnItems.map((returned) => {
-                        const allocation = returnAllocations.find(
-                          (item) => item.returnId === returned.returnId
-                        );
+                      const remainingQty =
+                        Number(returned.returnQty) -
+                        departmentQty -
+                        wasteQty;
 
-                        const departmentQty = Number(
-                          allocation?.departmentQty || 0
-                        );
+                      return (
+                        <div
+                          key={returned.returnId}
+                          className="rounded-xl border border-gray-200 bg-white p-4 space-y-3"
+                        >
 
-                        const wasteQty = Number(
-                          allocation?.wasteQty || 0
-                        );
+                          {/* PRODUCT NAME AND RETURN QUANTITY */}
+                          <div className="flex   gap-2 sm:flex-row sm:items-center sm:justify-between">
 
-                        const remainingQty =
-                          Number(returned.returnQty) -
-                          departmentQty -
-                          wasteQty;
+                            <div>
+                              <p className="font-semibold text-gray-900">
+                                {returned.productName}
+                              </p>
 
-                        return (
-                          <div
-                            key={returned.returnId}
-                            className="rounded-xl border border-gray-200 bg-white p-4 space-y-3"
-                          >
 
-                            {/* PRODUCT NAME AND RETURN QUANTITY */}
-                            <div className="flex   gap-2 sm:flex-row sm:items-center sm:justify-between">
-
-                              <div>
-                                <p className="font-semibold text-gray-900">
-                                  {returned.productName}
-                                </p>
-
-                                {/* <p className="text-xs text-gray-500">
+                              {/* <p className="text-xs text-gray-500">
                                   {returned.returnNo}
                                 </p> */}
-                              </div>
+                            </div>
 
-                              <div className="flex gap-3 items-center rounded-lg bg-teal-50 px-3 py-1 sm:text-right">
-                                <p className="text-xs text-orange-600">
-                                  Total Return Quantity
-                                </p>
+                            <div className="flex gap-3 items-center rounded-lg bg-teal-50 px-3 py-1 sm:text-right">
+                              <p className="text-xs text-orange-600">
+                                Total Return Quantity
+                              </p>
 
-                                <p className="text-lg font-bold tabular-nums text-orange-700">
-                                  {Number(returned.returnQty).toFixed(2)}{" "}
-                                  {returned.returnUnit}
-                                </p>
-                              </div>
+                              <p className="text-lg font-bold tabular-nums text-orange-700">
+                                {Number(returned.returnQty).toFixed(2)}{" "}
+                                {returned.returnUnit}
+                              </p>
+                            </div>
 
-                                  {/* ITEM SUMMARY */}
+                            {/* ITEM SUMMARY */}
                             <div className="flex flex-wrap items-center justify-between gap-2  text-xs">
 
                               <span className="text-gray-500">
@@ -1091,265 +1104,320 @@ export default function VehicleTripAccountsClient({
 
                             </div>
 
+                          </div>
+
+                          {/* DEPARTMENT AND QUANTITY INPUTS */}
+                          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+
+                            {/* DEPARTMENT */}
+                            {/* DEPARTMENT */}
+                            <div className="space-y-1.5">
+                              <label className="text-xs font-medium text-gray-700">
+                                Department
+                              </label>
+
+                              {editingDepartmentId === returned.returnId ? (
+                                <div className="flex gap-2">
+                                  <select
+                                    value={allocation?.departmentId || ""}
+                                    onChange={(e) =>
+                                      updateReturnAllocation(
+                                        returned.returnId,
+                                        "departmentId",
+                                        e.target.value
+                                      )
+                                    }
+                                    className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                  >
+                                    <option value="">Select Department</option>
+
+                                    {departments.map((department) => (
+                                      <option key={department.id} value={department.id}>
+                                        {department.name}
+                                      </option>
+                                    ))}
+                                  </select>
+
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setEditingDepartmentId(null)}
+                                  >
+                                    Done
+                                  </Button>
+                                </div>
+                              ) : (
+                                <div className="flex h-10 items-center justify-between rounded-lg border border-gray-200 bg-gray-50 px-3">
+                                  <span className="text-sm font-semibold text-blue-700">
+                                    {allocation?.departmentName || "Not assigned"}
+                                  </span>
+
+                                  <button
+                                    type="button"
+                                    onClick={() => setEditingDepartmentId(returned.returnId)}
+                                    className="text-xs font-medium text-blue-600 hover:text-blue-800"
+                                  >
+                                    Edit
+                                  </button>
+                                </div>
+                              )}
                             </div>
 
-                            {/* DEPARTMENT AND QUANTITY INPUTS */}
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                            {/* DEPARTMENT QUANTITY */}
+                            <div className="space-y-1.5">
+                              <label className="text-xs font-medium text-gray-700">
+                                Quantity to Send
+                              </label>
 
-                              {/* DEPARTMENT */}
-                              <div className="space-y-1.5">
-                                <label className="text-xs font-medium text-gray-700">
-                                  Select Department
-                                </label>
-
-                                <select
-                                  value={allocation?.departmentId || ""}
-                                  onChange={(e) =>
-                                    updateReturnAllocation(
-                                      returned.returnId,
-                                      "departmentId",
-                                      e.target.value
-                                    )
-                                  }
-                                  className="h-10 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                                >
-                                  <option value="">
-                                    Select Department
-                                  </option>
-
-                                  {departments.map((department) => (
-                                    <option
-                                      key={department.id}
-                                      value={department.id}
-                                    >
-                                      {department.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
-
-                              {/* DEPARTMENT QUANTITY */}
-                              <div className="space-y-1.5">
-                                <label className="text-xs font-medium text-gray-700">
-                                  Quantity to Send
-                                </label>
-
-                                <Input
-                                  type="number"
-                                  min="0"
-                                  max={Number(returned.returnQty) - wasteQty}
-                                  step="0.01"
-                                  placeholder="Department quantity"
-                                  value={allocation?.departmentQty || ""}
-                                  onChange={(e) =>
-                                    updateReturnAllocation(
-                                      returned.returnId,
-                                      "departmentQty",
-                                      e.target.value
-                                    )
-                                  }
-                                  className="h-10"
-                                />
-                              </div>
-
-                              {/* WASTE QUANTITY */}
-                              <div className="space-y-1.5">
-                                <label className="text-xs font-medium text-gray-700">
-                                  Quantity to Waste
-                                </label>
-
-                                <Input
-                                  type="number"
-                                  min="0"
-                                  max={Number(returned.returnQty) - departmentQty}
-                                  step="0.01"
-                                  placeholder="Waste quantity"
-                                  value={allocation?.wasteQty || ""}
-                                  onChange={(e) =>
-                                    updateReturnAllocation(
-                                      returned.returnId,
-                                      "wasteQty",
-                                      e.target.value
-                                    )
-                                  }
-                                  className="h-10"
-                                />
-                              </div>
-
+                              <Input
+                                type="number"
+                                min="0"
+                                max={Number(returned.returnQty) - wasteQty}
+                                step="0.01"
+                                placeholder="Department quantity"
+                                value={allocation?.departmentQty || ""}
+                                onChange={(e) =>
+                                  updateReturnAllocation(
+                                    returned.returnId,
+                                    "departmentQty",
+                                    e.target.value
+                                  )
+                                }
+                                className="h-10"
+                              />
                             </div>
 
-                        
+                            {/* WASTE QUANTITY */}
+                            <div className="space-y-1.5">
+                              <label className="text-xs font-medium text-gray-700">
+                                Quantity to Waste
+                              </label>
+
+                              <Input
+                                type="number"
+                                min="0"
+                                max={Number(returned.returnQty) - departmentQty}
+                                step="0.01"
+                                placeholder="Waste quantity"
+                                value={allocation?.wasteQty || ""}
+                                onChange={(e) =>
+                                  updateReturnAllocation(
+                                    returned.returnId,
+                                    "wasteQty",
+                                    e.target.value
+                                  )
+                                }
+                                className="h-10"
+                              />
+                            </div>
 
                           </div>
-                        );
-                      })}
 
-                    </div>
-                  )}
 
-                  {/* TOTAL SUMMARY */}
-                  <div className="rounded-lg border border-gray-200 bg-white p-3 space-y-2">
 
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">
-                        Total Returned
-                      </span>
+                        </div>
+                      );
+                    })}
 
-                      <span className="font-semibold">
-                        {totalReturnedQty.toFixed(2)} kg
-                      </span>
-                    </div>
+                  </div>
+                )}
 
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">
-                        Assigned to Departments
-                      </span>
+                {/* TOTAL SUMMARY */}
+                <div className="rounded-lg border border-gray-200 bg-white p-3 space-y-2">
 
-                      <span className="font-semibold text-blue-700">
-                        {totalDepartmentQty.toFixed(2)} kg
-                      </span>
-                    </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">
+                      Total Returned
+                    </span>
 
-                    <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">
-                        Assigned to Waste
-                      </span>
+                    <span className="font-semibold">
+                      {totalReturnedQty.toFixed(2)} kg
+                    </span>
+                  </div>
 
-                      <span className="font-semibold text-red-600">
-                        {totalWasteQty.toFixed(2)} kg
-                      </span>
-                    </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">
+                      Assigned to Departments
+                    </span>
 
-                    <div className="flex justify-between border-t pt-2 text-sm">
-                      <span className="font-semibold text-gray-700">
-                        Remaining Quantity
-                      </span>
+                    <span className="font-semibold text-blue-700">
+                      {totalDepartmentQty.toFixed(2)} kg
+                    </span>
+                  </div>
 
-                      <span className="font-bold text-orange-600">
-                        {remainingReturnQty.toFixed(2)} kg
-                      </span>
-                    </div>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-gray-500">
+                      Assigned to Waste
+                    </span>
 
+                    <span className="font-semibold text-red-600">
+                      {totalWasteQty.toFixed(2)} kg
+                    </span>
+                  </div>
+
+                  <div className="flex justify-between border-t pt-2 text-sm">
+                    <span className="font-semibold text-gray-700">
+                      Remaining Quantity
+                    </span>
+
+                    <span className="font-bold text-orange-600">
+                      {remainingReturnQty.toFixed(2)} kg
+                    </span>
                   </div>
 
                 </div>
 
-                <div>
-                  {/* CASH HANDOVER */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">
-                      Amount Handed Over (₹)
-                    </label>
+              </div>
 
-                    <Input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="Enter handover amount"
-                      value={handoverAmount}
-                      onChange={(event) =>
-                        setHandoverAmount(event.target.value)
-                      }
-                      className="h-12 text-lg font-semibold"
-                    />
+              <div>
+
+                {/* RETURN QUANTITY */}
+                <div className="rounded-xl border border-orange-200 bg-teal-50 p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-semibold text-orange-800">
+                        Total Return Quantity
+                      </p>
+                      <p className="mt-1 text-xs text-orange-600">
+                        Stock returned from this trip
+                      </p>
+                    </div>
+
+                    <div className="text-right">
+                      <p className="text-2xl font-bold tabular-nums text-orange-700">
+                        {totalReturnedQty.toFixed(2)}
+                      </p>
+                      <p className="text-xs text-orange-600">
+                        Quantity
+                      </p>
+                    </div>
                   </div>
+                </div>
+                {/* CASH HANDOVER */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">
+                    Amount Handed Over (₹)
+                  </label>
 
-                  {/* ADDITIONAL EXPENSES */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-700">
-                      Additional Expenses (₹)
-                    </label>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Enter handover amount"
+                    value={handoverAmount}
+                    onChange={(event) =>
+                      setHandoverAmount(event.target.value)
+                    }
+                    className="h-12 text-lg font-semibold"
+                  />
+                </div>
 
-                    <Input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="Enter additional expenses"
-                      value={closingExpenses}
-                      onChange={(event) =>
-                        setClosingExpenses(event.target.value)
-                      }
-                      className="h-12 text-lg font-semibold"
-                    />
+                {/* ADDITIONAL EXPENSES */}
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-gray-700">
+                    Additional Expenses (₹)
+                  </label>
 
-                    <p className="text-xs text-gray-500">
-                      Enter any additional expenses not already recorded during this trip.
-                    </p>
-                  </div>
+                  <Input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="Enter additional expenses"
+                    value={closingExpenses}
+                    onChange={(event) =>
+                      setClosingExpenses(event.target.value)
+                    }
+                    className="h-12 text-lg font-semibold"
+                  />
+
+                  <p className="text-xs text-gray-500">
+                    Enter any additional expenses not already recorded during this trip.
+                  </p>
+                </div>
 
 
 
-                  {/* ACTION BUTTONS */}
-                  <div className="mt-6 flex justify-end gap-3">
+                {/* ACTION BUTTONS */}
+                <div className="mt-6 flex justify-end gap-3">
 
-                    <Button
-                      variant="outline"
-                      disabled={endingTripId === selectedTrip.tripId}
-                      onClick={() => {
+                  <Button
+                    variant="outline"
+                    disabled={endingTripId === selectedTrip.tripId}
+                    onClick={() => {
+                      setSelectedTrip(null);
+                      setHandoverAmount("");
+                      setClosingExpenses("");
+                      setReturnItems([]);
+                      setReturnAllocations([]);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+
+                  <Button
+                    variant="destructive"
+                    disabled={
+                      endingTripId === selectedTrip.tripId ||
+                      handoverAmount.trim() === "" ||
+                      !Number.isFinite(Number(handoverAmount)) ||
+                      Number(handoverAmount) < 0 ||
+                      closingExpenses.trim() === "" ||
+                      !Number.isFinite(Number(closingExpenses)) ||
+                      Number(closingExpenses) < 0
+                    }
+                    onClick={async () => {
+                      if (!validateReturnAllocations()) return;
+
+                      try {
+                        setEndingTripId(selectedTrip.tripId);
+
+                        const result = await endVehicleTrip({
+                          vehicleId: selectedTrip.vehicleId,
+                          actualCashHandedOver: Number(handoverAmount),
+                          additionalExpenses: Number(closingExpenses),
+
+                          returnAllocations: returnAllocations.map((item) => ({
+                            returnId: item.returnId,
+                            departmentId: item.departmentId,
+                            departmentName: item.departmentName,
+                            departmentQty: Number(item.departmentQty || 0),
+                            wasteQty: Number(item.wasteQty || 0),
+                          })),
+                        });
+
+                        if (!result.success) {
+                          toast.error(result.message);
+                          return;
+                        }
+
+                        toast.success(result.message);
+
                         setSelectedTrip(null);
                         setHandoverAmount("");
                         setClosingExpenses("");
                         setReturnItems([]);
                         setReturnAllocations([]);
-                      }}
-                    >
-                      Cancel
-                    </Button>
+                        setEditingDepartmentId(null);
 
-                    <Button
-                      variant="destructive"
-                      disabled={
-                        endingTripId === selectedTrip.tripId ||
-                        handoverAmount.trim() === "" ||
-                        !Number.isFinite(Number(handoverAmount)) ||
-                        Number(handoverAmount) < 0 ||
-                        closingExpenses.trim() === "" ||
-                        !Number.isFinite(Number(closingExpenses)) ||
-                        Number(closingExpenses) < 0
+                        await loadAccounts();
+                      } catch (error) {
+                        console.error(error);
+                        toast.error("Unable to end trip.");
+                      } finally {
+                        setEndingTripId(null);
                       }
-                      onClick={async () => {
-                        try {
-                          setEndingTripId(selectedTrip.tripId);
+                    }}
+                  >
+                    {endingTripId === selectedTrip.tripId
+                      ? "Completing..."
+                      : "Confirm & End Trip"}
+                  </Button>
 
-                          const result = await endVehicleTrip({
-                            vehicleId: selectedTrip.vehicleId,
-                            actualCashHandedOver: Number(handoverAmount),
-                            additionalExpenses: Number(closingExpenses),
-                          });
-
-                          if (!result.success) {
-                            toast.error(result.message);
-                            return;
-                          }
-
-                          toast.success(result.message);
-
-                          setSelectedTrip(null);
-                          setHandoverAmount("");
-                          setClosingExpenses("");
-                          setSelectedDepartmentId("");
-                          setDepartmentQuantity("");
-                          setDepartmentAllocations([]);
-
-                          await loadAccounts();
-
-                        } catch (error) {
-                          console.error(error);
-                          toast.error("Unable to end trip.");
-                        } finally {
-                          setEndingTripId(null);
-                        }
-                      }}
-                    >
-                      {endingTripId === selectedTrip.tripId
-                        ? "Completing..."
-                        : "Confirm & End Trip"}
-                    </Button>
-
-                  </div>
                 </div>
               </div>
             </div>
+
           </div>
         </div>
       )}

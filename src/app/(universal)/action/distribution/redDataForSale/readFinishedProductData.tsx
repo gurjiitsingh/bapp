@@ -11,8 +11,8 @@ export async function readFinishedProductData({
   tx: FirebaseFirestore.Transaction;
   productId: string;
 }) {
-  console.log("========== readFinishedProductData ==========");
-  console.log("Product ID:", productId);
+  // console.log("========== readFinishedProductData ==========");
+  // console.log("Product ID:", productId);
 
   const productRef = adminDb
     .collection("productStock")
@@ -20,7 +20,7 @@ export async function readFinishedProductData({
 
   const snap = await tx.get(productRef);
 
-  console.log("Document exists:", snap.exists);
+ // console.log("Document exists:", snap.exists);
 
   if (!snap.exists) {
     throw new Error(
@@ -30,9 +30,9 @@ export async function readFinishedProductData({
 
   const product = snap.data() as ProductStockType;
 
-  console.log("Product data:", product);
-  console.log("currentStock:", product.currentStock);
-  console.log("Product name:", product.name);
+  // console.log("Product data:", product);
+  // console.log("currentStock:", product.currentStock);
+  // console.log("Product name:", product.name);
 
   return {
     ref: productRef,

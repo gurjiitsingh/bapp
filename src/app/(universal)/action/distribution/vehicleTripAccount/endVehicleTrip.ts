@@ -5,10 +5,18 @@ import admin from "firebase-admin";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { getActiveVehicleTrip } from "./getActiveVehicleTrip";
 
+type ReturnAllocationInput = {
+  returnId: string;
+  departmentId: string;
+  departmentName: string;
+  departmentQty: number;
+  wasteQty: number;
+};
 type EndVehicleTripProps = {
   vehicleId: string;
   actualCashHandedOver: number;
   additionalExpenses: number;
+  returnAllocations: ReturnAllocationInput[];
 };
 
 
@@ -16,6 +24,7 @@ export async function endVehicleTrip({
   vehicleId,
   actualCashHandedOver,
   additionalExpenses,
+  returnAllocations,
 }: EndVehicleTripProps) {
   try {
     if (!vehicleId) {
@@ -48,7 +57,51 @@ if (
   };
 }
 
+if (!Array.isArray(returnAllocations)) {
+  return {
+    success: false,
+    message: "Return allocations are required.",
+  };
+}
 
+const allocationIds = new Set<string>();
+
+for (const item of returnAllocations) {
+  if (!item.returnId || allocationIds.has(item.returnId)) {
+    return {
+      success: false,
+      message: "Invalid or duplicate return allocation.",
+    };
+  }
+
+  allocationIds.add(item.returnId);
+
+  if (
+    !Number.isFinite(item.departmentQty) ||
+    !Number.isFinite(item.wasteQty) ||
+    item.departmentQty < 0 ||
+    item.wasteQty < 0
+  ) {
+    return {
+      success: false,
+      message: "Invalid return allocation quantity.",
+    };
+  }
+
+  if (item.departmentQty > 0 && !item.departmentId) {
+    return {
+      success: false,
+      message: "Please select a department for allocated stock.",
+    };
+  }
+
+  if (item.departmentQty > 0 && !item.departmentName) {
+    return {
+      success: false,
+      message: "Department name is missing.",
+    };
+  }
+}
     const result = await adminDb.runTransaction(async (tx) => {
 
       // =============================================
@@ -174,6 +227,51 @@ const cashExcessAmount = Math.max(-cashHandoverDifference, 0);
       const summarySnap = await tx.get(summaryQuery);
 
       // =============================================
+// READ RETURN DOCUMENTS
+// =============================================
+
+const returnRefs = returnAllocations.map((item) =>
+  adminDb.collection("truckProductReturns").doc(item.returnId)
+);
+
+const returnSnaps = await Promise.all(
+  returnRefs.map((ref) => tx.get(ref))
+);
+
+const returnDataMap = new Map<string, any>();
+
+returnSnaps.forEach((snap, index) => {
+  const allocation = returnAllocations[index];
+
+  if (!snap.exists) {
+    throw new Error(
+      `Return record not found: ${allocation.returnId}`
+    );
+  }
+
+  const returnData = snap.data()!;
+
+  if (returnData.tripId !== tripId) {
+    throw new Error(
+      `Return record ${allocation.returnId} does not belong to this trip.`
+    );
+  }
+
+  const returnQty = Number(returnData.returnQty || 0);
+
+  if (
+    allocation.departmentQty + allocation.wasteQty >
+    returnQty
+  ) {
+    throw new Error(
+      `${returnData.productName}: allocated quantity exceeds returned quantity.`
+    );
+  }
+
+  returnDataMap.set(allocation.returnId, returnData);
+});
+
+      // =============================================
       // 4. CALCULATE CLOSING STOCK
       // =============================================
 
@@ -274,6 +372,138 @@ cashHandedOverAt: now,
         },
         { merge: true }
       );
+
+
+
+// =============================================
+// 8. PROCESS RETURN ALLOCATIONS
+// =============================================
+
+for (const allocation of returnAllocations) {
+  const returnData = returnDataMap.get(allocation.returnId);
+
+  if (!returnData) {
+    throw new Error(
+      `Return data missing: ${allocation.returnId}`
+    );
+  }
+
+  const departmentQty = Number(allocation.departmentQty || 0);
+  const wasteQty = Number(allocation.wasteQty || 0);
+
+  const returnQty = Number(returnData.returnQty || 0);
+
+  const remainingQty = Math.max(
+    0,
+    returnQty - departmentQty - wasteQty
+  );
+
+  // ---------------------------------------------
+  // A. DEPARTMENT STOCK REPROCESS
+  // ---------------------------------------------
+
+  if (departmentQty > 0) {
+    const departmentReprocessId =
+      `${allocation.returnId}_DEPARTMENT_REPROCESS`;
+
+    const departmentReprocessRef = adminDb
+      .collection("departmentStockReprocess")
+      .doc(departmentReprocessId);
+
+    tx.set(departmentReprocessRef, {
+      id: departmentReprocessId,
+
+      returnId: allocation.returnId,
+      tripId,
+      tripNo: activeTrip.tripNo,
+
+      vehicleId,
+      vehicleName: activeTrip.vehicleName,
+
+      productId: returnData.productId,
+      productName: returnData.productName,
+
+      departmentId: allocation.departmentId,
+      departmentName: allocation.departmentName,
+
+      quantity: departmentQty,
+      unit: returnData.returnUnit || "kg",
+
+      source: "VEHICLE_TRIP_RETURN",
+      status: "PENDING_REPROCESS",
+
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  // ---------------------------------------------
+  // B. WASTE COLLECTION
+  // ---------------------------------------------
+
+  if (wasteQty > 0) {
+    const wasteId = `${allocation.returnId}_WASTE`;
+
+    const wasteRef = adminDb
+      .collection("waste")
+      .doc(wasteId);
+
+    tx.set(wasteRef, {
+      id: wasteId,
+
+      returnId: allocation.returnId,
+      tripId,
+      tripNo: activeTrip.tripNo,
+
+      vehicleId,
+      vehicleName: activeTrip.vehicleName,
+
+      productId: returnData.productId,
+      productName: returnData.productName,
+
+      departmentId: returnData.departmentId || "",
+      departmentName: returnData.departmentName || "",
+
+      quantity: wasteQty,
+      unit: returnData.returnUnit || "kg",
+
+      wasteSource: "VEHICLE_TRIP_RETURN",
+      status: "RECORDED",
+
+      createdAt: now,
+      updatedAt: now,
+    });
+  }
+
+  // ---------------------------------------------
+  // C. UPDATE ORIGINAL RETURN DOCUMENT
+  // ---------------------------------------------
+
+  const returnRef = adminDb
+    .collection("truckProductReturns")
+    .doc(allocation.returnId);
+
+  tx.update(returnRef, {
+    departmentId: allocation.departmentId || "",
+    departmentName: allocation.departmentName || "",
+
+    departmentQty,
+    wasteQty,
+    remainingQty,
+
+    allocationStatus:
+      remainingQty > 0 ? "PARTIAL" : "COMPLETED",
+
+    allocatedAt: now,
+    updatedAt: now,
+  });
+}
+
+
+
+
+
+
 
 return {
   tripId,

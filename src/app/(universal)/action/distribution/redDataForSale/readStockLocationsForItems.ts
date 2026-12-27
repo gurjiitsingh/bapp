@@ -48,6 +48,7 @@ export async function readStockLocationsForItems({
   productId:string;
   quantity:number;
   wholesalePrice:number;
+  
 }[]
 
   fromLocationType: StorageType;

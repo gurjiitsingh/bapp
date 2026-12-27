@@ -62,7 +62,7 @@ export async function getTruckProductReturnsByTripId(
         requestedTripId: tripId,
 
         tripIdMatches: row.tripId === tripId,
-
+departmentId: row.departmentId,
         tripNo: row.tripNo,
         vehicleId: row.vehicleId,
         vehicleName: row.vehicleName,
@@ -102,7 +102,8 @@ export async function getTruckProductReturnsByTripId(
 
         productId: row.productId || "",
         productName: row.productName || "",
-
+  departmentName: row.departmentName,
+departmentId: row.departmentId,
         returnQty: Number(row.returnQty || 0),
         returnUnit: row.returnUnit || "kg",
 
