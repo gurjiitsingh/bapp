@@ -46,7 +46,7 @@ export async function getDistributionTripDetail(
     const loads = loadsSnap.docs.map((doc) => {
 
       const d = doc.data();
-console.log("data-----------------",d)
+//console.log("data-----------------",d)
 
       return {
         loadId: doc.id,

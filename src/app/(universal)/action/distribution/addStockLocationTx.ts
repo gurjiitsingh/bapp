@@ -24,6 +24,8 @@ export async function addStockLocation({
   productName,
   nameL1,
   nameL2,
+  departmentId,
+  departmentName,
   image,
   sellingPrice,
   wholesalePrice,
@@ -51,6 +53,10 @@ export async function addStockLocation({
       productName,
       nameL1: nameL1 ?? "",
       nameL2: nameL2 ?? "",
+
+      departmentId,
+      departmentName,
+
       image: image ?? "",
 
       sellingPrice,
@@ -58,7 +64,6 @@ export async function addStockLocation({
       costPrice,
       avgCost,
 
-      // Sort order copied from MAIN stock
       ...(sortOrder !== undefined ? { sortOrder } : {}),
 
       // Trip information
@@ -82,6 +87,10 @@ export async function addStockLocation({
 
     nameL1: nameL1 ?? "",
     nameL2: nameL2 ?? "",
+
+    departmentId,
+    departmentName,
+
     image: image ?? "",
 
     sellingPrice,
@@ -93,10 +102,8 @@ export async function addStockLocation({
     locationRef,
     quantity,
 
-    // Sort order copied from MAIN stock
     ...(sortOrder !== undefined ? { sortOrder } : {}),
 
-    // Trip information
     tripId,
     tripNo,
 

@@ -14,7 +14,7 @@ export async function getStockLocationsAll({
   locationRef,
 }: GetStockLocationsProps = {}): Promise<StockLocationType[]> {
 
-  console.log("fetch id--------------------------",locationType,locationRef)
+ // console.log("fetch id--------------------------",locationType,locationRef)
   
   try {
     let query: FirebaseFirestore.Query =
@@ -36,7 +36,7 @@ export async function getStockLocationsAll({
       ...doc.data(),
       id: doc.id,
     })) as StockLocationType[];
-console.log("data-----------------",data)
+//console.log("data-----------------",data)
     return data;
 
   } catch (error) {

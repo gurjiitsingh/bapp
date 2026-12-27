@@ -262,12 +262,6 @@ export default function ProductionForm({
     }
 
 
-
-
-
-
-
-
     if (
       data.packType !== "NONE" &&
       !["kg", "gm"].includes(data.transactionUnit)
@@ -1288,6 +1282,7 @@ export default function ProductionForm({
                       batchId: transferBatch.id,
                       netDeductionGrams: transferNetGrams,
                       grossDeductionGrams: transferGrossGrams,
+                      departmentId: departmentId,
                     });
 
                     if (!result.success) {

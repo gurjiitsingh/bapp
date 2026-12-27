@@ -13,6 +13,8 @@ type AddStockLocationProps = {
 
   productId: string;
   productName: string;
+   departmentId:string,
+  departmentName:string,
   productImage?: string;
   sellingPrice: number;
   wholesalePrice: number;
@@ -39,6 +41,8 @@ export async function addStockLocationTx({
   productId,
   productName,
   productImage,
+   departmentId,
+  departmentName,
   sellingPrice =0,
   wholesalePrice = 0,
   costPrice = 0,
@@ -62,6 +66,8 @@ export async function addStockLocationTx({
   productName,
   // nameL1: "",
   // nameL2: "",
+   departmentId,
+  departmentName,
   image: productImage,
   sellingPrice,
   wholesalePrice,
@@ -83,6 +89,8 @@ export async function addStockLocationTx({
   }
 
   tx.update(ref, {
+     departmentId,
+  departmentName,
     quantity: admin.firestore.FieldValue.increment(quantity),
     updatedAt: Date.now(),
   });

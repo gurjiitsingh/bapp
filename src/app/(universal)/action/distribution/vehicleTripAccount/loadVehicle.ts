@@ -334,6 +334,8 @@ export async function loadVehicle({
         item: LoadVehicleItem;
         factory: any;
         van: any;
+        departmentId: string;
+        departmentName: string;
       }> = [];
 
       for (const item of validItems) {
@@ -384,6 +386,8 @@ export async function loadVehicle({
           item,
           factory,
           van,
+          departmentId: factory.departmentId || "",
+          departmentName: factory.departmentName || "",
         });
       }
 
@@ -459,6 +463,7 @@ export async function loadVehicle({
         const quantity =
           Number(row.item.quantity);
 
+        console.log("departmentID TO MOVE---------------------", row.item)
         // ---------------------------------------------
         // REMOVE FROM MAIN STOCK
         // ---------------------------------------------
@@ -482,14 +487,15 @@ export async function loadVehicle({
           tx,
 
           existing: row.van,
-
           productId: row.factory.productId,
           productName: row.factory.productName,
-
           nameL1: row.factory.nameL1 ?? "",
           nameL2: row.factory.nameL2 ?? "",
-          image: row.factory.image ?? "",
 
+          departmentId: row.departmentId,
+          departmentName: row.departmentName,
+
+          image: row.factory.image ?? "",
           sellingPrice: row.factory.sellingPrice,
           wholesalePrice: row.factory.wholesalePrice,
           costPrice: row.factory.costPrice,
@@ -499,8 +505,6 @@ export async function loadVehicle({
           locationRef: vehicleId,
           tripId,
           tripNo,
-
-
           quantity,
         });
 

@@ -436,10 +436,7 @@ let totalSaleCostValue = 0;
       // 8. REMOVE FROM MAIN STOCK, FINISHED PRODUCTS
       // =================================================
 
-      console.log(
-        "this-----------------------------",
-        2
-      );
+ 
 
       for (const item of items) {
         const productData = productStockData.get(

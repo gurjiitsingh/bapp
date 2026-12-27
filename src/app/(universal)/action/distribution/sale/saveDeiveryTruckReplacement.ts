@@ -445,7 +445,10 @@ export async function saveDeiveryTruckReplacement({
       // =================================================
 
 
-      for (const item of items) {
+      for (const row of stocks) {
+        const item = row.item;
+        console.log("row---------------------", row)
+        console.log("item---------------------", item)
         const productData = productStockData.get(
           item.productId
         );
@@ -489,6 +492,64 @@ export async function saveDeiveryTruckReplacement({
 
           source: createdBy || "ADMIN",
         });
+
+        // ===============================================
+        // SAVE SHOP-WISE PRODUCT RETURN
+        // ===============================================
+
+
+        const returnId = crypto.randomUUID();
+
+        const returnRef = adminDb
+          .collection("truckProductReturns")
+          .doc(returnId);
+
+        const now = new Date();
+
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+
+        const returnNo =
+          `RET-${year}${month}${day}-${vehicleName}-${returnId
+            .slice(0, 6)
+            .toUpperCase()}`;
+
+        tx.set(returnRef, {
+          returnId,
+          returnNo,
+
+          tripId,
+          tripNo,
+
+          vehicleId,
+          vehicleName,
+
+          customerId: wholeSaleCutomerId,
+          customerName: wholeSaleCutomerName,
+
+          productId: row.vehicle.productId,
+          productName: row.vehicle.productName,
+
+          returnQty: Number(item.quantity),
+          returnUnit: "kg",
+
+          returnReason: "UNSOLD",
+          remarks: remarks || "",
+
+          status: "PENDING_RECEIPT",
+          disposition: "PENDING",
+
+          receivedQty: 0,
+          receivedBy: null,
+          receivedAt: null,
+
+          createdBy: createdBy || "admin",
+
+          createdAt: admin.firestore.FieldValue.serverTimestamp(),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        });
+
       }
 
 

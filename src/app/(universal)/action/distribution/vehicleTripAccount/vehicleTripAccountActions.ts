@@ -58,7 +58,7 @@ export async function getVehicleTripAccounts(date: string) {
 
     const accounts = snapshot.docs.map((doc) => {
       const data = doc.data();
-      console.log("get return-------------------------------", data)
+      // console.log("get return-------------------------------", data)
       return {
         id: doc.id,
         tripId: data.tripId ?? doc.id,

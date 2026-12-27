@@ -69,32 +69,32 @@ export async function addStockMovement({
   createdBy,
 }: AddStockMovementProps) {
 
-  console.log("data for movent------------",movementType,
+  // console.log("data for movent------------",movementType,
 
-  productId,
-  batchId,
-  tripId,
-  tripNo,
-  productName,
+  // productId,
+  // batchId,
+  // tripId,
+  // tripNo,
+  // productName,
 
-  customerName,
-  customerId,
-  vehicleId,
-  locationCode,
-  responsiblePerson,
-  quantity,
-  name,
-  wholesalePrice,
+  // customerName,
+  // customerId,
+  // vehicleId,
+  // locationCode,
+  // responsiblePerson,
+  // quantity,
+  // name,
+  // wholesalePrice,
 
-  fromLocationType,
-  fromLocationRef,
+  // fromLocationType,
+  // fromLocationRef,
 
-  toLocationType,
-  toLocationRef,
+  // toLocationType,
+  // toLocationRef,
 
-  remarks,
-  saleDate,
-  createdBy)
+  // remarks,
+  // saleDate,
+  // createdBy)
 
   const ref = adminDb
     .collection('stockMovements')
