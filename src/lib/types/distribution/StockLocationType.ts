@@ -9,8 +9,8 @@ export type StockLocationType = {
   productName: string;
   nameL1?: string;
   nameL2?: string;
-   departmentId:string,
-  departmentName:string,
+   departmentId?:string,
+  departmentName?:string,
   image?: string;
   sellingPrice: number;
   wholesalePrice: number;

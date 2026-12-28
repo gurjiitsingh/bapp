@@ -13,6 +13,8 @@ export type TruckProductReturn = {
   customerName: string;
   productId: string;
   productName: string;
+   departmentId?: string,
+            departmentName?: string,
   returnQty: number;
   returnUnit: string;
   returnReason: string;
