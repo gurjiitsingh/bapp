@@ -501,11 +501,9 @@ setReturnQtyToUse("0");
     transferGrossGrams - transferTotalBoxWeight;
 
   // Check available quantities
-  const transferExceedsNet =
-    transferNetGrams > Number(transferBatch?.remainingNetQty || 0) + 0.001;
-
-  const transferExceedsGross =
-    transferGrossGrams > Number(transferBatch?.remainingGrossQty || 0) + 0.001;
+ // Check available net quantity only
+const transferExceedsNet =
+  transferNetGrams > Number(transferBatch?.remainingNetQty || 0) + 0.001;
 
   // Validate input
   const transferUnitSupported =
@@ -514,18 +512,17 @@ setReturnQtyToUse("0");
   const transferBoxWithoutPack =
     transferMode === "BOX" && transferPackSizeGrams === 0;
 
-  const transferIsInvalid =
-    !transferQuantity ||
-    !Number.isFinite(transferInputValue) ||
-    transferInputValue <= 0 ||
-    !transferUnitSupported ||
-    (transferMode === "BOX" &&
-      (!Number.isInteger(transferInputValue) || transferBoxWithoutPack)) ||
-    !Number.isFinite(transferNetGrams) ||
-    !Number.isFinite(transferGrossGrams) ||
-    transferNetGrams <= 0 ||
-    transferExceedsNet ||
-    transferExceedsGross;
+const transferIsInvalid =
+  !transferQuantity ||
+  !Number.isFinite(transferInputValue) ||
+  transferInputValue <= 0 ||
+  !transferUnitSupported ||
+  (transferMode === "BOX" &&
+    (!Number.isInteger(transferInputValue) || transferBoxWithoutPack)) ||
+  !Number.isFinite(transferNetGrams) ||
+  !Number.isFinite(transferGrossGrams) ||
+  transferNetGrams <= 0 ||
+  transferExceedsNet;
 
   return (
     <div className="min-h-screen bg-[#f6f8fb] p-4 md:p-2">
@@ -1320,7 +1317,7 @@ setReturnQtyToUse("0");
                 >
                   <option value="BOX">Box</option>
                   <option value="GROSS">Gross Qty</option>
-                  {/* <option value="NET">Net Qty</option> */}
+                  <option value="NET">Net Qty</option>
                 </select>
 
               </div>
@@ -1399,48 +1396,49 @@ setReturnQtyToUse("0");
   )}
 </pre> */}
 
-              <button
-                type="button"
-                disabled={transferIsInvalid || isTransferring}
-                onClick={async () => {
-                  if (transferIsInvalid || !transferBatch || isTransferring) return;
+       <button
+  type="button"
+  disabled={transferIsInvalid || isTransferring}
+onClick={async () => {
+  if (transferIsInvalid || !transferBatch || isTransferring) return;
 
-                  setIsTransferring(true);
+  setIsTransferring(true);
 
-                  try {
-                    const result = await transferProductionBatchQty({
-                      batchId: transferBatch.id,
-                      netDeductionGrams: transferNetGrams,
-                      grossDeductionGrams: transferGrossGrams,
-                      departmentId: departmentId,
-                    });
+  try {
+    const result = await transferProductionBatchQty({
+      batchId: transferBatch.id,
+      netDeductionGrams: transferNetGrams,
+      grossDeductionGrams:
+        transferNetGrams <= 0 ? 0 : transferGrossGrams,
+      departmentId,
+    });
 
-                    if (!result.success) {
-                      toast.error(result.message);
-                      return;
-                    }
+    if (!result.success) {
+      toast.error(result.message);
+      return;
+    }
 
-                    setShowTransferPopup(false);
-                    setTransferBatch(null);
-                    setTransferQuantity("");
+    setShowTransferPopup(false);
+    setTransferBatch(null);
+    setTransferQuantity("");
 
-                    await refreshDepartmentBatches();
+    await refreshDepartmentBatches();
 
-                    setStockRefreshKey((prev) => prev + 1);
+    setStockRefreshKey((prev) => prev + 1);
 
-                    toast.success(result.message);
+    toast.success(result.message);
 
-                  } catch (error: any) {
-                    console.error("Transfer error:", error);
-                    toast.error(error.message || "Transfer failed.");
-                  } finally {
-                    setIsTransferring(false);
-                  }
-                }}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {isTransferring ? "Transferring..." : "Transfer Qty"}
-              </button>
+  } catch (error: any) {
+    console.error("Transfer error:", error);
+    toast.error(error.message || "Transfer failed.");
+  } finally {
+    setIsTransferring(false);
+  }
+}}
+  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+>
+  {isTransferring ? "Transferring..." : "Transfer Qty"}
+</button>
 
             </div>
 
@@ -1452,11 +1450,7 @@ setReturnQtyToUse("0");
               </p>
             )}
 
-            {transferExceedsGross && (
-              <p className="mt-2 rounded-lg bg-red-50 p-2 text-xs font-medium text-red-600">
-                Transfer gross quantity cannot exceed available gross quantity.
-              </p>
-            )}</div>
+          </div>
         </div>
       )}
 

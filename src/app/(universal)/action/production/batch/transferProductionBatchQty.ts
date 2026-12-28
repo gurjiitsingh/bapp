@@ -135,11 +135,11 @@ export async function transferProductionBatchQty({
         );
       }
 
-      if (grossDeductionGrams > currentRemainingGross + 0.001) {
-        throw new Error(
-          `Insufficient gross quantity. Available: ${currentRemainingGross} gm.`
-        );
-      }
+      // if (grossDeductionGrams > currentRemainingGross + 0.001) {
+      //   throw new Error(
+      //     `Insufficient gross quantity. Available: ${currentRemainingGross} gm.`
+      //   );
+      // }
 
       // =========================
       // 3. CONVERT TRANSFER QTY
@@ -243,15 +243,15 @@ export async function transferProductionBatchQty({
       // 8. UPDATE BATCH REMAINING QTY
       // =========================
 
-      const newRemainingNet = Math.max(
-        0,
-        currentRemainingNet - netDeductionGrams
-      );
+  const newRemainingNet = Math.max(
+  0,
+  currentRemainingNet - netDeductionGrams
+);
 
-      const newRemainingGross = Math.max(
-        0,
-        currentRemainingGross - grossDeductionGrams
-      );
+const newRemainingGross = Math.max(
+  0,
+  currentRemainingGross - grossDeductionGrams
+);
 
       const isClosed =
         newRemainingNet <= 0.001 &&
