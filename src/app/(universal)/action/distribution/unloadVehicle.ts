@@ -139,6 +139,8 @@ export async function unloadVehicle({
           existing: row.factory,      // use factory/store location
           productId: row.factory!.productId,
           productName: row.factory!.productName,
+           departmentId: row.factory!.departmentId,
+          departmentName: row.factory!.departmentName,
           sellingPrice: row.factory!.sellingPrice,
           wholesalePrice: row.factory!.wholesalePrice,
           costPrice: row.factory!.costPrice,
@@ -150,34 +152,34 @@ export async function unloadVehicle({
           quantity: row.item.quantity,
         });
         // Movement history
-// await addStockMovement({
-//   tx,
-//   batchId: "ABC",
-//   movementType: "TRANSFER",
+        // await addStockMovement({
+        //   tx,
+        //   batchId: "ABC",
+        //   movementType: "TRANSFER",
 
-//   productId: row.van.productId,
-//   productName: row.van.productName,
+        //   productId: row.van.productId,
+        //   productName: row.van.productName,
 
-//   tripId: "dummy",
-//   tripNo: "dummy",
+        //   tripId: "dummy",
+        //   tripNo: "dummy",
 
-//   vehicleId: vehicleId, // ADD THIS
+        //   vehicleId: vehicleId, // ADD THIS
 
-//   name: vehicleName,
-//   locationCode,
-//   responsiblePerson,
-//   quantity: row.item.quantity,
+        //   name: vehicleName,
+        //   locationCode,
+        //   responsiblePerson,
+        //   quantity: row.item.quantity,
 
-//   fromLocationType: "TRUCK",
-//   fromLocationRef: vehicleId,
+        //   fromLocationType: "TRUCK",
+        //   fromLocationRef: vehicleId,
 
-//   toLocationType: "STORE",
-//   toLocationRef: "MAIN",
+        //   toLocationType: "STORE",
+        //   toLocationRef: "MAIN",
 
-//   remarks: remarks ?? "",
-//   saleDate: "",
-//   createdBy: createdBy ?? "",
-// });
+        //   remarks: remarks ?? "",
+        //   saleDate: "",
+        //   createdBy: createdBy ?? "",
+        // });
       }
     });
 

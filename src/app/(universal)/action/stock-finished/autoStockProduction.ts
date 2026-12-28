@@ -26,6 +26,7 @@ type AdjustStockType = {
   avgCost: number;
   direction: "IN" | "OUT";
   quantity: number;
+  returnQty?: number;
   transactionUnit: InventoryUnit;
   note?: string;
   createdBy?: string;
@@ -61,6 +62,7 @@ export async function autoStockProduction({
   direction,
 
   quantity,
+  returnQty = 0,
   transactionUnit,
   note,
   createdBy,
@@ -82,6 +84,7 @@ export async function autoStockProduction({
   weightUnit,
 }: AdjustStockType) {
 
+  console.log("qty to return---------------", returnQty)
 
 
   const db = adminDb;
@@ -93,6 +96,67 @@ export async function autoStockProduction({
 
     if (!quantity || quantity <= 0) {
       return { success: false, message: "Invalid quantity" };
+    }
+
+    const requestedReturnQty = Number(returnQty || 0);
+
+    //CODE FOR RETURN QTY FROM RECIPE
+    // =====================================
+    // CALCULATE NEW PRODUCTION QUANTITY
+    // =====================================
+
+    // Return quantity is always received in KG.
+    // Production quantity may be KG or GM.
+
+    if (
+      requestedReturnQty > 0 &&
+      !["kg", "gm"].includes(transactionUnit)
+    ) {
+      return {
+        success: false,
+        message: "Returned quantity can only be used with KG or GM production units.",
+      };
+    }
+
+    const totalQuantityInKg =
+      transactionUnit === "gm"
+        ? Number(quantity) / 1000
+        : Number(quantity);
+
+    if (requestedReturnQty > totalQuantityInKg + 0.000001) {
+      return {
+        success: false,
+        message: "Returned quantity cannot exceed total production quantity.",
+      };
+    }
+
+    const returnQtyInProductionUnit =
+      transactionUnit === "gm"
+        ? requestedReturnQty * 1000
+        : requestedReturnQty;
+
+    const newProductionQuantity = Math.max(
+      0,
+      Number(quantity) - returnQtyInProductionUnit
+    );
+
+    console.log("PRODUCTION QUANTITY BREAKDOWN:", {
+      totalQuantity: quantity,
+      transactionUnit,
+      returnQty: requestedReturnQty,
+      newProductionQuantity,
+    });
+
+    //END CODE FOR RETURN QTY FROM RECIPE
+
+    if (
+      !Number.isFinite(requestedReturnQty) ||
+      requestedReturnQty < 0
+    ) {
+      return {
+        success: false,
+        message: "Invalid returned quantity.",
+      };
     }
 
     const now = new Date();
@@ -109,13 +173,22 @@ export async function autoStockProduction({
       // ✅ 1. READ
       // =========================
       let rawInventoryReads: any[] = [];
-    
-      if (direction === "IN") {
+
+      // if (direction === "IN") {
+      //   rawInventoryReads = await readRawInventoryRecipesFast(tx, [
+      //     { productId: id, quantity }
+      //   ]);
+      // }
+
+      if (direction === "IN" && newProductionQuantity > 0.000001) {
         rawInventoryReads = await readRawInventoryRecipesFast(tx, [
-          { productId: id, quantity }
+          {
+            productId: id,
+            quantity: newProductionQuantity,
+          },
         ]);
       }
-     
+
       //=============================
       // DEPARTMENT STOCK
       //=============================
@@ -130,7 +203,7 @@ export async function autoStockProduction({
           rawInventoryReads
         );
 
-     
+
 
       //=============================
       // READ STOCK 
@@ -141,6 +214,49 @@ export async function autoStockProduction({
       //=============================
       // READ STOCK LOCATION
       //=============================
+
+      // =====================================
+      // READ DEPARTMENT RETURN RECORDS
+      // =====================================
+
+      let returnRecordsSnap: FirebaseFirestore.QuerySnapshot =
+        null as any;
+
+      let availableReturnQty = 0;
+
+      if (requestedReturnQty > 0) {
+        returnRecordsSnap = await tx.get(
+          db
+            .collection("departmentStockReprocess")
+            .where("departmentId", "==", departmentId)
+        );
+
+        availableReturnQty = returnRecordsSnap.docs.reduce(
+          (total, doc) => {
+            const item = doc.data();
+
+            if (
+              item.productId !== id ||
+              item.status !== "PENDING_REPROCESS"
+            ) {
+              return total;
+            }
+
+            const remaining = Number(
+              item.remainingQuantity ?? item.quantity ?? 0
+            );
+
+            return total + Math.max(0, remaining);
+          },
+          0
+        );
+
+        if (requestedReturnQty > availableReturnQty + 0.000001) {
+          throw new Error(
+            `Insufficient returned quantity. Available: ${availableReturnQty} kg`
+          );
+        }
+      }
 
       // const storeLocation = await getStockLocation({
       //   tx,
@@ -295,6 +411,9 @@ export async function autoStockProduction({
         batchCost,
         avgCostPerUnit: avgCostPerUnitProduction,
 
+        // RETURNED PRODUCT DETAILS
+        returnQtyUsed: requestedReturnQty,
+        returnQtyUnit: "kg",
         // EXPENSE SNAPSHOT
         expenses: direction === "IN"
           ? productExpenses.map((expense: any) => ({
@@ -313,6 +432,74 @@ export async function autoStockProduction({
         employeeCount,
         isClosed: false,
       });
+
+
+      // =====================================
+      // CONSUME DEPARTMENT RETURN QUANTITY
+      // =====================================
+
+      if (requestedReturnQty > 0 && returnRecordsSnap) {
+        let remainingToConsume = requestedReturnQty;
+
+        for (const returnDoc of returnRecordsSnap.docs) {
+          if (remainingToConsume <= 0.000001) break;
+
+          const returnData = returnDoc.data();
+
+          if (
+            returnData.productId !== id ||
+            returnData.status !== "PENDING_REPROCESS"
+          ) {
+            continue;
+          }
+
+          const available = Number(
+            returnData.remainingQuantity ?? returnData.quantity ?? 0
+          );
+
+          if (available <= 0) continue;
+
+          const usedQty = Math.min(
+            available,
+            remainingToConsume
+          );
+
+          const newRemainingQty = Math.max(
+            0,
+            available - usedQty
+          );
+
+          const previousUsedQty = Number(
+            returnData.usedQuantity || 0
+          );
+
+          tx.update(returnDoc.ref, {
+            originalQuantity:
+              Number(returnData.originalQuantity ?? returnData.quantity ?? 0),
+
+            usedQuantity: previousUsedQty + usedQty,
+
+            remainingQuantity: newRemainingQty,
+
+            status:
+              newRemainingQty <= 0.000001
+                ? "PROCESSED"
+                : "PENDING_REPROCESS",
+
+            lastProcessedBatchId: batchId,
+            lastProcessedAt: now,
+            updatedAt: now,
+          });
+
+          remainingToConsume -= usedQty;
+        }
+
+        if (remainingToConsume > 0.000001) {
+          throw new Error(
+            "Could not allocate the complete returned quantity."
+          );
+        }
+      }
 
       for (const item of rawInventoryReads) {
 

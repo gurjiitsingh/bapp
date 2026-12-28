@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Search, Package2 } from "lucide-react";
+import { Search, Package2, Eye } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -23,6 +23,7 @@ import ProductionEstimateFormFast from "./ProductionEstimateForm";
 import Link from "next/link";
 import { getDepartmentProductionBatches } from "@/app/(universal)/action/production/batch/getDepartmentProductionBatches";
 import { transferProductionBatchQty } from "@/app/(universal)/action/production/batch/transferProductionBatchQty";
+import { getDepartmentStockReprocessReturns } from "@/app/(universal)/action/distribution/vehicleTripAccount/getDepartmentStockReprocessReturns";
 
 type Props = {
   products: ProductStockType[];
@@ -58,7 +59,11 @@ export default function ProductionForm({
   const [stockRefreshKey, setStockRefreshKey] = useState(0);
   const [isSubmitting, setIsSubmitting] =
     useState(false);
-
+ 
+  const [departmentReturnRecords, setDepartmentReturnRecords] =
+    useState<any[]>([]);
+  const [returnQtyToUse, setReturnQtyToUse] = useState("0");
+  const [returnsLoading, setReturnsLoading] = useState(false);
 
 
   const [search, setSearch] =
@@ -168,6 +173,74 @@ export default function ProductionForm({
 
 
 
+  //FETCH DEPARTMENT RETURNS
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadDepartmentReturns() {
+      if (!departmentId) {
+        setDepartmentReturnRecords([]);
+        return;
+      }
+
+      setReturnsLoading(true);
+
+      try {
+        const result =
+          await getDepartmentStockReprocessReturns(departmentId);
+
+        if (!isMounted) return;
+
+        if (result.success) {
+          setDepartmentReturnRecords(result.data || []);
+        } else {
+          setDepartmentReturnRecords([]);
+          toast.error(
+            result.message || "Failed to load department returns"
+          );
+        }
+      } catch (error) {
+        console.error("Error loading department returns:", error);
+
+        if (isMounted) {
+          setDepartmentReturnRecords([]);
+          toast.error("Failed to load department returns");
+        }
+      } finally {
+        if (isMounted) {
+          setReturnsLoading(false);
+        }
+      }
+    }
+
+    loadDepartmentReturns();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [departmentId]);
+
+  const selectedProductReturnQty = useMemo(() => {
+    if (!departmentId || !selectedProduct) return 0;
+
+    return departmentReturnRecords
+      .filter(
+        (item) =>
+          item.departmentId === departmentId &&
+          item.productId === selectedProduct.id &&
+          item.status === "PENDING_REPROCESS"
+      )
+     .reduce(
+  (total, item) =>
+    total +
+    Number(item.remainingQuantity ?? item.quantity ?? 0),
+  0
+);
+  }, [
+    departmentId,
+    selectedProduct,
+    departmentReturnRecords,
+  ]);
 
 
 
@@ -275,6 +348,19 @@ export default function ProductionForm({
       return;
     }
 
+    const requestedReturnQty = Number(returnQtyToUse || 0);
+
+if (
+  !Number.isFinite(requestedReturnQty) ||
+  requestedReturnQty < 0 ||
+  requestedReturnQty > selectedProductReturnQty + 0.000001
+) {
+  toast.error(
+    "Returned quantity cannot exceed available returned quantity."
+  );
+  return;
+}
+
     setIsSubmitting(true);
 
     try {
@@ -289,6 +375,7 @@ export default function ProductionForm({
         avgCost: selectedProduct.avgCost!,
         direction: "IN",
         quantity: netQuantity,
+     returnQty: requestedReturnQty,
         transactionUnit: data.transactionUnit,
         note: data.note,
         createdBy: "admin",
@@ -319,7 +406,7 @@ export default function ProductionForm({
       await refreshDepartmentBatches();
       setStockRefreshKey((prev) => prev + 1);
       toast.success(result.message);
-
+setReturnQtyToUse("0");
       setSelectedProduct({
         ...selectedProduct,
         currentStock:
@@ -450,46 +537,11 @@ export default function ProductionForm({
       /> */}
       <div className="grid grid-cols-1 xl:grid-cols-15 gap-1 w-full py-3 items-start">
         <div className="xl:col-span-4 min-w-0">
-          {/* <div className="mb-6">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-             <div>
-                <h1 className="text-3xl font-bold text-gray-800">
-                  Auto Production
-                </h1>
-                <p className="mt-1 text-sm text-gray-500">
-                  Production and inventory record.
-                </p>
-              </div>
 
-              <div className="flex flex-wrap items-center gap-3"> 
-              <Link
-                href="/admin/stock-finished/issue/add"
-                className="inline-flex h-11 items-center justify-center rounded-xl border border-red-200 bg-white px-5 font-medium text-red-600 shadow-sm transition hover:bg-red-50"
-       
-                  >
-                Manual Production
-              </Link> 
-
-               <Link
-                  href="/admin/stock-finished/batchs"
-                  className="inline-flex h-11 items-center justify-center rounded-xl bg-red-600 px-5 font-medium text-white shadow-sm transition hover:bg-red-700"
-
-                >
-                  Production Batches
-                </Link>
-              </div> 
-            </div>
-
-
-          </div> */}
           <form
             onSubmit={handleSubmit(onSubmit)}
             className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 flex flex-col gap-5"
           >
-
-
-
-
 
             {/* CHECK AVAILABILITY */}
             <div className="flex   gap-2 justify-between">
@@ -629,7 +681,78 @@ export default function ProductionForm({
 
             </div>
 
+            {/* DEPARTMENT RETURN QUANTITY */}
 
+{departmentId && selectedProduct && (
+  <div className="rounded-2xl border border-orange-200 bg-orange-50 p-4">
+
+    <div className="flex items-center justify-between">
+
+      <div>
+        <h3 className="font-semibold text-gray-800">
+          Returned Quantity Available
+        </h3>
+
+        <p className="text-sm text-gray-500">
+          {selectedDepartment?.name} - {selectedProduct.name}
+        </p>
+      </div>
+
+      <div className="text-right">
+        {returnsLoading ? (
+          <span className="text-sm text-gray-500">
+            Loading...
+          </span>
+        ) : (
+          <div className="text-2xl font-bold text-orange-700">
+            {selectedProductReturnQty.toFixed(3)} kg
+          </div>
+        )}
+      </div>
+
+    </div>
+
+    <div className="mt-3 border-t border-orange-200 pt-3">
+
+      <label className="mb-2 block text-sm font-semibold text-gray-700">
+        Returned Quantity to Use in This Batch (kg)
+      </label>
+
+      <input
+        type="number"
+        min="0"
+        max={selectedProductReturnQty}
+        step="0.001"
+        value={returnQtyToUse}
+        disabled={returnsLoading || selectedProductReturnQty <= 0}
+        onChange={(e) => {
+          const value = e.target.value;
+
+          if (value === "") {
+            setReturnQtyToUse("");
+            return;
+          }
+
+          const qty = Number(value);
+
+          if (Number.isFinite(qty) && qty >= 0) {
+            setReturnQtyToUse(
+              String(Math.min(qty, selectedProductReturnQty))
+            );
+          }
+        }}
+        className="w-full rounded-lg border border-orange-300 bg-white px-3 py-2 text-sm font-semibold text-gray-800 outline-none focus:ring-2 focus:ring-orange-400"
+        placeholder="Enter quantity to use"
+      />
+
+      <p className="mt-2 text-xs text-gray-500">
+        Maximum available: {selectedProductReturnQty.toFixed(3)} kg
+      </p>
+
+    </div>
+
+  </div>
+)}
 
             {/* STOCK */}
             {selectedProduct && (
@@ -884,7 +1007,14 @@ export default function ProductionForm({
                           ({batch.boxType})
                         </span>
 
+ <Link
 
+                href={`/admin/stock-finished/batchs/batches/${batch.id}`}
+                className="flex items-center gap-1 text-blue-600 hover:text-blue-800"
+              >
+                <Eye size={16} />
+               
+              </Link>
                       </div>
                       <div className="flex flex-col">
                         <span className="text-gray-500 text-xs font-medium">Net qty</span>

@@ -185,6 +185,8 @@ export async function stockProductionManual({
 
           productId: id,
           productName,
+           departmentId: "",
+          departmentName: "",
           sellingPrice,
           wholesalePrice,
           costPrice,

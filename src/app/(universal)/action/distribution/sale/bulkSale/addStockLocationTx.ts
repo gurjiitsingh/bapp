@@ -34,11 +34,12 @@ export async function addStockLocation({
   existing,
   productId,
   productName,
-    sellingPrice,
-      wholesalePrice,
-      costPrice,
-      avgCost,
-//  productMode,
+  departmentId,
+  departmentName,
+  sellingPrice,
+  wholesalePrice,
+  costPrice,
+  avgCost,
   locationType,
   locationRef,
   quantity,
@@ -56,25 +57,27 @@ export async function addStockLocation({
     return;
   }
 
-  const data: StockLocationType = {
-    id,
+ const data: StockLocationType = {
+  id,
 
-    productId,
-    productName,
-      sellingPrice,
-      wholesalePrice,
-      costPrice,
-      avgCost,
+  productId,
+  productName,
 
-  //  productMode,
+  departmentId,
+  departmentName,
 
-    locationType,
-    locationRef,
+  sellingPrice,
+  wholesalePrice,
+  costPrice,
+  avgCost,
 
-    quantity,
+  locationType,
+  locationRef,
 
-    updatedAt: Date.now(),
-  };
+  quantity,
+
+  updatedAt: Date.now(),
+};
 
   tx.set(ref, data);
 }

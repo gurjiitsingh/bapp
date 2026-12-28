@@ -271,6 +271,34 @@ returnSnaps.forEach((snap, index) => {
   returnDataMap.set(allocation.returnId, returnData);
 });
 
+
+// =============================================
+// VALIDATE ALL RETURN QUANTITIES ARE MANAGED
+// =============================================
+
+for (const allocation of returnAllocations) {
+  const returnData = returnDataMap.get(allocation.returnId);
+
+  if (!returnData) {
+    throw new Error(
+      `Return data missing: ${allocation.returnId}`
+    );
+  }
+
+  const returnQty = Number(returnData.returnQty || 0);
+  const departmentQty = Number(allocation.departmentQty || 0);
+  const wasteQty = Number(allocation.wasteQty || 0);
+
+  const remainingQty =
+    returnQty - departmentQty - wasteQty;
+
+  if (remainingQty > 0.000001) {
+    throw new Error(
+      `${returnData.productName}: ${remainingQty.toFixed(3)} kg return quantity is still not managed. Allocate the full returned quantity to department or waste before closing the trip.`
+    );
+  }
+}
+
       // =============================================
       // 4. CALCULATE CLOSING STOCK
       // =============================================

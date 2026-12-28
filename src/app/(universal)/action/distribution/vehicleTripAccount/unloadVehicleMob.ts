@@ -262,7 +262,7 @@ export async function unloadVehicleMob({
         if (vehicleQty < quantity) {
           throw new Error(
             `${row.van.productName} has insufficient vehicle stock. ` +
-              `Available: ${vehicleQty}, Required: ${quantity}`
+            `Available: ${vehicleQty}, Required: ${quantity}`
           );
         }
 
@@ -350,7 +350,8 @@ export async function unloadVehicleMob({
 
           productId: row.factory.productId,
           productName: row.factory.productName,
-
+          departmentId: row.factory.departmentId,
+          departmentName: row.factory.departmentName,
           nameL1: row.factory.nameL1 ?? "",
           nameL2: row.factory.nameL2 ?? "",
           image: row.factory.image ?? "",
@@ -463,7 +464,7 @@ export async function unloadVehicleMob({
           // Preserve the original line value proportionally.
           const existingLineValue = Number(
             loadItem.lineValue ??
-              existingQuantity * Number(loadItem.costPerUnit || 0)
+            existingQuantity * Number(loadItem.costPerUnit || 0)
           );
 
           const valueToReduce =

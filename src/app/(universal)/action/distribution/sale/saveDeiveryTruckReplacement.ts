@@ -56,11 +56,14 @@ type DeliveryTruckSaleProps = {
   remarks?: string;
   createdBy?: string;
 
-  items: {
-    productId: string;
-    quantity: number;
-    wholesalePrice: number;
-  }[];
+items: {
+  productId: string;
+  quantity: number;
+  wholesalePrice: number;
+
+  departmentId?: string;
+  departmentName?: string;
+}[];
 };
 
 
@@ -366,10 +369,11 @@ const returnGroups = new Map<string, {
 
 for (const row of stocks) {
   const item = row.item;
+  const vehicle = row.vehicle;
 
-  const productId = row.vehicle.productId;
-  const departmentId = item.departmentId || "";
-  const departmentName = item.departmentName || "";
+  const productId = vehicle.productId;
+  const departmentId = vehicle.departmentId || "";
+  const departmentName = vehicle.departmentName || "";
 
   const groupKey = [
     tripId,
@@ -612,8 +616,8 @@ for (const row of stocks) {
     productId: row.vehicle.productId,
     productName: row.vehicle.productName,
 
-    departmentId: item.departmentId || "",
-    departmentName: item.departmentName || "",
+    departmentId: row.vehicle.departmentId || "",
+departmentName: row.vehicle.departmentName || "",
 
     returnQty: Number(item.quantity || 0),
     returnUnit: "kg",

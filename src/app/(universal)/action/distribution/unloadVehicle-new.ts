@@ -357,6 +357,8 @@ export async function unloadVehicle({
 
           productId: row.factory.productId,
           productName: row.factory.productName,
+           departmentId: row.factory.departmentId,
+          departmentName: row.factory.departmentName,
 
           nameL1: row.factory.nameL1 ?? "",
           nameL2: row.factory.nameL2 ?? "",
