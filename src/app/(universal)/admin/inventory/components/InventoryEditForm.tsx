@@ -65,6 +65,12 @@ const InventoryEditForm = ({
             //             },
             //         ],
 
+             // Preserve the original purchase unit from inventory data
+    purchaseUnit:
+        inventoryItem.purchaseUnit ||
+        inventoryItem.purchaseMappings?.[0]?.purchaseUnit ||
+        inventoryItem.consumptionUnit, 
+
             purchaseMappings: [
                 {
                     purchaseUnit: inventoryItem.consumptionUnit,
@@ -142,22 +148,22 @@ const InventoryEditForm = ({
             );
     }, [unitConversions, consumptionUnit]);
 
-    useEffect(() => {
-        if (!inventoryItem.purchaseMappings?.length) return;
+    // useEffect(() => {
+    //     if (!inventoryItem.purchaseMappings?.length) return;
 
-        const selectedIds = unitConversions
-            .filter((conversion) =>
-                inventoryItem.purchaseMappings.some(
-                    (mapping) =>
-                        mapping.purchaseUnit === conversion.purchaseUnit &&
-                        mapping.consumptionUnit === conversion.consumptionUnit &&
-                        mapping.factor === conversion.factor
-                )
-            )
-            .map((conversion) => conversion.id);
+    //     const selectedIds = unitConversions
+    //         .filter((conversion) =>
+    //             inventoryItem.purchaseMappings.some(
+    //                 (mapping) =>
+    //                     mapping.purchaseUnit === conversion.purchaseUnit &&
+    //                     mapping.consumptionUnit === conversion.consumptionUnit &&
+    //                     mapping.factor === conversion.factor
+    //             )
+    //         )
+    //         .map((conversion) => conversion.id);
 
-        setSelectedConversions(selectedIds);
-    }, [inventoryItem, unitConversions]);
+    //     setSelectedConversions(selectedIds);
+    // }, [inventoryItem, unitConversions]);
 
 
     useEffect(() => {
@@ -214,7 +220,7 @@ const InventoryEditForm = ({
             formData.append("name", data.name);
             formData.append("sku", data.sku || "");
             formData.append("barcode", data.barcode || "");
-
+formData.append("purchaseUnit", data.purchaseUnit);
 
             formData.append(
                 "consumptionUnit",
@@ -325,6 +331,8 @@ const InventoryEditForm = ({
                 onSubmit={handleSubmit(onSubmit, (errors) => console.log("FORM VALIDATION ERRORS:", errors))}
                 className=" w-full  p-4 md:p-6"
             >
+
+                 <input type="hidden" {...register("purchaseUnit")} />
                 {/* Header */}
                 <div className="mb-6 flex items-center justify-between">
                     <div>
