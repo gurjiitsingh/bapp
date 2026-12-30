@@ -451,7 +451,7 @@ const finalSaleItems = isReplacement
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)}>
-     <div className="min-h-screen w-full pb-40">
+     <div className="min-h-screen w-full pb-5 0">
 
 
         <div className="w-full space-y-6">

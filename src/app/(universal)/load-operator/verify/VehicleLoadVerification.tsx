@@ -66,21 +66,21 @@ export default function VehicleLoadVerification({
   routes,
 }: Props) {
 
-  console.log("datat-----------------",  factoryStock,
-  vehicles,
-  routes)
+  console.log("datat-----------------", factoryStock,
+    vehicles,
+    routes)
 
 
   const [activeQtyIndex, setActiveQtyIndex] = useState<number | null>(null);
   const [keyboardFresh, setKeyboardFresh] = useState(false);
 
-const [correctedQty, setCorrectedQty] = useState<
-  Record<string, string>
->({});
+  const [correctedQty, setCorrectedQty] = useState<
+    Record<string, string>
+  >({});
 
-const [confirmedQty, setConfirmedQty] = useState<
-  Record<string, number>
->({});
+  const [confirmedQty, setConfirmedQty] = useState<
+    Record<string, number>
+  >({});
 
   const form = useForm<LoadVehicleFormType>({
     defaultValues: {
@@ -102,6 +102,26 @@ const [confirmedQty, setConfirmedQty] = useState<
   const vehicleId = form.watch("vehicleId");
   const salesmanId = form.watch("salesmanId");
 
+  // Live summary of items selected for loading
+  const watchedItems = form.watch("items") ?? [];
+
+  const addedProducts = watchedItems.filter(
+    (item) => Number(item.quantity || 0) > 0
+  ).length;
+
+  const addedQuantity = watchedItems.reduce(
+    (sum, item) => sum + Number(item.quantity || 0),
+    0
+  );
+
+  const addedAmount = watchedItems.reduce(
+    (sum, item) =>
+      sum +
+      Number(item.quantity || 0) *
+      Number(item.wholesalePrice || 0),
+    0
+  );
+
   const selectedRoute = routes.find(
     (r) => r.id === routeId
   );
@@ -119,9 +139,9 @@ const [confirmedQty, setConfirmedQty] = useState<
 
 
 
-const [verifiedProducts, setVerifiedProducts] = useState<
-  Record<string, boolean>
->({});
+  const [verifiedProducts, setVerifiedProducts] = useState<
+    Record<string, boolean>
+  >({});
   type VerificationStatus = "correct" | "incorrect";
 
   const [verification, setVerification] = useState<
@@ -171,248 +191,255 @@ const [verifiedProducts, setVerifiedProducts] = useState<
   }, [selectedRoute, form]);
 
 
-//   const vanMap = new Map(
-//     vanStock.map((x) => [x.productId, x.quantity])
-//   );
+  //   const vanMap = new Map(
+  //     vanStock.map((x) => [x.productId, x.quantity])
+  //   );
 
-//  const rows = factoryData.map((item) => ({
-//   ...item,
-//   vanQuantity:
-//     confirmedQty[item.productId] ??
-//     vanMap.get(item.productId) ??
-//     0,
-// }));
+  //  const rows = factoryData.map((item) => ({
+  //   ...item,
+  //   vanQuantity:
+  //     confirmedQty[item.productId] ??
+  //     vanMap.get(item.productId) ??
+  //     0,
+  // }));
 
 
 
-const vanMap = new Map(
-  vanStock.map((x) => [x.productId, x.quantity])
-);
-
-const rows = factoryData
-  .map((item) => ({
-    ...item,
-    vanQuantity:
-      confirmedQty[item.productId] ??
-      vanMap.get(item.productId) ??
-      0,
-  }))
-.sort((a, b) => {
-  const orderA = Number(a.sortOrder ?? 0);
-  const orderB = Number(b.sortOrder ?? 0);
-
-  // Products with sortOrder come first
-  if (orderA !== 0 && orderB === 0) return -1;
-  if (orderB !== 0 && orderA === 0) return 1;
-
-  // Both have sortOrder: ascending numeric order
-  if (orderA !== 0 && orderB !== 0) {
-    return orderA - orderB;
-  }
-
-  // Both missing sortOrder: alphabetical order
-  return (a.productName ?? "").localeCompare(
-    b.productName ?? "",
-    undefined,
-    { sensitivity: "base" }
+  const vanMap = new Map(
+    vanStock.map((x) => [x.productId, x.quantity])
   );
-});
 
+  const rows = factoryData
+    .map((item) => ({
+      ...item,
+      vanQuantity:
+        confirmedQty[item.productId] ??
+        vanMap.get(item.productId) ??
+        0,
+    }))
+    .sort((a, b) => {
+      const orderA = Number(a.sortOrder ?? 0);
+      const orderB = Number(b.sortOrder ?? 0);
 
+      // Products with sortOrder come first
+      if (orderA !== 0 && orderB === 0) return -1;
+      if (orderB !== 0 && orderA === 0) return 1;
 
+      // Both have sortOrder: ascending numeric order
+      if (orderA !== 0 && orderB !== 0) {
+        return orderA - orderB;
+      }
 
-const handleCheck = async (
-  item: (typeof rows)[number]
-) => {
-  if (isSubmitting) return;
-
-  const rawQty =
-    correctedQty[item.productId] ??
-    String(item.vanQuantity);
-
-  if (rawQty.trim() === "") {
-    toast.error("Please enter a valid quantity.");
-    return;
-  }
-
-  const actualQty = Number(rawQty);
-  const currentQty = Number(item.vanQuantity || 0);
-
-  if (!Number.isFinite(actualQty) || actualQty < 0) {
-    toast.error("Please enter a valid quantity.");
-    return;
-  }
-
-  const difference = actualQty - currentQty;
-
-  // No difference: just verify
-  if (difference === 0) {
-    setConfirmedQty((prev) => ({
-      ...prev,
-      [item.productId]: actualQty,
-    }));
-
-    setVerification((prev) => ({
-      ...prev,
-      [item.productId]: "correct",
-    }));
-
-    setCorrectedQty((prev) => {
-      const updated = { ...prev };
-      delete updated[item.productId];
-      return updated;
+      // Both missing sortOrder: alphabetical order
+      return (a.productName ?? "").localeCompare(
+        b.productName ?? "",
+        undefined,
+        { sensitivity: "base" }
+      );
     });
 
-    toast.success("Product verified.");
-    return;
-  }
 
-  // Vehicle is required for both loading and unloading
-  if (!vehicleId || !selectedVehicle) {
-    toast.error("Please select a vehicle.");
-    return;
-  }
 
-  setIsSubmitting(true);
 
-  try {
-    let result;
+  const handleCheck = async (
+    item: (typeof rows)[number]
+  ) => {
+    if (isSubmitting) return;
 
-    if (difference > 0) {
-      // =================================
-      // INCREASE TRUCK STOCK
-      // =================================
+    const rawQty =
+      correctedQty[item.productId] ??
+      String(item.vanQuantity);
 
-      if (!routeId || !selectedRoute) {
-        toast.error("Please select a route.");
-        return;
-      }
-
-      if (
-        !selectedRoute.salesmanId ||
-        !selectedRoute.salesmanName
-      ) {
-        toast.error("Selected route has no assigned salesman.");
-        return;
-      }
-
-      result = await loadVehicle({
-        routeId,
-        routeName: selectedRoute.routeName,
-
-        vehicleId,
-        vehicleName: selectedVehicle.name,
-        locationCode: selectedVehicle.locationCode || "",
-
-        salesmanId: selectedRoute.salesmanId,
-        salesmanName: selectedRoute.salesmanName,
-
-        driverId: selectedRoute.salesmanId,
-        driverName: selectedRoute.salesmanName,
-        responsiblePerson: selectedRoute.salesmanName,
-
-        remarks: "Vehicle stock verification adjustment",
-
-        items: [
-          {
-            productId: item.productId,
-            quantity: difference,
-          },
-        ],
-      });
-
-    } else {
-      // =================================
-      // DECREASE TRUCK STOCK
-      // =================================
-
-      result = await unloadVehicleMob({
-        
-        vehicleId,
-        vehicleName: selectedVehicle.name,
-        locationCode: selectedVehicle.locationCode || "",
-
-        responsiblePerson:
-          selectedRoute?.salesmanName || "",
-
-        remarks: "Vehicle stock verification adjustment",
-
-        items: [
-          {
-            productId: item.productId,
-            quantity: Math.abs(difference),
-          },
-        ],
-      });
-    }
-
-    // =================================
-    // CHECK SERVER RESULT
-    // =================================
-
-    if (!result.success) {
-      toast.error(result.message);
+    if (rawQty.trim() === "") {
+      toast.error("Please enter a valid quantity.");
       return;
     }
 
-    // =================================
-    // UPDATE FACTORY STOCK LOCALLY
-    // =================================
+    const actualQty = Number(rawQty);
+    const currentQty = Number(item.vanQuantity || 0);
 
-    // Positive difference: factory stock decreases.
-    // Negative difference: factory stock increases.
+    if (!Number.isFinite(actualQty) || actualQty < 0) {
+      toast.error("Please enter a valid quantity.");
+      return;
+    }
 
-    setFactoryData((prev) =>
-      prev.map((stock) =>
-        stock.productId === item.productId
-          ? {
+    const difference = actualQty - currentQty;
+
+    // No difference: just verify
+    if (difference === 0) {
+      setConfirmedQty((prev) => ({
+        ...prev,
+        [item.productId]: actualQty,
+      }));
+
+      setVerification((prev) => ({
+        ...prev,
+        [item.productId]: "correct",
+      }));
+
+      setCorrectedQty((prev) => {
+        const updated = { ...prev };
+        delete updated[item.productId];
+        return updated;
+      });
+
+      toast.success("Product verified.");
+      return;
+    }
+
+    // Vehicle is required for both loading and unloading
+    if (!vehicleId || !selectedVehicle) {
+      toast.error("Please select a vehicle.");
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      let result;
+
+      if (difference > 0) {
+        // =================================
+        // INCREASE TRUCK STOCK
+        // =================================
+
+        if (!routeId || !selectedRoute) {
+          toast.error("Please select a route.");
+          return;
+        }
+
+        if (
+          !selectedRoute.salesmanId ||
+          !selectedRoute.salesmanName
+        ) {
+          toast.error("Selected route has no assigned salesman.");
+          return;
+        }
+
+        result = await loadVehicle({
+          routeId,
+          routeName: selectedRoute.routeName,
+
+          vehicleId,
+          vehicleName: selectedVehicle.name,
+          locationCode: selectedVehicle.locationCode || "",
+
+          salesmanId: selectedRoute.salesmanId,
+          salesmanName: selectedRoute.salesmanName,
+
+          driverId: selectedRoute.salesmanId,
+          driverName: selectedRoute.salesmanName,
+          responsiblePerson: selectedRoute.salesmanName,
+
+          remarks: "Vehicle stock verification adjustment",
+
+          items: [
+            {
+              productId: item.productId,
+              quantity: difference,
+            },
+          ],
+        });
+
+      } else {
+        // =================================
+        // DECREASE TRUCK STOCK
+        // =================================
+
+        result = await unloadVehicleMob({
+
+          vehicleId,
+          vehicleName: selectedVehicle.name,
+          locationCode: selectedVehicle.locationCode || "",
+
+          responsiblePerson:
+            selectedRoute?.salesmanName || "",
+
+          remarks: "Vehicle stock verification adjustment",
+
+          items: [
+            {
+              productId: item.productId,
+              quantity: Math.abs(difference),
+            },
+          ],
+        });
+      }
+
+      // =================================
+      // CHECK SERVER RESULT
+      // =================================
+
+      if (!result.success) {
+        toast.error(result.message);
+        return;
+      }
+
+      // =================================
+      // UPDATE FACTORY STOCK LOCALLY
+      // =================================
+
+      // Positive difference: factory stock decreases.
+      // Negative difference: factory stock increases.
+
+      setFactoryData((prev) =>
+        prev.map((stock) =>
+          stock.productId === item.productId
+            ? {
               ...stock,
               quantity: stock.quantity - difference,
             }
-          : stock
-      )
-    );
+            : stock
+        )
+      );
 
-    // =================================
-    // UPDATE CONFIRMED TRUCK QUANTITY
-    // =================================
+      // =================================
+      // UPDATE CONFIRMED TRUCK QUANTITY
+      // =================================
 
-    setConfirmedQty((prev) => ({
-      ...prev,
-      [item.productId]: actualQty,
-    }));
+      setConfirmedQty((prev) => ({
+        ...prev,
+        [item.productId]: actualQty,
+      }));
 
-    // Clear temporary input
-    setCorrectedQty((prev) => {
-      const updated = { ...prev };
-      delete updated[item.productId];
-      return updated;
-    });
+      // Clear temporary input
+      setCorrectedQty((prev) => {
+        const updated = { ...prev };
+        delete updated[item.productId];
+        return updated;
+      });
 
-    // Refresh actual truck stock from Firestore
-    await fetchVanStock(vehicleId);
+      // Refresh actual truck stock from Firestore
+      await fetchVanStock(vehicleId);
 
-    // Mark product verified
-    setVerification((prev) => ({
-      ...prev,
-      [item.productId]: "correct",
-    }));
+      // Mark product verified
+      setVerification((prev) => ({
+        ...prev,
+        [item.productId]: "correct",
+      }));
 
-    toast.success(
-      difference > 0
-        ? "Stock added to vehicle successfully."
-        : "Excess stock returned to factory successfully."
-    );
+      toast.success(
+        difference > 0
+          ? "Stock added to vehicle successfully."
+          : "Excess stock returned to factory successfully."
+      );
 
-  } catch (error) {
-    console.error("Vehicle stock verification error:", error);
-    toast.error("Unable to update vehicle stock.");
-  } finally {
-    setIsSubmitting(false);
-  }
-};
+    } catch (error) {
+      console.error("Vehicle stock verification error:", error);
+      toast.error("Unable to update vehicle stock.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
 
+  const totalAmount = vanStock.reduce(
+    (sum, item) =>
+      sum +
+      Number(item.quantity || 0) *
+      Number(item.wholesalePrice || 0),
+    0
+  );
 
   const onSubmit = async (data: LoadVehicleFormType) => {
     if (isSubmitting) return;
@@ -597,19 +624,19 @@ const handleCheck = async (
     }
   };
 
-// Already loaded stock in the selected vehicle
-const totalProducts = vanStock.filter(
-  (item) => Number(item.quantity || 0) > 0
-).length;
+  // Already loaded stock in the selected vehicle
+  const totalProducts = vanStock.filter(
+    (item) => Number(item.quantity || 0) > 0
+  ).length;
 
-const totalQuantity = vanStock.reduce(
-  (sum, item) => sum + Number(item.quantity || 0),
-  0
-);
+  const totalQuantity = vanStock.reduce(
+    (sum, item) => sum + Number(item.quantity || 0),
+    0
+  );
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)}>
-      <div className="min-h-screen  w-full">
+      <div className="min-h-screen  w-full pb-54">
 
         <div className="w-full space-y-6">
 
@@ -690,7 +717,7 @@ const totalQuantity = vanStock.reduce(
       className="h-11 w-40 text-sm"
     /> */}
 
-                
+
 
               </div>
             </div>
@@ -748,14 +775,13 @@ const totalQuantity = vanStock.reduce(
 
                   <tbody>
                     {rows.map((item, index) => (
-                    <tr
-  key={item.id}
-  className={`border-b border-zinc-200 transition-colors ${
-    verification[item.productId] === "correct"
-      ? "bg-green-100 hover:bg-green-100"
-      : "odd:bg-zinc-50 even:bg-zinc-100 hover:bg-blue-50"
-  }`}
->
+                      <tr
+                        key={item.id}
+                        className={`border-b border-zinc-200 transition-colors ${verification[item.productId] === "correct"
+                          ? "bg-green-100 hover:bg-green-100"
+                          : "odd:bg-zinc-50 even:bg-zinc-100 hover:bg-blue-50"
+                          }`}
+                      >
                         <td className="p-1 py-1 font-medium">
                           <div>{item.productName}</div>
                           <div>{item.nameL2}</div>
@@ -782,48 +808,47 @@ const totalQuantity = vanStock.reduce(
 
 
 
-                    <td className="p-2">
-  <div className="flex items-center justify-center gap-2">
-
-   
+                        <td className="p-2">
+                          <div className="flex items-center justify-center gap-2">
 
 
-<Input
-  type="text"
-  inputMode="none"
-  readOnly
-  value={
-    correctedQty[item.productId] ??
-    String(item.vanQuantity)
-  }
-  onClick={() => {
-    setActiveQtyIndex(index);
-    setKeyboardFresh(true);
-    setCorrectedQty((prev) => ({
-      ...prev,
-      [item.productId]: "",
-    }));
-  }}
-  className="h-10 w-25 text-center font-bold bg-white cursor-pointer"
-/>
 
 
- <Button
-  type="button"
-  size="icon"
-  disabled={isSubmitting}
-  onClick={() => handleCheck(item)}
-  className={`h-10 w-10 text-white ${
-    verification[item.productId] === "correct"
-      ? "bg-green-600 hover:bg-green-700"
-      : "bg-blue-600 hover:bg-blue-700"
-  }`}
->
-  {isSubmitting ? "..." : "✓"}
-</Button>
+                            <Input
+                              type="text"
+                              inputMode="none"
+                              readOnly
+                              value={
+                                correctedQty[item.productId] ??
+                                String(item.vanQuantity)
+                              }
+                              onClick={() => {
+                                setActiveQtyIndex(index);
 
-  </div>
-</td>
+                                setCorrectedQty((prev) => ({
+                                  ...prev,
+                                  [item.productId]: "",
+                                }));
+                              }}
+                              className="h-10 w-25 text-center font-bold bg-white cursor-pointer"
+                            />
+
+
+                            <Button
+                              type="button"
+                              size="icon"
+                              disabled={isSubmitting}
+                              onClick={() => handleCheck(item)}
+                              className={`h-10 w-10 text-white ${verification[item.productId] === "correct"
+                                ? "bg-green-600 hover:bg-green-700"
+                                : "bg-blue-600 hover:bg-blue-700"
+                                }`}
+                            >
+                              {isSubmitting ? "..." : "✓"}
+                            </Button>
+
+                          </div>
+                        </td>
 
 
 
@@ -850,30 +875,46 @@ const totalQuantity = vanStock.reduce(
 
           </Card>
 
-         {/* Vehicle Stock Summary */}
-<div className="px-1">
-  <div className="grid grid-cols-2 gap-4">
 
-    <div className="rounded-lg bg-blue-50 p-3">
-      <p className="text-sm font-medium text-gray-600">
-        Loaded Products
-      </p>
-      <p className="text-2xl font-bold text-blue-700">
-        {totalProducts}
-      </p>
-    </div>
+          {/* Already Loaded Vehicle Stock Summary */}
+          <div className="px-1">
+            <div className="grid grid-cols-3 gap-3">
 
-    <div className="rounded-lg bg-green-50 p-3">
-      <p className="text-sm font-medium text-gray-600">
-        Vehicle Stock
-      </p>
-      <p className="text-2xl font-bold text-green-700">
-        {totalQuantity} Kg
-      </p>
-    </div>
+              {/* Product Count */}
+              <div className="rounded-lg bg-blue-50 p-3">
+                <p className="text-xs font-medium text-gray-600">
+                  Products
+                </p>
+                <p className="text-xl font-bold text-blue-700">
+                  {totalProducts}
+                </p>
+              </div>
 
-  </div>
-</div>
+              {/* Total Quantity */}
+              <div className="rounded-lg bg-purple-50 p-3">
+                <p className="text-xs font-medium text-gray-600">
+                  Loaded Qty
+                </p>
+                <p className="text-xl font-bold text-purple-700">
+                  {totalQuantity} Kg
+                </p>
+              </div>
+
+              {/* Total Amount */}
+              <div className="rounded-lg bg-green-50 p-3">
+                <p className="text-xs font-medium text-gray-600">
+                  Loaded Amount
+                </p>
+                <p className="text-lg font-bold text-green-700">
+                  ₹{totalAmount.toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
+                </p>
+              </div>
+
+            </div>
+          </div>
 
         </div>
 
@@ -882,96 +923,73 @@ const totalQuantity = vanStock.reduce(
       </div>
 
 
-    
 
-{/* FIXED BOTTOM NUMERIC KEYBOARD */}
-<div className="fixed bottom-0 left-0 right-0 z-[99999] w-full border-t border-gray-300 bg-white p-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.12)]">
 
-  <div className="mb-2 flex items-center justify-between px-1">
-    <span className="text-sm font-semibold text-gray-700">
-      {activeQtyIndex !== null
-        ? `Entering quantity: ${rows[activeQtyIndex]?.productName || ""}`
-        : "Select a Load Qty field"}
-    </span>
+      {/* FIXED BOTTOM NUMERIC KEYBOARD */}
+      {/* FIXED BOTTOM NUMERIC KEYBOARD */}
+      {activeQtyIndex !== null && (
+        <div className="fixed bottom-0 left-0 right-0 z-[99999] w-full border-t border-gray-300 bg-white p-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.12)]">
 
-    {activeQtyIndex !== null && (
-      <button
-        type="button"
-        onClick={() => {
-          setActiveQtyIndex(null);
-          setKeyboardFresh(false);
-        }}
-        className="text-sm font-semibold text-red-600"
-      >
-        Done
-      </button>
-    )}
-  </div>
+          {/* Keyboard Header */}
+          <div className="mb-2 flex items-center justify-between px-1">
+            <span className="text-sm font-semibold text-gray-700 truncate">
+              Entering quantity:{" "}
+              {rows[activeQtyIndex]?.productName || ""}
+            </span>
 
-  <div className="grid grid-cols-6 gap-1.5">
-    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Close"].map((key) => (
-      <button
-        key={key}
-        type="button"
-        disabled={activeQtyIndex === null}
-        onClick={() => {
-          if (activeQtyIndex === null) return;
+            <button
+              type="button"
+              onClick={() => setActiveQtyIndex(null)}
+              className="ml-3 shrink-0 rounded-md bg-blue-600 px-5 py-2 text-sm font-bold text-white hover:bg-blue-700"
+            >
+              Done ✓
+            </button>
+          </div>
 
-          if (key === "Close") {
-            setActiveQtyIndex(null);
-            setKeyboardFresh(false);
-            return;
-          }
+          {/* Numeric Keyboard */}
+          <div className="grid grid-cols-6 gap-1.5 pb-2">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Clear"].map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  const item = rows[activeQtyIndex];
 
-          const product = rows[activeQtyIndex];
-          if (!product) return;
+                  if (!item) return;
 
-          const productId = product.productId;
+                  const current =
+                    correctedQty[item.productId] ?? "";
 
-          const current =
-            correctedQty[productId] ??
-            String(product.vanQuantity);
+                  let newValue = current;
 
-          // Delete last digit
-          if (key === "←") {
-            const newValue = current.length > 1
-              ? current.slice(0, -1)
-              : "0";
+                  if (key === "Clear") {
+                    newValue = "";
+                  } else if (key === "←") {
+                    newValue = current.slice(0, -1);
+                  } else {
+                    newValue =
+                      `${current}${key}`;
+                  }
 
-            setCorrectedQty((prev) => ({
-              ...prev,
-              [productId]: newValue,
-            }));
-
-            setKeyboardFresh(false);
-            return;
-          }
-
-          // First digit replaces existing quantity
-          const value = keyboardFresh
-            ? String(key)
-            : `${current === "0" ? "" : current}${key}`;
-
-          setCorrectedQty((prev) => ({
-            ...prev,
-            [productId]: value,
-          }));
-
-          setKeyboardFresh(false);
-        }}
-        className={`h-12 rounded-md border border-gray-300 text-lg font-bold text-gray-900 disabled:cursor-not-allowed disabled:opacity-40 ${
-          key === "Close"
-            ? "bg-red-100 hover:bg-red-200"
-            : key === "←"
-              ? "bg-orange-100 hover:bg-orange-200"
-              : "bg-gray-100 hover:bg-gray-200"
-        }`}
-      >
-        {key === "Close" ? "✕" : key === "←" ? "⌫" : key}
-      </button>
-    ))}
-  </div>
-</div>
+                  setCorrectedQty((prev) => ({
+                    ...prev,
+                    [item.productId]: newValue,
+                  }));
+                }}
+                className={`h-11 rounded-md border border-gray-200 text-lg font-bold
+            ${key === "Clear"
+                    ? "bg-red-50 text-red-600"
+                    : key === "←"
+                      ? "bg-orange-50 text-orange-700"
+                      : "bg-gray-50 text-gray-900"
+                  }`}
+              >
+                {key === "←" ? "⌫" : key}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
 
     </form>

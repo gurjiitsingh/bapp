@@ -87,6 +87,27 @@ export default function LoadVehicleFormOeprator({
   const vehicleId = form.watch("vehicleId");
   const salesmanId = form.watch("salesmanId");
 
+
+  // Live summary of items selected for loading
+  const watchedItems = form.watch("items") ?? [];
+
+  const addedProducts = watchedItems.filter(
+    (item) => Number(item.quantity || 0) > 0
+  ).length;
+
+  const addedQuantity = watchedItems.reduce(
+    (sum, item) => sum + Number(item.quantity || 0),
+    0
+  );
+
+  const addedAmount = watchedItems.reduce(
+    (sum, item) =>
+      sum +
+      Number(item.quantity || 0) *
+      Number(item.wholesalePrice || 0),
+    0
+  );
+
   const selectedRoute = routes.find(
     (r) => r.id === routeId
   );
@@ -185,7 +206,13 @@ export default function LoadVehicleFormOeprator({
       );
     });
 
-
+  const totalAmount = vanStock.reduce(
+    (sum, item) =>
+      sum +
+      Number(item.quantity || 0) *
+      Number(item.wholesalePrice || 0),
+    0
+  );
 
 
   const onSubmit = async (data: LoadVehicleFormType) => {
@@ -382,7 +409,7 @@ export default function LoadVehicleFormOeprator({
 
   return (
     <form onSubmit={form.handleSubmit(onSubmit)}>
-      <div className="min-h-screen w-full pb-34">
+      <div className="min-h-screen w-full pb-54">
 
         <div className="w-full space-y-6">
 
@@ -617,25 +644,41 @@ export default function LoadVehicleFormOeprator({
 
           </Card>
 
-          {/* Vehicle Stock Summary */}
-          <div className="px-1">
-            <div className="grid grid-cols-2 gap-4">
 
+          {/* Already Loaded Vehicle Stock Summary */}
+          <div className="px-1">
+            <div className="grid grid-cols-3 gap-3">
+
+              {/* Product Count */}
               <div className="rounded-lg bg-blue-50 p-3">
-                <p className="text-sm font-medium text-gray-600">
-                  Loaded Products
+                <p className="text-xs font-medium text-gray-600">
+                  Products
                 </p>
-                <p className="text-2xl font-bold text-blue-700">
+                <p className="text-xl font-bold text-blue-700">
                   {totalProducts}
                 </p>
               </div>
 
-              <div className="rounded-lg bg-green-50 p-3">
-                <p className="text-sm font-medium text-gray-600">
-                  Vehicle Stock
+              {/* Total Quantity */}
+              <div className="rounded-lg bg-purple-50 p-3">
+                <p className="text-xs font-medium text-gray-600">
+                  Loaded Qty
                 </p>
-                <p className="text-2xl font-bold text-green-700">
+                <p className="text-xl font-bold text-purple-700">
                   {totalQuantity} Kg
+                </p>
+              </div>
+
+              {/* Total Amount */}
+              <div className="rounded-lg bg-green-50 p-3">
+                <p className="text-xs font-medium text-gray-600">
+                  Loaded Amount
+                </p>
+                <p className="text-lg font-bold text-green-700">
+                  ₹{totalAmount.toLocaleString("en-IN", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })}
                 </p>
               </div>
 
@@ -652,93 +695,94 @@ export default function LoadVehicleFormOeprator({
 
 
       {/* FIXED BOTTOM NUMERIC KEYBOARD */}
-      <div className="fixed bottom-0 left-0 right-0 z-[99999] w-full border-t border-gray-300 bg-white p-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.12)]">
+      {activeQtyIndex !== null && (
+        <div className="fixed  bottom-0 left-0 right-0 z-[99999] w-full border-t border-gray-300 bg-white p-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_12px_rgba(0,0,0,0.12)]">
 
-        {/* Keyboard status */}
-        <div className="mb-2 flex items-center justify-between px-1">
-          <span className="text-sm font-semibold text-gray-700">
-            {activeQtyIndex !== null
-              ? `Entering quantity: ${factoryData[activeQtyIndex]?.productName || ""
-              }`
-              : "Select a Load Qty field"}
-          </span>
+          {/* Keyboard Header */}
+          <div className="mb-2  flex items-center justify-between px-1">
 
-          {activeQtyIndex !== null && (
+            <span className="text-sm font-semibold text-gray-700 truncate">
+              Entering quantity:{" "}
+              {factoryData[activeQtyIndex]?.productName || ""}
+            </span>
+
             <button
               type="button"
               onClick={() => setActiveQtyIndex(null)}
-              className="text-sm font-semibold text-red-600"
+              className="ml-3 shrink-0 rounded-md bg-blue-600 px-5  text-sm font-bold text-white hover:bg-blue-700"
             >
-              Done
+              Done ✓
             </button>
-          )}
-        </div>
 
-        <div className="grid grid-cols-6 gap-1.5">
-          {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Clear"].map((key) => (
-            <button
-              key={key}
-              type="button"
-              disabled={activeQtyIndex === null}
-              onClick={() => {
-                if (activeQtyIndex === null) return;
+          </div>
 
-                const field =
-                  `items.${activeQtyIndex}.quantity` as const;
+          {/* Numeric Keyboard */}
 
-                const current = String(form.getValues(field) || 0);
+          <div className="grid grid-cols-6 gap-1.5 pb-2">
+            {[1, 2, 3, 4, 5, 6, 7, 8, 9, 0, "←", "Clear"].map((key) => (
 
-                const maxQty =
-                  factoryData[activeQtyIndex]?.quantity ?? 0;
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  if (activeQtyIndex === null) return;
 
-                // Clear quantity
-                if (key === "Clear") {
-                  form.setValue(field, 0, {
+                  const field =
+                    `items.${activeQtyIndex}.quantity` as const;
+
+                  const current = String(form.getValues(field) || 0);
+
+                  const maxQty =
+                    factoryData[activeQtyIndex]?.quantity ?? 0;
+
+                  if (key === "Clear") {
+                    form.setValue(field, 0, {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
+                    return;
+                  }
+
+                  if (key === "←") {
+                    const newValue =
+                      current.length > 1
+                        ? Number(current.slice(0, -1))
+                        : 0;
+
+                    form.setValue(field, Math.min(newValue, maxQty), {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    });
+
+                    return;
+                  }
+
+                  const value = Number(
+                    `${current === "0" ? "" : current}${key}`
+                  );
+
+                  form.setValue(field, Math.min(value, maxQty), {
                     shouldDirty: true,
                     shouldValidate: true,
                   });
-                  return;
-                }
+                }}
+                className={`h-11 rounded-md border border-gray-200 text-lg font-bold
+            ${key === "Clear"
+                    ? "bg-red-50 text-red-600"
+                    : key === "←"
+                      ? "bg-orange-50 text-orange-700"
+                      : "bg-gray-50 text-gray-900"
+                  }
+          `}
+              >
+                {key === "←" ? "⌫" : key}
+              </button>
 
-                // Backspace
-                if (key === "←") {
-                  const newValue =
-                    current.length > 1
-                      ? Number(current.slice(0, -1))
-                      : 0;
+            ))}
+          </div>
 
-                  form.setValue(field, Math.min(newValue, maxQty), {
-                    shouldDirty: true,
-                    shouldValidate: true,
-                  });
-
-                  return;
-                }
-
-                // Enter digit
-                const value = Number(
-                  `${current === "0" ? "" : current}${key}`
-                );
-
-                form.setValue(field, Math.min(value, maxQty), {
-                  shouldDirty: true,
-                  shouldValidate: true,
-                });
-              }}
-              className={`h-11 rounded-md border border-gray-200 text-lg font-bold
-          ${key === "Clear"
-                  ? "bg-red-50 text-red-600"
-                  : key === "←"
-                    ? "bg-orange-50 text-orange-700"
-                    : "bg-gray-50 text-gray-900"
-                }
-          disabled:opacity-40`}
-            >
-              {key === "←" ? "⌫" : key}
-            </button>
-          ))}
         </div>
-      </div>
+      )}
 
     </form>
   );
