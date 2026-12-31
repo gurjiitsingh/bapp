@@ -476,41 +476,61 @@ setReturnQtyToUse("0");
         ? transferInputValue
         : 0;
 
+
   // Calculate number of boxes
-  const transferBoxCount =
-    transferMode === "BOX"
-      ? transferInputValue
-      : transferMode === "GROSS" && transferPackSizeGrams > 0
-        ? transferInputGrams / transferPackSizeGrams
-        : 0;
 
-  // Total packaging weight
-  const transferTotalBoxWeight =
-    transferBoxCount * transferBoxWeightPerBox;
+const transferBoxCount =
+  transferMode === "BOX"
+    ? transferInputValue
+    : transferPackSizeGrams > 0
+      ? Math.floor(
+          transferMode === "NET"
+            ? transferInputGrams /
+                (transferPackSizeGrams - transferBoxWeightPerBox)
+            : transferInputGrams / transferPackSizeGrams
+        )
+      : 0;
 
-  // Calculate gross deduction
-  const transferGrossGrams =
-    transferMode === "BOX"
-      ? transferBoxCount * transferPackSizeGrams
-      : transferMode === "GROSS"
-        ? transferInputGrams
-        : transferInputGrams + transferTotalBoxWeight;
 
-  // Calculate net deduction
-  const transferNetGrams =
-    transferGrossGrams - transferTotalBoxWeight;
+  
 
-  // Check available quantities
- // Check available net quantity only
+   
+
+// Packaging weight
+const transferTotalBoxWeight =
+  transferBoxCount * transferBoxWeightPerBox;
+
+// Quantity to send
+const transferQtyGrams =
+  transferMode === "NET"
+    ? transferInputGrams + transferTotalBoxWeight
+    : transferMode === "GROSS"
+      ? transferInputGrams - transferTotalBoxWeight
+      : transferInputGrams + transferTotalBoxWeight;
+
+// Product net quantity
+const transferNetGrams =
+  transferMode === "GROSS"
+    ? transferQtyGrams
+    : transferMode === "NET"
+      ? transferInputGrams
+      : transferInputGrams;
+
+// Calculated gross quantity
+const transferGrossGrams =
+  transferMode === "GROSS"
+    ? transferInputGrams
+    : transferQtyGrams;
+
 const transferExceedsNet =
-  transferNetGrams > Number(transferBatch?.remainingNetQty || 0) + 0.001;
+  transferNetGrams >
+  Number(transferBatch?.remainingNetQty || 0) + 0.001;
 
-  // Validate input
-  const transferUnitSupported =
-    ["kg", "gm"].includes(transferBatch?.productUnit);
+const transferUnitSupported =
+  ["kg", "gm"].includes(transferBatch?.productUnit);
 
-  const transferBoxWithoutPack =
-    transferMode === "BOX" && transferPackSizeGrams === 0;
+const transferBoxWithoutPack =
+  transferMode === "BOX" && transferPackSizeGrams === 0;
 
 const transferIsInvalid =
   !transferQuantity ||
@@ -519,10 +539,10 @@ const transferIsInvalid =
   !transferUnitSupported ||
   (transferMode === "BOX" &&
     (!Number.isInteger(transferInputValue) || transferBoxWithoutPack)) ||
-  !Number.isFinite(transferNetGrams) ||
-  !Number.isFinite(transferGrossGrams) ||
-  transferNetGrams <= 0 ||
+  !Number.isFinite(transferQtyGrams) ||
+  transferQtyGrams <= 0 ||
   transferExceedsNet;
+
 
   return (
     <div className="min-h-screen bg-[#f6f8fb] p-4 md:p-2">
@@ -1080,7 +1100,7 @@ const transferIsInvalid =
                         </div>
 
                         {/* REMAINING GROSS */}
-                        <div className="flex flex-col">
+                        {/* <div className="flex flex-col">
                           <span className="text-gray-500 text-xs font-medium">
                             Remaining Gross
                           </span>
@@ -1092,7 +1112,7 @@ const transferIsInvalid =
                             ).toFixed(2)}{" "}
                             {batch.productUnit}
                           </span>
-                        </div>
+                        </div> */}
 
                         {/* STATUS */}
                         <span
@@ -1257,7 +1277,7 @@ const transferIsInvalid =
                 </span>
               </div>
 
-              <div className="mt-1 flex justify-between text-xs text-gray-600">
+              {/* <div className="mt-1 flex justify-between text-xs text-gray-600">
                 <span>Available Gross Qty</span>
                 <span className="font-semibold text-orange-700">
                   {(
@@ -1266,30 +1286,12 @@ const transferIsInvalid =
                   ).toFixed(2)}{" "}
                   {transferBatch.productUnit}
                 </span>
-              </div>
+              </div> */}
             </div>
 
             {/* TRANSFER BUTTON */}
 
-            <div className="mt-4 flex flex-col gap-2">
-              <label className="block text-sm font-medium text-gray-700">
-                Select Pack
-              </label>
-
-              <select
-                value={transferPackType}
-                onChange={(e) => {
-                  setTransferPackType(
-                    e.target.value as "NONE" | "BOX_1KG" | "BOX_5KG"
-                  );
-                }}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-              >
-                <option value="NONE">None</option>
-                <option value="BOX_1KG">1 kg Box (250 g)</option>
-                <option value="BOX_5KG">5 kg Box (350 g)</option>
-              </select>
-            </div>
+          
 
             {/* TRANSFER INPUT */}
             {/* TRANSFER MODE + INPUT */}
@@ -1297,13 +1299,7 @@ const transferIsInvalid =
 
               <div className="mb-2 flex items-center justify-between gap-2">
 
-                <label className="text-sm font-medium text-gray-700">
-                  {transferMode === "BOX"
-                    ? "Number of Boxes"
-                    : transferMode === "GROSS"
-                      ? `Transfer Gross Qty (${transferBatch.productUnit})`
-                      : `Transfer Net Qty (${transferBatch.productUnit})`}
-                </label>
+           
 
                 <select
                   value={transferMode}
@@ -1315,10 +1311,18 @@ const transferIsInvalid =
                   }}
                   className="rounded-lg border border-gray-300 px-2 py-1.5 text-xs font-medium"
                 >
-                  <option value="BOX">Box</option>
+                
                   <option value="GROSS">Gross Qty</option>
                   <option value="NET">Net Qty</option>
                 </select>
+
+                     <label className="text-sm font-medium text-gray-700">
+                  {transferMode === "BOX"
+                    ? "Number of Boxes"
+                    : transferMode === "GROSS"
+                      ? `Transfer Gross Qty (${transferBatch.productUnit})`
+                      : `Transfer Net Qty (${transferBatch.productUnit})`}
+                </label>
 
               </div>
 
@@ -1338,6 +1342,26 @@ const transferIsInvalid =
 
             </div>
 
+              <div className="mt-4 flex flex-col gap-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Select Pack
+              </label>
+
+              <select
+                value={transferPackType}
+                onChange={(e) => {
+                  setTransferPackType(
+                    e.target.value as "NONE" | "BOX_1KG" | "BOX_5KG"
+                  );
+                }}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+              >
+                <option value="NONE">None</option>
+                <option value="BOX_1KG">1 kg Box (250 g)</option>
+                <option value="BOX_5KG">5 kg Box (350 g)</option>
+              </select>
+            </div>
+
             <div className="mt-3 rounded-lg bg-blue-50 p-3 text-xs space-y-2">
 
               <div className="flex justify-between">
@@ -1351,12 +1375,12 @@ const transferIsInvalid =
               </div>
 
               <div className="flex justify-between">
-                <span>Net Deduction</span>
+                <span>Net weight</span>
                 <strong>{(transferNetGrams / 1000).toFixed(3)} kg</strong>
               </div>
 
               <div className="flex justify-between">
-                <span>Gross Deduction</span>
+                <span>Gross weight</span>
                 <strong>{(transferGrossGrams / 1000).toFixed(3)} kg</strong>
               </div>
 
@@ -1405,13 +1429,12 @@ onClick={async () => {
   setIsTransferring(true);
 
   try {
-    const result = await transferProductionBatchQty({
-      batchId: transferBatch.id,
-      netDeductionGrams: transferNetGrams,
-      grossDeductionGrams:
-        transferNetGrams <= 0 ? 0 : transferGrossGrams,
-      departmentId,
-    });
+const result = await transferProductionBatchQty({
+  batchId: transferBatch.id,
+  netDeductionGrams: transferNetGrams,
+  grossDeductionGrams: transferGrossGrams,
+  departmentId,
+});
 
     if (!result.success) {
       toast.error(result.message);

@@ -722,10 +722,10 @@ export default function VehicleLoadVerification({
 
                     <tr>
 
-                      <th className="text-left p-3">
+                      <th className="text-left px-1 py-3">
                         Product
                       </th>
-                      <th className="text-left p-3">
+                      <th className="text-left px-1 py-3">
                         Image
                       </th>
                       {/* <th className="p-3">
@@ -734,11 +734,11 @@ export default function VehicleLoadVerification({
 
 
 
-                      <th className="  p-3">
+                      <th className="  px-1 py-3">
                         Truck Stock
                       </th>
 
-                      <th className="  p-3">
+                      <th className="  px-1 py-3">
                         Load Qty
                       </th>
 

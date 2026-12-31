@@ -4,8 +4,8 @@
 import { adminDb } from "@/lib/firebaseAdmin";
 import { applyFinishedTransactionsRead } from "../../stock-finished/finishedStockLedger/applyFinishedTransactionsRead";
 import { getStockLocation } from "../../distribution/getStockLocation";
-import { applyFinishedTransactionsWrite } from "../../stock-finished/finishedStockLedger/applyFinishedTransactionsWrite";
 import { addStockLocationTx } from "../../distribution/addStockLocation";
+import { applyStockTransferTransactionsWrite } from "../../stock-finished/finishedStockLedger/applyStockTransferTransactionsWrite";
 
 
 
@@ -145,15 +145,31 @@ export async function transferProductionBatchQty({
       // 3. CONVERT TRANSFER QTY
       // =========================
 
-      //   const transferQuantity = convertGramsToProductUnit(
-      //     netDeductionGrams,
-      //     String(batch.productUnit)
-      //   );
+   
 
-      const transferQuantity = convertGramsToProductUnit(
-        grossDeductionGrams,
-        String(batch.productUnit)
-      );
+      // const transferQuantity = convertGramsToProductUnit(
+      //   grossDeductionGrams,
+      //   String(batch.productUnit)
+      // );
+
+const productUnit = String(batch.productUnit)
+  .toLowerCase()
+  .trim();
+
+const transferGrams = grossDeductionGrams;
+
+const transferQuantity = convertGramsToProductUnit(
+  transferGrams,
+  productUnit
+);
+
+if (transferGrams <= 0) {
+  throw new Error(
+    "Transfer quantity must be at least 1 kg."
+  );
+}
+
+ 
 
       console.log("data--------------", batch.productUnit, transferQuantity, grossDeductionGrams)
 
@@ -187,7 +203,7 @@ export async function transferProductionBatchQty({
       // 6. UPDATE FINISHED PRODUCT STOCK
       // =========================
 
-      await applyFinishedTransactionsWrite(tx, {
+      await applyStockTransferTransactionsWrite(tx, {
         productId: batch.productId,
         batchId: batchId,
         productName: batch.productName,
@@ -248,9 +264,13 @@ export async function transferProductionBatchQty({
   currentRemainingNet - netDeductionGrams
 );
 
+// const newRemainingGross = Math.max(
+//   0,
+//   currentRemainingGross - grossDeductionGrams
+// );
 const newRemainingGross = Math.max(
   0,
-  currentRemainingGross - grossDeductionGrams
+  currentRemainingGross - transferGrams
 );
 
       const isClosed =

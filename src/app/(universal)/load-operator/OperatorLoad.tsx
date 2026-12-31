@@ -526,25 +526,25 @@ export default function LoadVehicleFormOeprator({
 
                     <tr>
 
-                      <th className="text-left p-3">
+                      <th className="text-left px-1 py-3">
                         Product
                       </th>
-                      <th className="text-left p-3">
+                      <th className="text-left px-1 py-3">
                         Image
                       </th>
                       {/* <th className="p-3">
                         Price
                       </th> */}
-                      <th className="  p-3">
+                      <th className="  px-1 py-3">
                         Total Stock
                       </th>
 
 
-                      <th className="  p-3">
+                      <th className="  px-1 py-3">
                         Truck Stock
                       </th>
 
-                      <th className="text-right p-3">Load Qty</th>
+                      <th className="text-right px-1 py-3">Load Qty</th>
 
                       {/* <th className="w-16"></th> */}
 
@@ -593,7 +593,8 @@ export default function LoadVehicleFormOeprator({
                           </td>
 
                           <td className="text-center font-semibold">
-                            {Number(item.quantity).toFixed(2)}
+                            {/* {Number(item.quantity).toFixed(0)} */}
+                            {Math.trunc(Number(item.quantity))}
                           </td>
 
                           <td className="text-center font-semibold">
