@@ -221,10 +221,16 @@ const businessDate =
     // =================================================
     // TRANSACTION
     // =================================================
-    const now = new Date();
-    const day = String(now.getDate()).padStart(2, "0");
-    const month = String(now.getMonth() + 1).padStart(2, "0");
-    const year = String(now.getFullYear()).slice(-2);
+      const now = new Date();
+    // const day = String(now.getDate()).padStart(2, "0");
+    // const month = String(now.getMonth() + 1).padStart(2, "0");
+    // const year = String(now.getFullYear()).slice(-2);
+
+    const [yearFull, monthFull, dayFull] = businessDate.split("-");
+
+const day = dayFull;
+const month = monthFull;
+const year = yearFull.slice(-2);
 
     let createdTripId = "";
     let tripNo = "";
@@ -700,10 +706,12 @@ const businessDate =
             sellingPrice:
               row.factory.sellingPrice || 0,
 
-            createdAt:
-              existing?.createdAt || now,
+            // createdAt:
+            //   existing?.createdAt || businessDate,
 
-            updatedAt: now,
+               createdAt: businessDate,
+
+            updatedAt: businessDate,
           },
           { merge: true }
         );
@@ -835,10 +843,10 @@ const businessDate =
             createdBy || "ADMIN",
 
           createdAt:
-            now,
+            businessDate,
 
           updatedAt:
-            now,
+            businessDate,
         });
 
         // =================================================
@@ -904,7 +912,7 @@ const businessDate =
               totalValue,
 
             updatedAt:
-              now,
+              businessDate,
 
             // New load means vehicle has stock
             status:
@@ -1034,7 +1042,8 @@ const businessDate =
         carryForwardValue,
 
         isNewAccount,
-        now,
+       businessDate,
+now,
       });
 
     });

@@ -25,6 +25,8 @@ type UpdateTripAccountOnLoadProps = {
   carryForwardValue: number;
 
   isNewAccount: boolean;
+
+  businessDate: string;
   now: Date;
 };
 
@@ -44,6 +46,7 @@ export async function updateTripAccountOnLoad({
   carryForwardQuantity,
   carryForwardValue,
   isNewAccount,
+  businessDate,
   now,
 }: UpdateTripAccountOnLoadProps) {
 
@@ -100,7 +103,9 @@ export async function updateTripAccountOnLoad({
             settlementDifference: 0,
 
             accountStatus: "OPEN",
-            createdAt: now,
+            // createdAt: now,
+            createdAt: businessDate,
+            businessDate,
           }
         : {}),
 
@@ -124,7 +129,10 @@ export async function updateTripAccountOnLoad({
 
       totalLoadCount: admin.firestore.FieldValue.increment(1),
 
-      updatedAt: now,
+      // updatedAt: now,
+      updatedAt: businessDate,
+      businessDate,
+      
     },
     { merge: true }
   );
