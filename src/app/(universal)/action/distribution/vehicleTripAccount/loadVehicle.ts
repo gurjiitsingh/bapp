@@ -221,7 +221,7 @@ const businessDate =
     // =================================================
     // TRANSACTION
     // =================================================
-      const now = new Date();
+     const now = new Date();
     // const day = String(now.getDate()).padStart(2, "0");
     // const month = String(now.getMonth() + 1).padStart(2, "0");
     // const year = String(now.getFullYear()).slice(-2);
@@ -706,12 +706,11 @@ const year = yearFull.slice(-2);
             sellingPrice:
               row.factory.sellingPrice || 0,
 
-            // createdAt:
-            //   existing?.createdAt || businessDate,
+            createdAt:
+              existing?.createdAt || now,
 
-               createdAt: businessDate,
-
-            updatedAt: businessDate,
+            updatedAt: now,
+            businessDate,
           },
           { merge: true }
         );
@@ -839,14 +838,16 @@ const year = yearFull.slice(-2);
           remarks:
             remarks || "",
 
+            businessDate,
+
           createdBy:
             createdBy || "ADMIN",
 
           createdAt:
-            businessDate,
+            now,
 
           updatedAt:
-            businessDate,
+            now,
         });
 
         // =================================================
@@ -912,7 +913,7 @@ const year = yearFull.slice(-2);
               totalValue,
 
             updatedAt:
-              businessDate,
+              now,
 
             // New load means vehicle has stock
             status:
@@ -988,12 +989,9 @@ const year = yearFull.slice(-2);
           remarks,
 
           createdBy,
-
+ 
           businessDate: businessDate,
-          // businessDate:
-          //   now
-          //     .toISOString()
-          //     .slice(0, 10),
+          
 
           // =============================================
           // TOTALS
@@ -1042,8 +1040,8 @@ const year = yearFull.slice(-2);
         carryForwardValue,
 
         isNewAccount,
-       businessDate,
-now,
+        businessDate,
+        now,
       });
 
     });

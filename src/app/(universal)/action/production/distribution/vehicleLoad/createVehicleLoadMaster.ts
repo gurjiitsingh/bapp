@@ -71,7 +71,7 @@ type CreateVehicleLoadMasterInput = {
   totalItems: number;
   totalQuantity: number;
   totalValue: number;
-
+  now?:string;
   businessDate: string;
 
   status: VehicleLoadStatus;
