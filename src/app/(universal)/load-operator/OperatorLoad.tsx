@@ -603,28 +603,30 @@ export default function LoadVehicleFormOeprator({
 
 
                           <td className="p-2">
-                            <Input
-                              type="text"
-                              inputMode="none"
-                              readOnly
-                              value={form.watch(`items.${formIndex}.quantity`) || 0}
-                              onClick={() => {
-                                if (!routeId) {
-                                  toast.error("Please select a route first.");
-                                  return;
-                                }
+                          <Input
+  type="text"
+  inputMode="none"
+  readOnly
+  value={form.watch(`items.${formIndex}.quantity`) || 0}
+  onClick={(e) => {
+    e.stopPropagation();
 
-                                if (!vehicleId) {
-                                  toast.error("Please select a vehicle first.");
-                                  setIsOptionsOpen(true);
-                                  return;
-                                }
+    if (!routeId) {
+      toast.error("Please select a route first.");
+      return;
+    }
 
-                                setActiveQtyIndex(formIndex);
-                              }}
-                              placeholder="0"
-                              className="ml-auto h-12 w-25 text-left text-lg font-bold cursor-pointer bg-white"
-                            />
+    if (!vehicleId) {
+      toast.error("Please select a vehicle first.");
+      setIsOptionsOpen(true);
+      return;
+    }
+
+    setActiveQtyIndex(formIndex);
+  }}
+  placeholder="0"
+  className="ml-auto h-12 w-25 text-left text-lg font-bold cursor-pointer bg-white"
+/>
                           </td>
                         </tr>
                       );
