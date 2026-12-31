@@ -64,7 +64,7 @@ type LoadVehicleProps = {
   // ===================================================
   // OTHER
   // ===================================================
-
+loadDate?: string;
   remarks?: string;
   createdBy?: string;
 
@@ -95,13 +95,27 @@ export async function loadVehicle({
   responsiblePerson = "",
 
   // Other
+  loadDate,
   remarks,
   createdBy,
 
   items,
 }: LoadVehicleProps) {
 
+// =================================================
+// BUSINESS DATE (DEFAULT: TODAY)
+// =================================================
 
+const businessDate =
+  loadDate?.trim() ||
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
+  console.log("data----------------",businessDate)
 
   const db = adminDb;
 
@@ -967,10 +981,11 @@ export async function loadVehicle({
 
           createdBy,
 
-          businessDate:
-            now
-              .toISOString()
-              .slice(0, 10),
+          businessDate: businessDate,
+          // businessDate:
+          //   now
+          //     .toISOString()
+          //     .slice(0, 10),
 
           // =============================================
           // TOTALS
