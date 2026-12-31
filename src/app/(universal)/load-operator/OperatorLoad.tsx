@@ -70,6 +70,9 @@ export default function LoadVehicleFormOeprator({
 
   const [activeQtyIndex, setActiveQtyIndex] = useState<number | null>(null);
   const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<
+  (typeof rows)[number] | null
+>(null);
 
   const getTodayDate = () => {
     const today = new Date();
@@ -559,16 +562,19 @@ export default function LoadVehicleFormOeprator({
                       if (formIndex === -1) return null;
 
                       return (
-                        <tr
-                          key={item.id}
-                          className="
-        border-b border-zinc-200
-        odd:bg-zinc-50
-        even:bg-zinc-100
-        hover:bg-blue-50
-        transition-colors
-      "
-                        >
+                       <tr
+  key={item.id}
+  onClick={() => setSelectedProduct(item)}
+  className="
+    cursor-pointer
+    border-b border-zinc-200
+    odd:bg-zinc-50
+    even:bg-zinc-100
+    hover:bg-blue-100
+    active:bg-blue-200
+    transition-colors
+  "
+>
                           <td className="p-1 py-1 font-medium">
                             <div>{item.productName}</div>
                             <div>{item.nameL2}</div>
@@ -925,7 +931,93 @@ export default function LoadVehicleFormOeprator({
         </div>
       )}
 
+{/* PRODUCT IMAGE AND DETAILS POPUP */}
+{selectedProduct && (
+  <div
+    className="fixed inset-0 z-[100000] flex items-center justify-center bg-black/60 p-4"
+    onClick={() => setSelectedProduct(null)}
+  >
+    <div
+      className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
+      onClick={(e) => e.stopPropagation()}
+    >
+      {/* Header */}
+      <div className="flex items-center justify-between border-b p-4">
+        <h2 className="text-lg font-bold text-gray-800">
+          Product Details
+        </h2>
 
+        <button
+          type="button"
+          onClick={() => setSelectedProduct(null)}
+          className="rounded-md px-3 py-1 text-2xl text-gray-500 hover:bg-gray-100"
+        >
+          ×
+        </button>
+      </div>
+
+      {/* Large Image */}
+      <div className="flex justify-center bg-gray-50 p-4">
+        {selectedProduct.image ? (
+          <Image
+            src={selectedProduct.image}
+            alt={selectedProduct.productName}
+            width={500}
+            height={500}
+            className="h-64 w-full rounded-lg object-contain"
+          />
+        ) : (
+          <div className="flex h-64 w-full items-center justify-center text-gray-400">
+            No image available
+          </div>
+        )}
+      </div>
+
+      {/* Product Information */}
+      <div className="space-y-3 p-5">
+
+        <div>
+          <h3 className="text-xl font-bold text-gray-900">
+            {selectedProduct.productName}
+          </h3>
+
+          {selectedProduct.nameL2 && (
+            <p className="text-sm text-gray-500">
+              {selectedProduct.nameL2}
+            </p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3">
+
+          <div className="rounded-lg bg-blue-50 p-3">
+            <p className="text-xs text-gray-500">Total Stock</p>
+            <p className="text-xl font-bold text-blue-700">
+              {Number(selectedProduct.quantity).toFixed(2)} Kg
+            </p>
+          </div>
+
+          <div className="rounded-lg bg-purple-50 p-3">
+            <p className="text-xs text-gray-500">Truck Stock</p>
+            <p className="text-xl font-bold text-purple-700">
+              {Number(selectedProduct.vanQuantity || 0).toFixed(2)} Kg
+            </p>
+          </div>
+
+        </div>
+
+        <Button
+          type="button"
+          className="h-11 w-full bg-blue-600 hover:bg-blue-700"
+          onClick={() => setSelectedProduct(null)}
+        >
+          Close
+        </Button>
+
+      </div>
+    </div>
+  </div>
+)}
 
     </form>
   );

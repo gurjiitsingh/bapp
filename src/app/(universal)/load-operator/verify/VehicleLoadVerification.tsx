@@ -71,8 +71,8 @@ export default function VehicleLoadVerification({
     routes)
 
 
-const [activeQtyIndex, setActiveQtyIndex] = useState<number | null>(null);
-const [isOptionsOpen, setIsOptionsOpen] = useState(false);
+  const [activeQtyIndex, setActiveQtyIndex] = useState<number | null>(null);
+  const [isOptionsOpen, setIsOptionsOpen] = useState(false);
 
   const [correctedQty, setCorrectedQty] = useState<
     Record<string, string>
@@ -147,6 +147,12 @@ const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   const [verification, setVerification] = useState<
     Record<string, VerificationStatus>
   >({});
+
+  const [selectedProduct, setSelectedProduct] = useState<
+  StockLocationType & { vanQuantity: number }
+  | null
+>(null);
+
   const fetchVanStock = async (vanId: string) => {
     console.log("vehicleId =", vehicleId);
     if (!vanId) {
@@ -167,23 +173,23 @@ const [isOptionsOpen, setIsOptionsOpen] = useState(false);
   }, [vehicleId]);
 
 
-  
+
   useEffect(() => {
-  const route = routes.find((r) => r.id === routeId);
+    const route = routes.find((r) => r.id === routeId);
 
-  if (!route) {
-    form.setValue("vehicleId", "");
-    form.setValue("salesmanId", "");
-    return;
-  }
+    if (!route) {
+      form.setValue("vehicleId", "");
+      form.setValue("salesmanId", "");
+      return;
+    }
 
-  // Set default vehicle only when route changes
-  form.setValue("vehicleId", route.vehicleId || "");
+    // Set default vehicle only when route changes
+    form.setValue("vehicleId", route.vehicleId || "");
 
-  // Set route's assigned salesman
-  form.setValue("salesmanId", route.salesmanId || "");
+    // Set route's assigned salesman
+    form.setValue("salesmanId", route.salesmanId || "");
 
-}, [routeId]);
+  }, [routeId]);
 
 
   //   const vanMap = new Map(
@@ -242,15 +248,15 @@ const [isOptionsOpen, setIsOptionsOpen] = useState(false);
     if (isSubmitting) return;
 
     if (!routeId || !selectedRoute) {
-  toast.error("Please select a route first.");
-  return;
-}
+      toast.error("Please select a route first.");
+      return;
+    }
 
-if (!vehicleId || !selectedVehicle) {
-  toast.error("Please select a vehicle first.");
-  setIsOptionsOpen(true);
-  return;
-}
+    if (!vehicleId || !selectedVehicle) {
+      toast.error("Please select a vehicle first.");
+      setIsOptionsOpen(true);
+      return;
+    }
 
     const rawQty =
       correctedQty[item.productId] ??
@@ -650,46 +656,46 @@ if (!vehicleId || !selectedVehicle) {
 
 
 
-        <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
-  <div className="flex flex-wrap items-center gap-2 px-3 py-3">
+            <div className="rounded-xl border border-gray-100 bg-white shadow-sm">
+              <div className="flex flex-wrap items-center gap-2 px-3 py-3">
 
-    {/* Route */}
-    <Controller
-      control={form.control}
-      name="routeId"
-      render={({ field }) => (
-        <Select
-          value={field.value}
-          onValueChange={field.onChange}
-        >
-          <SelectTrigger className="h-11 w-35 bg-white border border-gray-300 text-sm">
-            <SelectValue placeholder="Select route" />
-          </SelectTrigger>
+                {/* Route */}
+                <Controller
+                  control={form.control}
+                  name="routeId"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="h-11 w-35 bg-white border border-gray-300 text-sm">
+                        <SelectValue placeholder="Select route" />
+                      </SelectTrigger>
 
-          <SelectContent className="bg-white border border-gray-300">
-            {routes.map((route) => (
-              <SelectItem key={route.id} value={route.id}>
-                {route.routeCode}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-    />
+                      <SelectContent className="bg-white border border-gray-300">
+                        {routes.map((route) => (
+                          <SelectItem key={route.id} value={route.id}>
+                            {route.routeCode}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
 
-    {/* Options */}
-    <Button
-      type="button"
-      variant="outline"
-      onClick={() => setIsOptionsOpen(true)}
-      className="h-11 px-4"
-    >
-      <Truck className="mr-2 h-4 w-4" />
-      Options
-    </Button>
+                {/* Options */}
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setIsOptionsOpen(true)}
+                  className="h-11 px-4"
+                >
+                  <Truck className="mr-2 h-4 w-4" />
+                  Options
+                </Button>
 
-  </div>
-</div>
+              </div>
+            </div>
 
 
 
@@ -746,9 +752,10 @@ if (!vehicleId || !selectedVehicle) {
                     {rows.map((item, index) => (
                       <tr
                         key={item.id}
-                        className={`border-b border-zinc-200 transition-colors ${verification[item.productId] === "correct"
-                          ? "bg-green-100 hover:bg-green-100"
-                          : "odd:bg-zinc-50 even:bg-zinc-100 hover:bg-blue-50"
+                        onClick={() => setSelectedProduct(item)}
+                        className={`cursor-pointer border-b border-zinc-200 transition-colors ${verification[item.productId] === "correct"
+                            ? "bg-green-100 hover:bg-green-200"
+                            : "odd:bg-zinc-50 even:bg-zinc-100 hover:bg-blue-100"
                           }`}
                       >
                         <td className="p-1 py-1 font-medium">
@@ -791,25 +798,27 @@ if (!vehicleId || !selectedVehicle) {
                                 correctedQty[item.productId] ??
                                 String(item.vanQuantity)
                               }
-                          onClick={() => {
-  if (!routeId) {
-    toast.error("Please select a route first.");
-    return;
-  }
+                              onClick={(e) => {
+                                e.stopPropagation();
 
-  if (!vehicleId) {
-    toast.error("Please select a vehicle first.");
-    setIsOptionsOpen(true);
-    return;
-  }
+                                if (!routeId) {
+                                  toast.error("Please select a route first.");
+                                  return;
+                                }
 
-  setActiveQtyIndex(index);
+                                if (!vehicleId) {
+                                  toast.error("Please select a vehicle first.");
+                                  setIsOptionsOpen(true);
+                                  return;
+                                }
 
-  setCorrectedQty((prev) => ({
-    ...prev,
-    [item.productId]: "",
-  }));
-}}
+                                setActiveQtyIndex(index);
+
+                                setCorrectedQty((prev) => ({
+                                  ...prev,
+                                  [item.productId]: "",
+                                }));
+                              }}
                               className="h-10 w-25 text-center font-bold bg-white cursor-pointer"
                             />
 
@@ -818,7 +827,10 @@ if (!vehicleId || !selectedVehicle) {
                               type="button"
                               size="icon"
                               disabled={isSubmitting}
-                              onClick={() => handleCheck(item)}
+                           onClick={(e) => {
+  e.stopPropagation();
+  handleCheck(item);
+}}
                               className={`h-10 w-10 text-white ${verification[item.productId] === "correct"
                                 ? "bg-green-600 hover:bg-green-700"
                                 : "bg-blue-600 hover:bg-blue-700"
@@ -838,7 +850,7 @@ if (!vehicleId || !selectedVehicle) {
                     {factoryStock.length === 0 && (
                       <tr>
                         <td
-                          colSpan={5}
+                          colSpan={4}
                           className="py-10 text-center text-gray-500"
                         >
                           No stock available.
@@ -970,122 +982,222 @@ if (!vehicleId || !selectedVehicle) {
           </div>
         </div>
       )}
-{/* VEHICLE OPTIONS POPUP */}
+      {/* VEHICLE OPTIONS POPUP */}
 
-{isOptionsOpen && (
+      {isOptionsOpen && (
+        <div
+          className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setIsOptionsOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+
+            {/* Header */}
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-gray-800">
+                Verification Options
+              </h2>
+
+              <button
+                type="button"
+                onClick={() => setIsOptionsOpen(false)}
+                className="rounded-md px-2 py-1 text-xl text-gray-500 hover:bg-gray-100"
+              >
+                ×
+              </button>
+            </div>
+
+            {/* Selected Route */}
+            <div className="mb-4 rounded-lg bg-blue-50 p-3">
+              <p className="text-xs text-gray-500">
+                Selected Route
+              </p>
+
+              <p className="font-bold text-blue-700">
+                {selectedRoute?.routeCode || "No route selected"}
+              </p>
+
+              <p className="text-sm text-gray-600">
+                {selectedRoute?.routeName || ""}
+              </p>
+            </div>
+
+            {/* Vehicle Selection */}
+            <div className="mb-4">
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Vehicle
+              </label>
+
+              <Controller
+                control={form.control}
+                name="vehicleId"
+                render={({ field }) => (
+                  <Select
+                    value={field.value}
+                    onValueChange={field.onChange}
+                  >
+                    <SelectTrigger className="h-11 w-full bg-white border border-gray-300 text-gray-900">
+                      <SelectValue placeholder="Select vehicle" />
+                    </SelectTrigger>
+
+                    <SelectContent
+                      position="popper"
+                      className="z-[100000] bg-white border border-gray-300 text-gray-900"
+                    >
+                      {vehicles.map((vehicle) => (
+                        <SelectItem
+                          key={vehicle.id}
+                          value={vehicle.id}
+                          className="bg-white text-gray-900 focus:bg-gray-100"
+                        >
+                          {vehicle.name} ({vehicle.locationCode})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              />
+
+              <p className="mt-1 text-xs text-gray-500">
+                Default vehicle is automatically assigned from the selected route.
+              </p>
+            </div>
+
+            {/* Salesman */}
+            <div className="mb-5">
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Salesman
+              </label>
+
+              <Input
+                value={selectedRoute?.salesmanName || ""}
+                placeholder="Salesman"
+                disabled
+                className="h-11 bg-gray-100"
+              />
+            </div>
+
+            {/* Buttons */}
+            <div className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setIsOptionsOpen(false)}
+              >
+                Cancel
+              </Button>
+
+              <Button
+                type="button"
+                onClick={() => setIsOptionsOpen(false)}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                Done
+              </Button>
+            </div>
+
+          </div>
+        </div>
+      )}
+
+
+
+      {/* PRODUCT IMAGE AND DETAILS POPUP */}
+{selectedProduct && (
   <div
-    className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-4"
-    onClick={() => setIsOptionsOpen(false)}
+    className="fixed inset-0 z-[100001] flex items-center justify-center bg-black/60 p-4"
+    onClick={() => setSelectedProduct(null)}
   >
     <div
-      className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl"
+      className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl"
       onClick={(e) => e.stopPropagation()}
     >
-
       {/* Header */}
-      <div className="mb-5 flex items-center justify-between">
+      <div className="flex items-center justify-between border-b p-4">
         <h2 className="text-lg font-bold text-gray-800">
-          Verification Options
+          Product Details
         </h2>
 
         <button
           type="button"
-          onClick={() => setIsOptionsOpen(false)}
-          className="rounded-md px-2 py-1 text-xl text-gray-500 hover:bg-gray-100"
+          onClick={() => setSelectedProduct(null)}
+          className="rounded-md px-3 py-1 text-2xl text-gray-500 hover:bg-gray-100"
         >
           ×
         </button>
       </div>
 
-      {/* Selected Route */}
-      <div className="mb-4 rounded-lg bg-blue-50 p-3">
-        <p className="text-xs text-gray-500">
-          Selected Route
-        </p>
-
-        <p className="font-bold text-blue-700">
-          {selectedRoute?.routeCode || "No route selected"}
-        </p>
-
-        <p className="text-sm text-gray-600">
-          {selectedRoute?.routeName || ""}
-        </p>
+      {/* Large Product Image */}
+      <div className="flex justify-center bg-gray-50 p-4">
+        {selectedProduct.image ? (
+          <Image
+            src={selectedProduct.image}
+            alt={selectedProduct.productName}
+            width={600}
+            height={600}
+            className="h-64 w-full rounded-lg object-contain"
+          />
+        ) : (
+          <div className="flex h-64 w-full items-center justify-center text-gray-400">
+            No image available
+          </div>
+        )}
       </div>
 
-      {/* Vehicle Selection */}
-      <div className="mb-4">
-        <label className="mb-2 block text-sm font-semibold text-gray-700">
-          Vehicle
-        </label>
+      {/* Product Details */}
+      <div className="space-y-4 p-5">
 
-        <Controller
-          control={form.control}
-          name="vehicleId"
-          render={({ field }) => (
-            <Select
-              value={field.value}
-              onValueChange={field.onChange}
-            >
-              <SelectTrigger className="h-11 w-full bg-white border border-gray-300 text-gray-900">
-                <SelectValue placeholder="Select vehicle" />
-              </SelectTrigger>
+        <div>
+          <h3 className="text-xl font-bold text-gray-900">
+            {selectedProduct.productName}
+          </h3>
 
-              <SelectContent
-                position="popper"
-                className="z-[100000] bg-white border border-gray-300 text-gray-900"
-              >
-                {vehicles.map((vehicle) => (
-                  <SelectItem
-                    key={vehicle.id}
-                    value={vehicle.id}
-                    className="bg-white text-gray-900 focus:bg-gray-100"
-                  >
-                    {vehicle.name} ({vehicle.locationCode})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+          {selectedProduct.nameL2 && (
+            <p className="text-sm text-gray-500">
+              {selectedProduct.nameL2}
+            </p>
           )}
-        />
+        </div>
 
-        <p className="mt-1 text-xs text-gray-500">
-          Default vehicle is automatically assigned from the selected route.
-        </p>
-      </div>
+        <div className="grid grid-cols-2 gap-3">
 
-      {/* Salesman */}
-      <div className="mb-5">
-        <label className="mb-2 block text-sm font-semibold text-gray-700">
-          Salesman
-        </label>
+          <div className="rounded-lg bg-purple-50 p-3">
+            <p className="text-xs font-medium text-gray-500">
+              Truck Stock
+            </p>
+            <p className="text-xl font-bold text-purple-700">
+              {Number(selectedProduct.vanQuantity || 0).toFixed(2)} Kg
+            </p>
+          </div>
 
-        <Input
-          value={selectedRoute?.salesmanName || ""}
-          placeholder="Salesman"
-          disabled
-          className="h-11 bg-gray-100"
-        />
-      </div>
+          <div className="rounded-lg bg-green-50 p-3">
+            <p className="text-xs font-medium text-gray-500">
+              Verification
+            </p>
+            <p className={`text-lg font-bold ${
+              verification[selectedProduct.productId] === "correct"
+                ? "text-green-700"
+                : "text-orange-600"
+            }`}>
+              {verification[selectedProduct.productId] === "correct"
+                ? "Verified"
+                : "Pending"}
+            </p>
+          </div>
 
-      {/* Buttons */}
-      <div className="flex justify-end gap-2">
+        </div>
+
         <Button
           type="button"
-          variant="outline"
-          onClick={() => setIsOptionsOpen(false)}
+          className="h-11 w-full bg-blue-600 hover:bg-blue-700"
+          onClick={() => setSelectedProduct(null)}
         >
-          Cancel
+          Close
         </Button>
 
-        <Button
-          type="button"
-          onClick={() => setIsOptionsOpen(false)}
-          className="bg-blue-600 hover:bg-blue-700"
-        >
-          Done
-        </Button>
       </div>
-
     </div>
   </div>
 )}
