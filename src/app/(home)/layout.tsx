@@ -92,21 +92,7 @@ export default function RootLayout({
               </div>
             </Providers>
 
-            <Toaster
-              position="top-center"
-              containerStyle={{ top: "30%" }}
-              toastOptions={{
-                style: {
-                  borderRadius: "10px",
-                  padding: "12px 16px",
-                },
-                className: "toast-default",
-                success: { className: "toast-success" },
-                error: { className: "toast-error" },
-                loading: { className: "toast-loading" },
-              }}
-              reverseOrder={false}
-            />
+         
           </div>
         </div>
    
