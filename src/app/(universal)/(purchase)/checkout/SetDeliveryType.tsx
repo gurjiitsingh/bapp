@@ -32,60 +32,59 @@ export default function SetDeliveryType() {
     },
   ];
 
-  function handleDeliveryTypeChange(type: "pickup" | "delivery") {
-    if (deliveryType === type) return;
 
-    if (type === "pickup") {
-      const user = session?.user;
+function handleDeliveryTypeChange(type: "pickup" | "delivery") {
+  if (deliveryType === type) return;
 
-      if (!user?.id) {
-        console.error("Logged-in customer information is missing.");
-        return;
-      }
+  if (type === "pickup") {
+    const user = session?.user;
 
-      // Only registered customer details for pickup.
-      const pickupCustomer = {
-        id: user.id,
-        userId: user.id,
-
-        firstName: user.name?.split(" ")[0] ?? "",
-        lastName: user.name?.split(" ").slice(1).join(" ") ?? "",
-        mobNo: user.mobile ?? "",
-        email: user.email ?? "",
-
-        addressLine1: "",
-        addressLine2: "",
-        city: "",
-        state: "",
-        zipCode: "",
-        portal: "",
-        staircase: "",
-        floor: "",
-        door: "",
-        deliveryNotes: "",
-      };
-
-      localStorage.setItem(
-        "customer_address",
-        JSON.stringify(pickupCustomer)
-      );
-
-      localStorage.setItem("customer_address_Id", user.id);
-      localStorage.setItem("order_user_Id", user.id);
-
-      localStorage.setItem(
-        "customer_name",
-        user.name ?? ""
-      );
-
-      // Pickup does not require delivery information.
-      setdeliveryDis(null);
-      setCustomerAddressIsComplete(false);
+    if (!user?.id) {
+      console.error("Logged-in customer information is missing.");
+      return;
     }
 
-    localStorage.setItem("orderType", deliveryType);
-    chageDeliveryType(type);
+    const pickupCustomer = {
+      id: user.id,
+      userId: user.id,
+
+      firstName: user.name?.split(" ")[0] ?? "",
+      lastName: user.name?.split(" ").slice(1).join(" ") ?? "",
+      mobNo: user.mobile ?? "",
+      email: user.email ?? "",
+
+      addressLine1: "",
+      addressLine2: "",
+      city: "",
+      state: "",
+      zipCode: "",
+      portal: "",
+      staircase: "",
+      floor: "",
+      door: "",
+      deliveryNotes: "",
+    };
+
+    localStorage.setItem(
+      "customer_address",
+      JSON.stringify(pickupCustomer)
+    );
+
+    localStorage.setItem("customer_address_Id", user.id);
+    localStorage.setItem("order_user_Id", user.id);
+    localStorage.setItem("customer_name", user.name ?? "");
+
+    setdeliveryDis(null);
+    setCustomerAddressIsComplete(false);
   }
+
+  // Always save the NEW selection.
+  localStorage.setItem("orderType", type);
+
+  // Update Context only once.
+  chageDeliveryType(type);
+}
+
 
   return (
  

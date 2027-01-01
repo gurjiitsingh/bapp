@@ -16,30 +16,30 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-   
-     
-            <div translate="no" className="z-0">
-           <TopMargin />
-          <SiteLayout>{children}</SiteLayout>
 
-          {/*  Toast Notification System */}
-          <Toaster
-            position="top-center"
-            containerStyle={{ top: "30%" }}
-            toastOptions={{
-              style: {
-                borderRadius: "10px",
-                padding: "12px 16px",
-                background: "#1e293b",
-                color: "#f8fafc",
-              },
-              success: { style: { background: "#10b981", color: "#fff" } },
-              error: { style: { background: "#ef4444", color: "#fff" } },
-              loading: { style: { background: "#f59e0b", color: "#fff" } },
-            }}
-            reverseOrder={false}
-          />
-        </div>
-    
+
+    <div translate="no" className="z-0">
+      <TopMargin />
+      <SiteLayout>{children}</SiteLayout>
+
+      {/*  Toast Notification System */}
+      <Toaster
+        position="top-center"
+        containerStyle={{ top: "30%" }}
+        toastOptions={{
+          style: {
+            borderRadius: "10px",
+            padding: "12px 16px",
+            background: "#1e293b",
+            color: "#f8fafc",
+          },
+          success: { style: { background: "#10b981", color: "#fff" } },
+          error: { style: { background: "#ef4444", color: "#fff" } },
+          loading: { style: { background: "#f59e0b", color: "#fff" } },
+        }}
+        reverseOrder={false}
+      />
+    </div>
+
   );
 }
